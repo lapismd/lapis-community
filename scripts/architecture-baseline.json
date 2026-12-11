@@ -2543,15 +2543,15 @@
       "forbiddenImportCount": 0
     },
     "src/components/community-application/CommunityApplication.stories.svelte": {
-      "countedLines": 4794,
-      "physicalLines": 4956,
+      "countedLines": 4762,
+      "physicalLines": 4924,
       "forbiddenImportCount": 0,
       "kind": "legacy",
       "justification": "Existing file above the new-file counted-line limit; do not grow"
     },
     "src/components/community-application/CommunityApplication.svelte": {
-      "countedLines": 9274,
-      "physicalLines": 9637,
+      "countedLines": 9223,
+      "physicalLines": 9586,
       "forbiddenImportCount": 0,
       "kind": "legacy",
       "justification": "Application composition root; extract destination hosts before adding behaviour"
@@ -3533,8 +3533,8 @@
       "justification": "Existing file above the new-file counted-line limit; do not grow"
     },
     "src/components/community-conversation/CommunityConversation.svelte": {
-      "countedLines": 600,
-      "physicalLines": 639,
+      "countedLines": 551,
+      "physicalLines": 586,
       "forbiddenImportCount": 0,
       "kind": "legacy",
       "justification": "Existing file above the new-file counted-line limit; do not grow"
@@ -5059,13 +5059,13 @@
       "forbiddenImportCount": 0
     },
     "src/components/community-relative-time/CommunityRelativeTime.stories.svelte": {
-      "countedLines": 52,
-      "physicalLines": 56,
+      "countedLines": 63,
+      "physicalLines": 68,
       "forbiddenImportCount": 0
     },
     "src/components/community-relative-time/CommunityRelativeTime.svelte": {
-      "countedLines": 87,
-      "physicalLines": 93,
+      "countedLines": 90,
+      "physicalLines": 96,
       "forbiddenImportCount": 0
     },
     "src/components/community-relative-time/model.test.ts": {
@@ -5648,8 +5648,8 @@
       "forbiddenImportCount": 0
     },
     "src/components/discussion-timeline/DiscussionTimelineTrack.svelte": {
-      "countedLines": 423,
-      "physicalLines": 457,
+      "countedLines": 418,
+      "physicalLines": 451,
       "forbiddenImportCount": 0,
       "kind": "legacy",
       "justification": "Existing file above the new-file counted-line limit; do not grow"
@@ -7037,8 +7037,8 @@
       "forbiddenImportCount": 0
     },
     "src/testing/application-signin-story.ts": {
-      "countedLines": 30,
-      "physicalLines": 33,
+      "countedLines": 41,
+      "physicalLines": 44,
       "forbiddenImportCount": 0
     },
     "src/testing/community-test-runtime.ts": {
@@ -7144,6 +7144,31 @@
     "src/testing/workspace-story-runtime.svelte.ts": {
       "countedLines": 57,
       "physicalLines": 60,
+      "forbiddenImportCount": 0
+    },
+    "src/components/community-application/scoped-project-query-clients.test.ts": {
+      "countedLines": 70,
+      "physicalLines": 71,
+      "forbiddenImportCount": 0
+    },
+    "src/components/community-application/scoped-project-query-clients.ts": {
+      "countedLines": 47,
+      "physicalLines": 49,
+      "forbiddenImportCount": 0
+    },
+    "src/components/community-conversation/ConversationProfileAvatar.svelte": {
+      "countedLines": 60,
+      "physicalLines": 65,
+      "forbiddenImportCount": 0
+    },
+    "src/components/discussion-timeline/timeline-date.ts": {
+      "countedLines": 6,
+      "physicalLines": 6,
+      "forbiddenImportCount": 0
+    },
+    "src/testing/pulse-reaction-story.ts": {
+      "countedLines": 10,
+      "physicalLines": 11,
       "forbiddenImportCount": 0
     }
   }

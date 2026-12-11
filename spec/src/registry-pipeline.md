@@ -1,3 +1,9 @@
+LC-UI-040 qualification MUST cover scoped cache isolation, aborted and late
+reads, idempotent disposal, and queued authenticated discussion publication
+without remounting the application. LC-UI-001 retains complete visible-label
+axe checks and real desktop/mobile navigation topology. LC-ARCH-028 records
+only affected path budgets and lowers extracted hotspots.
+
 Community functional CI MUST run read-only on PRs and main, audit the frozen
 registry graph, build public exports before self-importing checks, and retain
 quality, unit, packaged-consumer, complete Storybook interaction/accessibility

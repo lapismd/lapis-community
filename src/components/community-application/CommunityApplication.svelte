@@ -39,11 +39,7 @@
   } from "../../community/agent-contracts.js";
   import CommunitySkeleton from "../community-skeleton/CommunitySkeleton.svelte";
   import { DialogFrame } from "@lapismd/design-core/forms/dialog";
-  import {
-    createQuery,
-    keepPreviousData,
-    QueryClientProvider,
-  } from "@tanstack/svelte-query";
+  import { createQuery, keepPreviousData } from "@tanstack/svelte-query";
 
   import type { ComposerStatus } from "@lapismd/design-core/ai/chat";
   import { Button } from "@lapismd/design-core/shadcn/button";
@@ -203,6 +199,7 @@
   import CommunityProjectChannelIcon from "../community-project-channel-icon/CommunityProjectChannelIcon.svelte";
   import CommunityNavigation from "../community-navigation/CommunityNavigation.svelte";
   import CommunityApplicationMemberCommand from "./CommunityApplicationMemberCommand.svelte";
+  import { communityAvatarControlLabel } from "../community-member-avatar/control-label.js";
   import CommunityMemberAvatar from "../community-member-avatar/CommunityMemberAvatar.svelte";
   import { provideCommunityMemberPresence } from "../community-member-hover-card/presence-context.js";
   import CommunityAgentProfile from "../community-agent-profile/CommunityAgentProfile.svelte";
@@ -333,7 +330,6 @@
   import CommunityApplicationSettings from "./CommunityApplicationSettings.svelte";
   import { projectRepositoriesForView } from "./project-repository-view-selection.js";
   import {
-    createCommunityQueryClient,
     PROJECT_CHANNEL_READ_STALE_TIME_MS,
     PROJECT_REPOSITORY_READ_GC_TIME_MS,
     PROJECT_REPOSITORY_READ_STALE_TIME_MS,
@@ -354,6 +350,7 @@
   import { projectRepositoryViewQueryTarget } from "./project-repository-view-target.js";
   import { loadRepositoryPathCommitFromQuery } from "./project-repository-path-commit-query.js";
   import { loadRepositoryCommitsFromQuery } from "./project-repository-read-query.js";
+  import { createScopedProjectQueryClients } from "./scoped-project-query-clients.js";
   import { createProjectApplicationQueryActions } from "./project-application-query-actions.js";
 
   type CommunityAuthenticatedAction = () => void | Promise<void>;
@@ -616,10 +613,11 @@
   let projectOperation = $state("");
   let projectReloadRevision = $state(0);
   let projectWorkItemsLoading = $state(false);
-  let communityQueryClient = $state.raw(createCommunityQueryClient());
-  let communityQueryClientScopeKey = $state("");
+  const projectQueryClients = createScopedProjectQueryClients();
+  let communityQueryClient = $state.raw(projectQueryClients.current);
 
   onDestroy(() => {
+    projectQueryClients.dispose();
     if (appSearchTimer !== undefined) clearTimeout(appSearchTimer);
     const lifecycle = activeProjectSessionLifecycle;
     activeProjectSessionLifecycle = undefined;
@@ -1303,20 +1301,8 @@
   const communityQueryScopeKey = $derived(
     communityQueryScopeStorageKey(communityQueryScope),
   );
-  const communityQueryProviderKey = $derived(
-    communityQueryClientScopeKey || communityQueryScopeKey,
-  );
   $effect.pre(() => {
-    const nextScopeKey = communityQueryScopeKey;
-    if (!communityQueryClientScopeKey) {
-      communityQueryClientScopeKey = nextScopeKey;
-      return;
-    }
-    if (communityQueryClientScopeKey === nextScopeKey) return;
-    const previousClient = communityQueryClient;
-    communityQueryClient = createCommunityQueryClient();
-    communityQueryClientScopeKey = nextScopeKey;
-    previousClient.clear();
+    communityQueryClient = projectQueryClients.select(communityQueryScopeKey);
   });
   const hasCommunityConnection = $derived(
     community.state.status === "connected",
@@ -3428,6 +3414,7 @@
   }
 
   onMount(() => {
+    projectQueryClients.mount();
     replaceBrowserLocation(applicationLocation);
     const applyBrowserLocation = () => {
       const next = locationFromHash(window.location.hash, {
@@ -7024,1494 +7011,397 @@
   {/if}
 {/snippet}
 
-{#key communityQueryProviderKey}
-  <QueryClientProvider client={communityQueryClient}>
-    <CommunityAppShell
-      controller={shell}
-      {displayMode}
-      {mobileBreakpoint}
-      {...desktopMinMainWidth === undefined ? {} : { desktopMinMainWidth }}
-      {canNavigateBack}
-      {canNavigateForward}
-      onNavigateBack={() => navigateHistory(-1)}
-      onNavigateForward={() => navigateHistory(1)}
-      {...isRegistryDestination
-        ? { headerCenter: registryBreadcrumb }
-        : isProjectsDestination
-          ? {
-              headerCenter: projectBreadcrumb,
-              headerEnd: projectOverviewToggle,
-            }
-          : activeChannelProject && usesRoomToolbar
-            ? {
-                headerCenter: projectChannelBreadcrumb,
-                headerEnd: projectOverviewToggle,
-              }
-            : isPluginReleaseRoom
-              ? { headerEnd: releaseOverviewToggle }
-              : {}}
-      data-last-action={lastAction}
-      data-community-status={community.state.status}
-      data-community-cache-freshness={community.state.cache.freshness}
-      data-community-content-sync={community.state.contentSync?.phase ??
-        "legacy"}
-      {...restProps}
-    >
-      <AppShell.Sidebar
-        side="left"
-        label="Community navigation sidebar"
-        mobileLabel="Channels, forums, and messages"
-        resizeLabel="Resize community navigation sidebar"
-        closeable
-        revealOnEdgeHover
-        edgeRevealLabel="Preview community navigation sidebar"
+<CommunityAppShell
+  controller={shell}
+  {displayMode}
+  {mobileBreakpoint}
+  {...desktopMinMainWidth === undefined ? {} : { desktopMinMainWidth }}
+  {canNavigateBack}
+  {canNavigateForward}
+  onNavigateBack={() => navigateHistory(-1)}
+  onNavigateForward={() => navigateHistory(1)}
+  {...isRegistryDestination
+    ? { headerCenter: registryBreadcrumb }
+    : isProjectsDestination
+      ? {
+          headerCenter: projectBreadcrumb,
+          headerEnd: projectOverviewToggle,
+        }
+      : activeChannelProject && usesRoomToolbar
+        ? {
+            headerCenter: projectChannelBreadcrumb,
+            headerEnd: projectOverviewToggle,
+          }
+        : isPluginReleaseRoom
+          ? { headerEnd: releaseOverviewToggle }
+          : {}}
+  data-last-action={lastAction}
+  data-community-status={community.state.status}
+  data-community-cache-freshness={community.state.cache.freshness}
+  data-community-content-sync={community.state.contentSync?.phase ?? "legacy"}
+  {...restProps}
+>
+  <AppShell.Sidebar
+    side="left"
+    label="Community navigation sidebar"
+    mobileLabel="Channels, forums, and messages"
+    resizeLabel="Resize community navigation sidebar"
+    closeable
+    revealOnEdgeHover
+    edgeRevealLabel="Preview community navigation sidebar"
+  >
+    {#if activeDestination === "settings"}
+      <CommunitySettingsNavigation
+        section={settingsSection}
+        onSelect={(value) => (settingsSection = value)}
+        onClose={closeSettings}
+      />
+    {:else}
+      <CommunityNavigation
+        model={navigationModel}
+        bind:sectionOpen={navigationSectionOpen}
+        {...activeItemId === undefined ? {} : { activeItemId }}
+        compact={navigationCompact}
+        countsUpdating={community.state.contentSync?.phase === "background" ||
+          community.state.contentSync?.phase === "partial-error"}
+        onSelect={select}
+        onSearch={(query) => {
+          searchOpen = true;
+          updateAppSearchInput(query);
+        }}
+        onSectionAction={handleSectionAction}
+        onItemAction={handleItemAction}
+        customSections={community.state.navigation.sections.map((section) => ({
+          id: section.id,
+          label: section.name,
+        }))}
       >
-        {#if activeDestination === "settings"}
-          <CommunitySettingsNavigation
-            section={settingsSection}
-            onSelect={(value) => (settingsSection = value)}
-            onClose={closeSettings}
-          />
-        {:else}
-          <CommunityNavigation
-            model={navigationModel}
-            bind:sectionOpen={navigationSectionOpen}
-            {...activeItemId === undefined ? {} : { activeItemId }}
-            compact={navigationCompact}
-            countsUpdating={community.state.contentSync?.phase ===
-              "background" ||
-              community.state.contentSync?.phase === "partial-error"}
-            onSelect={select}
-            onSearch={(query) => {
-              searchOpen = true;
-              updateAppSearchInput(query);
-            }}
-            onSectionAction={handleSectionAction}
-            onItemAction={handleItemAction}
-            customSections={community.state.navigation.sections.map(
-              (section) => ({
-                id: section.id,
-                label: section.name,
-              }),
-            )}
-          >
-            {#snippet footer()}
-              {#if showRelayNotice && !navigationCompact}
-                <Alert.Root class="community-application__relay-alert">
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    class="community-application__relay-connect"
-                    onclick={reconnect}
-                  >
-                    <WifiOffIcon aria-hidden="true" />
-                    <span class="community-application__relay-copy">
-                      <Alert.Title>
-                        {hasCachedCommunityData
-                          ? `Offline — showing data${community.state.cache.lastSynchronizedAt === undefined ? "" : ` from ${new Date(community.state.cache.lastSynchronizedAt * 1_000).toLocaleString()}`}`
-                          : "Connection lost"}
-                      </Alert.Title>
-                      <Alert.Description>
-                        {community.state.error ??
-                          "Unable to connect to the community relay."}
-                      </Alert.Description>
-                      <span class="community-application__relay-action-label">
-                        Connect to relay
-                      </span>
-                    </span>
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon-sm"
-                    class="community-application__relay-dismiss"
-                    aria-label="Dismiss relay notification"
-                    title="Dismiss relay notification"
-                    onclick={() => (relayNoticeDismissed = true)}
-                  >
-                    <XIcon aria-hidden="true" />
-                  </Button>
-                </Alert.Root>
-              {/if}
-              <CommunityProfileMenu
-                member={displayMember}
-                presence={community.state.presence?.members[displayMember.id]
-                  ?.status ?? "unknown"}
-                presencePreference={community.state.presence?.preference ??
-                  "auto"}
-                presenceDisabled={!authenticated ||
-                  !community.actions.setPresencePreference ||
-                  !community.state.presence ||
-                  community.state.presence.status === "unavailable" ||
-                  community.state.presence.status === "loading" ||
-                  community.state.presence.pending}
-                communityName={currentCommunity?.name ?? "Community"}
-                {...activeConnection?.relayUrl === undefined
-                  ? {}
-                  : { communityUrl: activeConnection.relayUrl }}
-                {authenticated}
-                accountRemembered={applicationAccount !== undefined}
-                {signingOut}
-                compact={navigationCompact}
-                connectionStatus={community.state.status}
-                canManageCommunity={activeRoom.permissions?.manageMembers
-                  .state === "enabled"}
-                canSendFeedback={extensions.feedback !== undefined}
-                onPresenceChange={async (presence) => {
-                  await community.actions.setPresencePreference?.(
-                    presence === "online" ? "auto" : presence,
-                  );
-                  lastAction = `presence:${presence}`;
-                }}
-                onAction={(action) => {
-                  if (action === "sign-in") void runAuthenticated(() => {});
-                  if (action === "sign-out")
-                    void signOutCurrentIdentity().catch((cause) =>
-                      toast.error(
-                        cause instanceof Error
-                          ? cause.message
-                          : "Could not finish signing out",
-                      ),
-                    );
-                  if (action === "settings") openSettings();
-                  if (action === "copy-community-url" && activeConnection)
-                    void copyText(
-                      activeConnection.relayUrl,
-                      "Community URL copied",
-                    );
-                  if (action === "community-settings") relaySettingsOpen = true;
-                  if (action === "update-status")
-                    void runAuthenticated(() => {
-                      statusOpen = true;
-                    });
-                  if (action === "manage-members") {
-                    void runAuthenticated(() =>
-                      openRepositoryPeople(activeRoom.id),
-                    );
-                  }
-                  if (action === "send-feedback") void extensions.feedback?.();
-                }}
-              />
-            {/snippet}
-          </CommunityNavigation>
-        {/if}
-      </AppShell.Sidebar>
-
-      <AppShell.Main class="community-application__main">
-        {#if shell.mobile.resolvedMode === "mobile" && !usesRoomToolbar && activeDestination !== "agents" && !isProjectsDestination}
-          <AppShell.Toolbar
-            role="group"
-            label={activeDestination === "inbox"
-              ? "Inbox page header"
-              : activeDestination === "pulse"
-                ? "Pulse page header"
-                : "Application navigation"}
-            class={activeDestination === "inbox" ||
-            activeDestination === "pulse"
-              ? "community-application__destination-toolbar"
-              : undefined}
-          >
-            <CommunityApplicationMobileNavigation
-              model={mobileNavigationModel}
-            />
-            {#if activeDestination === "inbox" || activeDestination === "pulse"}<h1
-                class="community-application__toolbar-title"
+        {#snippet footer()}
+          {#if showRelayNotice && !navigationCompact}
+            <Alert.Root class="community-application__relay-alert">
+              <Button
+                type="button"
+                variant="ghost"
+                class="community-application__relay-connect"
+                onclick={reconnect}
               >
-                {activeDestination === "inbox" ? "Inbox" : "Pulse"}
-              </h1>{/if}
-            {#if isPluginReleaseRoom}<div
-                class="community-application__mobile-toolbar-end"
-              >
-                {@render mobileRightSidebarToggle()}
-              </div>{/if}
-          </AppShell.Toolbar>
-        {/if}
-
-        {#if activeDestination === "agents"}
-          <CommunityApplicationAgentsToolbar
-            mobile={shell.mobile.resolvedMode === "mobile"}
-            {navigationCompact}
-            {mobileNavigationModel}
-            agentsState={community.state.agents}
-            agentsActions={community.actions.agents}
-          />
-        {/if}
-
-        {#if isProjectsDestination && selectedPullRequest}
-          <AppShell.Toolbar
-            label="Review navigation"
-            class="community-application__project-review-toolbar"
-          >
-            {#if shell.mobile.resolvedMode === "mobile"}<CommunityApplicationMobileNavigation
-                model={mobileNavigationModel}
-              />{/if}
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-sm"
-              class="community-application__project-review-back"
-              aria-label="Back to reviews"
-              title="Back to reviews"
-              onclick={closeProjectPullRequest}
-            >
-              <ArrowLeftIcon aria-hidden="true" />
-            </Button>
-            <div class="community-application__project-review-heading">
-              <h1>
-                {selectedPullRequest.title}
-                <span>#{selectedPullRequest.root.id.slice(0, 8)}</span>
-              </h1>
-              <p>
-                Review opened <CommunityRelativeTime
-                  timestamp={selectedPullRequest.createdAt}
-                />
-              </p>
-            </div>
-            {#if shell.mobile.resolvedMode === "mobile"}<div
-                class="community-application__mobile-toolbar-end"
-              >
-                {@render mobileRightSidebarToggle()}
-              </div>{/if}</AppShell.Toolbar
-          >
-        {/if}
-
-        {#if isProjectsDestination && !selectedTask && !selectedPullRequest}
-          <AppShell.Toolbar
-            label="Project sections"
-            class="community-application__project-toolbar"
-          >
-            {#if shell.mobile.resolvedMode === "mobile"}<CommunityApplicationMobileNavigation
-                model={mobileNavigationModel}
-              />{/if}<CommunityApplicationProjectToolbarNav
-              scope={selectedRepository
-                ? "repository"
-                : selectedProject
-                  ? "project"
-                  : "overview"}
-              {canNavigateBack}
-              onHistoryBack={() => navigateHistory(-1)}
-              onCloseRepository={closeRepository}
-              onBackToProjects={() => setDestination("projects", true)}
-              onSearch={() => (searchOpen = true)}
-            />
-            <Tabs.Root
-              value={selectedRepository
-                ? activeRepositorySurface
-                : selectedProject
-                  ? activeProjectSurface
-                  : projectsOverviewSurface}
-            >
-              <Tabs.List
-                class="community-application__project-tab-list"
-                aria-label={selectedRepository
-                  ? `${selectedRepository.name} sections`
-                  : selectedProject
-                    ? `${selectedProject.name} sections`
-                    : "Project sections"}
-              >
-                {#each selectedRepository ? selectedRepositoryTabs : selectedProject ? selectedProjectTabs : projectOverviewTabs as tab (tab.value)}
-                  <Tabs.Trigger
-                    class="community-application__project-tab-trigger"
-                    value={tab.value}
-                    onclick={() => {
-                      if (selectedRepository)
-                        openRepositorySurface(tab.value as ProjectForgeSurface);
-                      else if (selectedProject)
-                        openProjectSurface(tab.value as ProjectForgeSurface);
-                      else
-                        openProjectsOverviewSurface(
-                          tab.value as ProjectForgeOverviewSurface,
-                        );
-                    }}
-                  >
-                    {tab.label}
-                  </Tabs.Trigger>
-                {/each}
-              </Tabs.List>
-            </Tabs.Root>
-            {#if shell.mobile.resolvedMode === "mobile"}<div
-                class="community-application__mobile-toolbar-end"
-              >
-                {@render mobileRightSidebarToggle()}
-              </div>{/if}
-          </AppShell.Toolbar>
-        {/if}
-
-        {#if isProjectsDestination && unavailableProjectRoute}
-          <section class="community-application__project-route-unavailable">
-            <Empty.Root role="status">
-              <Empty.Header>
-                <Empty.Media variant="icon">
-                  <FolderKanbanIcon aria-hidden="true" />
-                </Empty.Media>
-                <Empty.Title>
-                  {unavailableProjectRoute.kind === "project"
-                    ? "Project is unavailable"
-                    : "Repository is unavailable"}
-                </Empty.Title>
-                <Empty.Description>
-                  The requested {unavailableProjectRoute.kind} was not found after
-                  the project catalog finished loading. Its address remains in the
-                  URL so the link can be retried.
-                </Empty.Description>
-              </Empty.Header>
-              <Empty.Content>
-                <Button
-                  type="button"
-                  variant="outline"
-                  onclick={() => setDestination("projects", true)}
-                >
-                  Browse projects
-                </Button>
-              </Empty.Content>
-            </Empty.Root>
-          </section>
-        {:else if isProjectsDestination}
-          <CommunityProjects
-            view={selectedRepository
-              ? projectViewForSurface(activeRepositorySurface)
-              : selectedProject
-                ? activeProjectSurface
-                : projectsOverviewSurface}
-            projects={selectedRepositoryProject
-              ? [selectedRepositoryProject]
-              : selectedProject
-                ? projectCatalog.projects
-                : listedProjects}
-            {...selectedProject === undefined ? {} : { selectedProject }}
-            {...communityProjectsSelectedRepository === undefined
-              ? {}
-              : { selectedRepository: communityProjectsSelectedRepository }}
-            repositories={selectedRepository
-              ? [selectedRepository]
-              : selectedProject
-                ? selectedProjectRepositories
-                : projectCatalog.repositories}
-            repositoryOptions={projectCatalog.repositories}
-            repositoryCapabilities={projectRepositoryCapabilities}
-            activity={projectActivity}
-            workItemEvents={projectWorkItems.events}
-            tasks={selectedRepository
-              ? selectedRepositoryTasks
-              : projectWorkItems.tasks}
-            {taskListFilter}
-            {...selectedTask === undefined ? {} : { selectedTask }}
-            pullRequests={selectedRepository
-              ? selectedRepositoryPullRequests
-              : projectWorkItems.pullRequests}
-            {reviewListFilter}
-            {...selectedPullRequest === undefined
-              ? {}
-              : { selectedPullRequest }}
-            commits={projectCommits}
-            commitActivity={projectCommitActivity}
-            commitBranch={projectCommitBranch}
-            commitsMore={projectCommitsMore}
-            commitsLoadingMore={projectCommitsLoadingMore}
-            onLoadMoreCommits={loadMoreProjectCommits}
-            onVisibleCommitCursorChange={replaceVisibleProjectRouteCursor}
-            repositoryBranches={projectRepositoryBranches}
-            selectedRepositoryBranch={projectVisibleRepositoryBranch}
-            {...selectedProjectCommit === undefined
-              ? {}
-              : { selectedCommit: selectedProjectCommit }}
-            {...projectCommitDetail === undefined
-              ? {}
-              : { selectedCommitDetail: projectCommitDetail }}
-            sourceError={projectSourceError}
-            {...projectTree === undefined ? {} : { tree: projectTree }}
-            {...projectOwners === undefined ? {} : { owners: projectOwners }}
-            selectedPath={selectedProjectPath}
-            {...projectBlob === undefined ? {} : { blob: projectBlob }}
-            {...projectPullRequestDiff === undefined
-              ? {}
-              : { pullRequestDiff: projectPullRequestDiff }}
-            pullRequestDiffError={projectPullRequestDiffError}
-            members={communityIdentityMembersFromState(
-              workspace.members,
-              community.state.agents,
-            )}
-            rooms={presentationRooms}
-            communityEmojis={community.state.settings.customEmojis}
-            {...workspace.currentMemberId === undefined
-              ? {}
-              : { currentMemberId: workspace.currentMemberId }}
-            reviewPreferenceStore={defaultProjectReviewPreferenceStore}
-            {...projectReviewPreferenceScope === undefined
-              ? {}
-              : { reviewPreferenceScope: projectReviewPreferenceScope }}
-            loading={projectLoading || communityStartupPending}
-            {...cachedProjectCatalogAt === undefined
-              ? {}
-              : { cachedCatalogAt: cachedProjectCatalogAt }}
-            error={projectError}
-            operation={projectOperation}
-            canCollaborate={authenticated}
-            {canManageForge}
-            {...projectDialogRequest === undefined
-              ? {}
-              : { dialogRequest: projectDialogRequest }}
-            showNavigation={false}
-            showReviewHeader={false}
-            onSelectView={(surface) => {
-              if (selectedRepository)
-                openRepositorySurface(surface as ProjectForgeSurface);
-              else if (selectedProject)
-                openProjectSurface(surface as ProjectForgeSurface);
-              else
-                openProjectsOverviewSurface(
-                  surface as ProjectForgeOverviewSurface,
-                );
-            }}
-            onBack={() => {
-              if (canNavigateBack) navigateHistory(-1);
-              else if (selectedRepository) closeRepository();
-              else setDestination("projects", true);
-            }}
-            onSelectProject={selectProject}
-            onSelectRepository={selectRepository}
-            onSelectFilesRepository={selectProjectFilesRepository}
-            onSelectChannel={selectProjectChannelDestination}
-            onOpenProfile={openProfile}
-            onMessageMember={messageMember}
-            onWaveMember={waveMember}
-            onCreateProject={createProject}
-            onUpdateProject={updateProject}
-            onCreateRepository={createRepository}
-            onAttachRepository={attachRepository}
-            onLoadGitHubConnections={loadGitHubConnections}
-            onCreateGitHubConnection={createGitHubConnection}
-            onUpdateGitHubConnection={updateGitHubConnection}
-            onRevalidateGitHubConnection={revalidateGitHubConnection}
-            onLoadGitHubRepositories={loadGitHubRepositories}
-            onAttachGitHubRepository={attachGitHubRepository}
-            onCreateTask={createTask}
-            onSelectTask={selectProjectTask}
-            onCloseTask={() => (selectedTaskId = "")}
-            onUpdateTaskAssignment={updateTaskAssignment}
-            onManageTaskAssignments={openTaskAssignmentCommand}
-            onAddTaskComment={publishTaskComment}
-            onUpdateTaskLifecycle={updateTaskLifecycle}
-            onCreatePullRequest={createPullRequest}
-            onLoadRepositoryRefs={loadReviewRepositoryRefs}
-            onSelectRepositoryBranch={selectRepositoryBranch}
-            onLoadRepositoryPathCommit={loadRepositoryPathCommit}
-            onLoadRepositoryCommit={loadRepositoryCommit}
-            onSelectPullRequest={(pullRequest) => {
-              selectedPullRequestId = pullRequest.root.id;
-              projectPullRequestDiff = undefined;
-            }}
-            onClosePullRequest={closeProjectPullRequest}
-            onSubmitPullRequestReview={publishPullRequestReview}
-            onRequestPullRequestReview={requestPullRequestReview}
-            onMergePullRequest={mergePullRequest}
-            onOpenPeople={openRepositoryPeople}
-            onSaveProtection={saveRepositoryProtection}
-            onUpdatePullRequestLifecycle={updatePullRequestLifecycle}
-            onAddPullRequestComment={publishPullRequestComment}
-            onAddInlineComment={publishInlineComment}
-            onTogglePullRequestCommentReaction={togglePullRequestCommentReaction}
-            onSelectCommit={selectProjectCommit}
-            onCloseCommit={closeProjectCommit}
-            onSelectPath={selectRepositoryPath}
-            onRetry={repairProjectMembership}
-          />
-        {:else if isRegistryDestination}
-          {#if registry}
-            <AppShell.Body layout="regions" label="Plugin registry">
-              <AppShell.Body.Content label="Registry content">
-                {@render registry()}
-              </AppShell.Body.Content>
-            </AppShell.Body>
-          {:else if registryOptions}
-            <RegistryBrowser
-              {...registryOptions}
-              bind:route={registryRoute}
-              showBreadcrumb={false}
-              onRouteChange={navigateRegistry}
-              onActiveEntryChange={(entry) => (registryBreadcrumbEntry = entry)}
-              onOpenMemberProfile={openProfile}
-              onMessageMember={messageMember}
-              onWaveMember={waveMember}
-            />
-          {:else}
-            <AppShell.Body layout="regions" label="Plugin registry">
-              <AppShell.Body.Content label="Registry content">
-                <section class="community-application__registry-empty">
-                  <PackageSearchIcon aria-hidden="true" />
-                  <h1>Plugin registry is not configured</h1>
-                  <p>
-                    Provide <code>registryOptions</code> with a catalog source,
-                    or use the legacy <code>registry</code> snippet override.
-                  </p>
-                </section>
-              </AppShell.Body.Content>
-            </AppShell.Body>
-          {/if}
-        {:else if activeDestination === "agents"}
-          <CommunityApplicationAgentsHost
-            agentsAvailable={Boolean(
-              community.state.agents && community.actions.agents,
-            )}
-            members={workspace.members}
-            memberResults={community.state.memberDirectory.results}
-            onSearchMembers={(query) =>
-              void community.actions.searchMembers(query)}
-            bind:adding={agentCreatorOpen}
-            model={community.state.agents}
-            onProfile={(pubkey) =>
-              openAgentProfile(pubkey, { kind: "overview" })}
-            onActivity={(pubkey) =>
-              openAgentActivity(pubkey, { kind: "overview" })}
-            {...ownedAgentDirectoryActions(community.actions.agents!)}
-            rooms={presentationRooms.map((room) => ({
-              id: room.id,
-              ...(room.groupId ? { groupId: room.groupId } : {}),
-              name: room.name,
-              isProjectChannel: room.isProjectChannel === true,
-              canManage: room.permissions?.manageMembers.state === "enabled",
-            }))}
-            onAddAgentToRoom={async (roomId, pubkey) => {
-              await community.actions.addMember(roomId, pubkey);
-              await community.actions.agents!.refresh();
-            }}
-            ownerPubkey={community.state.authentication.pubkey ?? ""}
-            onRefresh={() => community.actions.agents!.refresh()}
-            onClearHistory={() => community.actions.agents!.clearHistory()}
-            showPageHeader={false}
-            showBodyDescription
-          />
-        {:else if !hasCommunitySurface && !communityStartupPending}
-          <AppShell.Body layout="regions" label="Connect to community relay">
-            <AppShell.Body.Content label="Relay connection settings">
-              <section class="community-application__disconnected">
-                <Empty.Root>
-                  <Empty.Header>
-                    <Empty.Media variant="icon">
-                      <WifiOffIcon aria-hidden="true" />
-                    </Empty.Media>
-                    <Empty.Title>Connect to a community relay</Empty.Title>
-                    <Empty.Description>
-                      Enter the WebSocket URL for the relay that hosts this
-                      community.
-                    </Empty.Description>
-                  </Empty.Header>
-                  <Empty.Content>
-                    <form
-                      class="community-application__relay-form"
-                      onsubmit={connectToRelay}
-                    >
-                      <Field.Field
-                        data-invalid={inlineRelayMessage ? "" : undefined}
-                      >
-                        <Field.Label for="community-connect-relay-url">
-                          Relay URL
-                        </Field.Label>
-                        <Input
-                          id="community-connect-relay-url"
-                          type="url"
-                          bind:value={inlineRelayUrl}
-                          placeholder="wss://relay.example.com"
-                          aria-invalid={inlineRelayMessage ? true : undefined}
-                          required
-                        />
-                        {#if inlineRelayMessage}
-                          <Field.Error>{inlineRelayMessage}</Field.Error>
-                        {/if}
-                      </Field.Field>
-                      <Button
-                        type="submit"
-                        disabled={inlineRelayOperationPending ||
-                          inlineRelayUrl.trim() === ""}
-                      >
-                        {inlineRelayOperationPending
-                          ? "Connecting…"
-                          : "Connect to relay"}
-                      </Button>
-                    </form>
-                  </Empty.Content>
-                </Empty.Root>
-              </section>
-            </AppShell.Body.Content>
-          </AppShell.Body>
-        {:else if activeDestination === "settings"}
-          <CommunityApplicationSettings
-            controller={community}
-            relayUrl={activeConnection?.relayUrl}
-            section={settingsSection}
-            onCopyPublicKey={(pubkey) => copyText(pubkey, "Public key copied")}
-            onAuthenticationRequired={runAuthenticated}
-          />
-        {:else if activeDestination === "pulse" && community.state.pulse && community.actions.pulse}
-          <CommunityApplicationPulseHost
-            model={community.state.pulse}
-            currentMember={displayMember}
-            rooms={presentationRooms}
-            communityEmojis={community.state.settings.customEmojis}
-            {...pulsePublishOperation === undefined
-              ? {}
-              : { publishOperation: pulsePublishOperation }}
-            {...pulseComposerStatus === undefined
-              ? {}
-              : { composerStatus: pulseComposerStatus }}
-            onSelectTab={(tab) => {
-              const selectTab = () => community.actions.pulse!.selectTab(tab);
-              return tab === "following" || tab === "liked" || tab === "mine"
-                ? runAuthenticated(selectTab)
-                : selectTab();
-            }}
-            onPublish={(submission, replyToEventId) =>
-              runAuthenticated(() =>
-                community.actions.pulse!.publish(submission, replyToEventId),
-              )}
-            onToggleLike={(eventId) =>
-              runAuthenticated(() =>
-                community.actions.pulse!.toggleLike(eventId),
-              )}
-            onShare={copyPulseLink}
-            onOpenProfile={openProfile}
-            onMessageMember={(member) => messageMember(member)}
-            onRetry={() => {
-              if (pulsePublishOperationEntry)
-                return community.retry(pulsePublishOperationEntry[0]);
-              return community.actions.pulse!.refresh();
-            }}
-            {...pulsePublishOperationEntry === undefined
-              ? {}
-              : {
-                  onDismissError: () =>
-                    community.dismissOperation(pulsePublishOperationEntry[0]),
-                }}
-          />
-        {:else if activeDestination === "pulse"}<AppShell.Body
-            layout="regions"
-            label="Pulse"
-            ><AppShell.Body.Content label="Pulse feed"
-              ><CommunitySkeleton
-                layout="messages"
-                label="Loading Pulse"
-              /></AppShell.Body.Content
-            ></AppShell.Body
-          >
-        {:else if activeDestination === "inbox"}
-          <CommunityApplicationInboxHost
-            model={inbox}
-            conversationLoading={!inboxReady}
-            {...inboxSurfaceOptions}
-            readBoundary={{
-              key: JSON.stringify([
-                workspace.currentMemberId,
-                inbox.activeItemId,
-                inbox.messages.at(-1)?.id,
-              ]),
-              onRead: () => {
-                const eventId = inbox.messages.findLast(
-                  (message) =>
-                    message.authorId !== workspace.currentMemberId &&
-                    !message.activity,
-                )?.id;
-                const selected =
-                  inbox.selectedItem ??
-                  inbox.items.find((item) => item.id === inbox.activeItemId);
-                if (eventId)
-                  void community.actions.markRead(inbox.room.id, {
-                    eventId,
-                    ...(selected?.rootEventId
-                      ? { threadId: selected.rootEventId }
-                      : {}),
-                  });
-              },
-            }}
-            loading={community.state.contentSync?.phase === "initial"}
-            rooms={presentationRooms}
-            disabled={participationReadOnly}
-            disabledReason={participationReadOnlyReason}
-            canDeleteAny={inbox.room.permissions?.delete.state === "enabled"}
-            historyUpdating={community.state.contentSync?.phase ===
-              "background" ||
-              community.state.contentSync?.phase === "partial-error"}
-            onSelect={(id) => void community.actions.selectInboxItem?.(id)}
-            onFilterChange={(filter, unreadOnly) =>
-              community.actions.setInboxFilter?.(filter, unreadOnly)}
-            onSend={(content) =>
-              community.actions.sendInboxMessage
-                ? community.actions.sendInboxMessage(content)
-                : sendThreadReply(inbox.activeItemId, content)}
-            onMarkAllRead={() => void community.actions.markAllRead()}
-            onOpenChannelSettings={() => {
-              openPanel({ kind: "details", roomId: inbox.room.id });
-              lastAction = "opened-details";
-            }}
-            onOpenChannel={() => setDestination(inbox.room.id, true)}
-            onViewParticipants={() => {
-              memberCommandMode = "view";
-              memberCommandOpen = true;
-            }}
-            onReply={(messageId) => community.actions.setReplyTarget(messageId)}
-            onToggleReaction={react}
-            onOpenProfile={openProfile}
-            onOpenRoom={(roomId) => setDestination(roomId, true)}
-            onMessageMember={messageMember}
-            onCopyMessage={copyMessage}
-            onCopyEvent={copyEvent}
-            onDeleteMessage={deleteMessage}
-            communityEmojis={community.state.settings.customEmojis}
-            onCancelReply={() => community.actions.clearReplyTarget()}
-          />
-        {:else if activeDestination === "new-direct-message"}
-          <CommunityApplicationDirectMessageHost
-            recipients={selectedRecipients}
-            buzzSupported={community.state.capabilities.buzzDirectMessages ??
-              false}
-            communityEmojis={community.state.settings.customEmojis}
-            onChooseRecipients={() => {
-              memberCommandTask = undefined;
-              memberCommandMode = "select";
-              memberCommandOpen = true;
-            }}
-            onRemoveRecipient={(member) =>
-              (selectedRecipientIds = selectedRecipientIds.filter(
-                (id) => id !== member.id,
-              ))}
-            onSend={sendNewDirectMessage}
-          />
-        {:else}
-          <AppShell.Toolbar
-            label={`${activeRoom.name} toolbar`}
-            class="community-application__room-toolbar"
-          >
-            <div class="community-application__toolbar-start">
-              {#if shell.mobile.resolvedMode === "mobile"}
-                <CommunityApplicationMobileNavigation
-                  model={mobileNavigationModel}
-                />
-              {:else if navigationCompact}
-                <AppShell.Sidebar.Toggle side="left" sidebarName="navigation" />
-              {/if}
-              <div class="community-application__room-title">
-                {#if activeRoom.kind === "direct" && activeDirectMember}
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    class="community-application__room-title-button"
-                    aria-label={`View ${activeDirectMember.name}'s profile`}
-                    onclick={() => openProfile(activeDirectMember)}
-                  >
-                    <CommunityMemberAvatar
-                      member={activeDirectMember}
-                      showPresence
-                      decorative
-                    />
-                    <strong data-ui-part="room-title">{activeRoom.name}</strong>
-                  </Button>
-                {:else}
-                  <strong data-ui-part="room-title">
-                    {#if activeRoom.private}
-                      <LockIcon data-icon="inline-start" aria-hidden="true" />
-                    {:else if activeRoom.kind === "channel"}
-                      {#if projectChannelRoomIds.has(activeRoom.id)}
-                        <CommunityProjectChannelIcon data-icon="inline-start" />
-                      {:else}
-                        <HashIcon data-icon="inline-start" aria-hidden="true" />
-                      {/if}
-                    {:else if activeRoom.kind === "forum"}
-                      <MessagesSquareIcon
-                        data-icon="inline-start"
-                        data-ui-part="room-kind-icon"
-                        aria-hidden="true"
-                      />
-                    {:else}
-                      <span aria-hidden="true">●</span>
-                    {/if}
-                    {activeRoom.name}
-                  </strong>
-                {/if}
-              </div>
-            </div>
-            <div class="community-application__toolbar-actions">
-              {#if extensions.terminal}
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  aria-label="Open terminal"
-                  title="Open terminal"
-                  onclick={() => extensions.terminal?.()}
-                >
-                  <SquareTerminalIcon aria-hidden="true" />
-                </Button>
-              {/if}
-              {#if activeRoomJoinVisible}
-                <Button
-                  type="button"
-                  size="sm"
-                  disabled={activeParticipationOperation?.status ===
-                    "pending" ||
-                    activeParticipationOperation?.status === "accepted"}
-                  onclick={() => requestRoomJoin(activeRoom)}
-                >
-                  <LogInIcon data-icon="inline-start" aria-hidden="true" />
-                  {activeParticipationOperation?.status === "accepted"
-                    ? "Join requested"
-                    : activeParticipationOperation?.status === "pending"
-                      ? "Joining…"
-                      : "Join"}
-                </Button>
-              {/if}
-              {#if activeRoom.memberCount}
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  aria-label={`View ${activeRoom.kind === "forum" ? "forum" : activeRoom.kind === "direct" ? "conversation" : "channel"} members: ${activeRoom.memberCount}`}
-                  onclick={() => {
-                    memberCommandMode =
-                      activeRoom.kind !== "direct" &&
-                      activeRoom.permissions?.manageMembers.state === "enabled"
-                        ? "manage"
-                        : "view";
-                    memberCommandOpen = true;
-                  }}
-                >
-                  <UsersIcon data-icon="inline-start" aria-hidden="true" />
-                  {activeRoom.memberCount}
-                </Button>
-              {/if}
-              {#if extensions.huddle}
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  aria-label="Start huddle"
-                  title="Start huddle"
-                  onclick={() => extensions.huddle?.(activeRoom.id)}
-                >
-                  <HeadphonesIcon aria-hidden="true" />
-                </Button>
-              {/if}
+                <WifiOffIcon aria-hidden="true" />
+                <span class="community-application__relay-copy">
+                  <Alert.Title>
+                    {hasCachedCommunityData
+                      ? `Offline — showing data${community.state.cache.lastSynchronizedAt === undefined ? "" : ` from ${new Date(community.state.cache.lastSynchronizedAt * 1_000).toLocaleString()}`}`
+                      : "Connection lost"}
+                  </Alert.Title>
+                  <Alert.Description>
+                    {community.state.error ??
+                      "Unable to connect to the community relay."}
+                  </Alert.Description>
+                  <span class="community-application__relay-action-label">
+                    Connect to relay
+                  </span>
+                </span>
+              </Button>
               <Button
                 type="button"
                 variant="ghost"
                 size="icon-sm"
-                aria-label={`Manage ${activeRoom.kind === "forum" ? "forum" : activeRoom.kind === "direct" ? "conversation" : "channel"}`}
-                title={`Manage ${activeRoom.kind === "forum" ? "forum" : activeRoom.kind === "direct" ? "conversation" : "channel"}`}
+                class="community-application__relay-dismiss"
+                aria-label="Dismiss relay notification"
+                title="Dismiss relay notification"
+                onclick={() => (relayNoticeDismissed = true)}
+              >
+                <XIcon aria-hidden="true" />
+              </Button>
+            </Alert.Root>
+          {/if}
+          <CommunityProfileMenu
+            member={displayMember}
+            presence={community.state.presence?.members[displayMember.id]
+              ?.status ?? "unknown"}
+            presencePreference={community.state.presence?.preference ?? "auto"}
+            presenceDisabled={!authenticated ||
+              !community.actions.setPresencePreference ||
+              !community.state.presence ||
+              community.state.presence.status === "unavailable" ||
+              community.state.presence.status === "loading" ||
+              community.state.presence.pending}
+            communityName={currentCommunity?.name ?? "Community"}
+            {...activeConnection?.relayUrl === undefined
+              ? {}
+              : { communityUrl: activeConnection.relayUrl }}
+            {authenticated}
+            accountRemembered={applicationAccount !== undefined}
+            {signingOut}
+            compact={navigationCompact}
+            connectionStatus={community.state.status}
+            canManageCommunity={activeRoom.permissions?.manageMembers.state ===
+              "enabled"}
+            canSendFeedback={extensions.feedback !== undefined}
+            onPresenceChange={async (presence) => {
+              await community.actions.setPresencePreference?.(
+                presence === "online" ? "auto" : presence,
+              );
+              lastAction = `presence:${presence}`;
+            }}
+            onAction={(action) => {
+              if (action === "sign-in") void runAuthenticated(() => {});
+              if (action === "sign-out")
+                void signOutCurrentIdentity().catch((cause) =>
+                  toast.error(
+                    cause instanceof Error
+                      ? cause.message
+                      : "Could not finish signing out",
+                  ),
+                );
+              if (action === "settings") openSettings();
+              if (action === "copy-community-url" && activeConnection)
+                void copyText(
+                  activeConnection.relayUrl,
+                  "Community URL copied",
+                );
+              if (action === "community-settings") relaySettingsOpen = true;
+              if (action === "update-status")
+                void runAuthenticated(() => {
+                  statusOpen = true;
+                });
+              if (action === "manage-members") {
+                void runAuthenticated(() =>
+                  openRepositoryPeople(activeRoom.id),
+                );
+              }
+              if (action === "send-feedback") void extensions.feedback?.();
+            }}
+          />
+        {/snippet}
+      </CommunityNavigation>
+    {/if}
+  </AppShell.Sidebar>
+
+  <AppShell.Main class="community-application__main">
+    {#if shell.mobile.resolvedMode === "mobile" && !usesRoomToolbar && activeDestination !== "agents" && !isProjectsDestination}
+      <AppShell.Toolbar
+        role="group"
+        label={activeDestination === "inbox"
+          ? "Inbox page header"
+          : activeDestination === "pulse"
+            ? "Pulse page header"
+            : "Application navigation"}
+        class={activeDestination === "inbox" || activeDestination === "pulse"
+          ? "community-application__destination-toolbar"
+          : undefined}
+      >
+        <CommunityApplicationMobileNavigation model={mobileNavigationModel} />
+        {#if activeDestination === "inbox" || activeDestination === "pulse"}<h1
+            class="community-application__toolbar-title"
+          >
+            {activeDestination === "inbox" ? "Inbox" : "Pulse"}
+          </h1>{/if}
+        {#if isPluginReleaseRoom}<div
+            class="community-application__mobile-toolbar-end"
+          >
+            {@render mobileRightSidebarToggle()}
+          </div>{/if}
+      </AppShell.Toolbar>
+    {/if}
+
+    {#if activeDestination === "agents"}
+      <CommunityApplicationAgentsToolbar
+        mobile={shell.mobile.resolvedMode === "mobile"}
+        {navigationCompact}
+        {mobileNavigationModel}
+        agentsState={community.state.agents}
+        agentsActions={community.actions.agents}
+      />
+    {/if}
+
+    {#if isProjectsDestination && selectedPullRequest}
+      <AppShell.Toolbar
+        label="Review navigation"
+        class="community-application__project-review-toolbar"
+      >
+        {#if shell.mobile.resolvedMode === "mobile"}<CommunityApplicationMobileNavigation
+            model={mobileNavigationModel}
+          />{/if}
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-sm"
+          class="community-application__project-review-back"
+          aria-label="Back to reviews"
+          title="Back to reviews"
+          onclick={closeProjectPullRequest}
+        >
+          <ArrowLeftIcon aria-hidden="true" />
+        </Button>
+        <div class="community-application__project-review-heading">
+          <h1>
+            {selectedPullRequest.title}
+            <span>#{selectedPullRequest.root.id.slice(0, 8)}</span>
+          </h1>
+          <p>
+            Review opened <CommunityRelativeTime
+              timestamp={selectedPullRequest.createdAt}
+            />
+          </p>
+        </div>
+        {#if shell.mobile.resolvedMode === "mobile"}<div
+            class="community-application__mobile-toolbar-end"
+          >
+            {@render mobileRightSidebarToggle()}
+          </div>{/if}</AppShell.Toolbar
+      >
+    {/if}
+
+    {#if isProjectsDestination && !selectedTask && !selectedPullRequest}
+      <AppShell.Toolbar
+        label="Project sections"
+        class="community-application__project-toolbar"
+      >
+        {#if shell.mobile.resolvedMode === "mobile"}<CommunityApplicationMobileNavigation
+            model={mobileNavigationModel}
+          />{/if}<CommunityApplicationProjectToolbarNav
+          scope={selectedRepository
+            ? "repository"
+            : selectedProject
+              ? "project"
+              : "overview"}
+          {canNavigateBack}
+          onHistoryBack={() => navigateHistory(-1)}
+          onCloseRepository={closeRepository}
+          onBackToProjects={() => setDestination("projects", true)}
+          onSearch={() => (searchOpen = true)}
+        />
+        <Tabs.Root
+          value={selectedRepository
+            ? activeRepositorySurface
+            : selectedProject
+              ? activeProjectSurface
+              : projectsOverviewSurface}
+        >
+          <Tabs.List
+            class="community-application__project-tab-list"
+            aria-label={selectedRepository
+              ? `${selectedRepository.name} sections`
+              : selectedProject
+                ? `${selectedProject.name} sections`
+                : "Project sections"}
+          >
+            {#each selectedRepository ? selectedRepositoryTabs : selectedProject ? selectedProjectTabs : projectOverviewTabs as tab (tab.value)}
+              <Tabs.Trigger
+                class="community-application__project-tab-trigger"
+                value={tab.value}
                 onclick={() => {
-                  openPanel({ kind: "details", roomId: activeRoom.id });
-                  lastAction = "opened-details";
+                  if (selectedRepository)
+                    openRepositorySurface(tab.value as ProjectForgeSurface);
+                  else if (selectedProject)
+                    openProjectSurface(tab.value as ProjectForgeSurface);
+                  else
+                    openProjectsOverviewSurface(
+                      tab.value as ProjectForgeOverviewSurface,
+                    );
                 }}
               >
-                <EllipsisIcon aria-hidden="true" />
-              </Button>
-              {#if shell.mobile.resolvedMode === "mobile"}
-                {@render mobileRightSidebarToggle()}
-              {/if}
-            </div>
-          </AppShell.Toolbar>
+                {tab.label}
+              </Tabs.Trigger>
+            {/each}
+          </Tabs.List>
+        </Tabs.Root>
+        {#if shell.mobile.resolvedMode === "mobile"}<div
+            class="community-application__mobile-toolbar-end"
+          >
+            {@render mobileRightSidebarToggle()}
+          </div>{/if}
+      </AppShell.Toolbar>
+    {/if}
 
-          <AppShell.Body layout="regions" label="Community workspace">
-            <AppShell.Body.Content
-              class="community-application__workspace-content"
-              label={`${activeRoom.name} content`}
+    {#if isProjectsDestination && unavailableProjectRoute}
+      <section class="community-application__project-route-unavailable">
+        <Empty.Root role="status">
+          <Empty.Header>
+            <Empty.Media variant="icon">
+              <FolderKanbanIcon aria-hidden="true" />
+            </Empty.Media>
+            <Empty.Title>
+              {unavailableProjectRoute.kind === "project"
+                ? "Project is unavailable"
+                : "Repository is unavailable"}
+            </Empty.Title>
+            <Empty.Description>
+              The requested {unavailableProjectRoute.kind} was not found after the
+              project catalog finished loading. Its address remains in the URL so
+              the link can be retried.
+            </Empty.Description>
+          </Empty.Header>
+          <Empty.Content>
+            <Button
+              type="button"
+              variant="outline"
+              onclick={() => setDestination("projects", true)}
             >
-              <div class="community-application__workspace-stack">
-                <div class="community-application__workspace-layer">
-                  <CommunityWorkspaceSurface
-                    {...workspaceSurfaceOptions}
-                    model={workspaceSurfaceModel}
-                    historyLoading={activeRoomHistoryLoading}
-                    historyUpdating={community.state.contentSync?.phase ===
-                      "background" ||
-                      community.state.contentSync?.phase === "partial-error"}
-                    messageSupplement={releaseMessageSupplement}
-                    readOnly={participationReadOnly}
-                    readOnlyReason={participationReadOnlyReason}
-                    showJoinAction={activeRoomJoinVisible}
-                    communityEmojis={community.state.settings.customEmojis}
-                    handlers={{
-                      ...community.handlers,
-                      onReadRoom: (roomId, through) => {
-                        void community.actions
-                          .markRead(roomId, through)
-                          .catch((error) =>
-                            toast.error(
-                              error instanceof Error
-                                ? error.message
-                                : "Could not save read status",
-                            ),
-                          );
-                      },
-                      onSelectRoom: (roomId) => {
-                        if (
-                          roomId === activeRoom.id &&
-                          workspace.view === "forum-thread"
-                        ) {
-                          community.actions.selectRoom(roomId);
-                          lastAction = `selected:${roomId}`;
-                        } else setDestination(roomId, true);
-                      },
-                      onSendMessage: sendWorkspaceMessage,
-                      onOpenTopic: (topicId) => {
-                        community.actions.openTopic(topicId);
-                        if (activePanel.kind !== "none") closeSidePanel();
-                        lastAction = `opened-topic:${topicId}`;
-                      },
-                      onReply: (messageId) => {
-                        if (
-                          activeRoom.kind === "direct" ||
-                          activeRoom.kind === "forum"
-                        )
-                          community.actions.setReplyTarget(messageId);
-                        else
-                          openPanel({
-                            kind: "thread",
-                            roomId: activeRoom.id,
-                            rootMessageId: rootCommunityMessageId(
-                              workspace.messages,
-                              messageId,
-                            ),
-                            replyTargetId: messageId,
-                          });
-                        lastAction = `replying-to:${messageId}`;
-                      },
-                      onOpenThread: (messageId) => {
-                        openPanel({
-                          kind: "thread",
-                          roomId: activeRoom.id,
-                          rootMessageId: messageId,
-                        });
-                        lastAction = `opened-thread:${messageId}`;
-                      },
-                      onToggleReaction: react,
-                      onAddReaction: react,
-                      onOpenProfile: openProfile,
-                      onMessageMember: messageMember,
-                      onWaveMember: waveMember,
-                      ...(extensions.activityLog === undefined
-                        ? {}
-                        : { onViewMemberActivity: viewMemberActivity }),
-                      ...(activeRoom.kind === "direct"
-                        ? {}
-                        : { onCopyMessageLink: copyMessageLink }),
-                      onCopyMessage: copyMessage,
-                      onCopyEvent: copyEvent,
-                      ...(extensions.editMessage === undefined
-                        ? community.actions.editEvent === undefined
-                          ? {}
-                          : { onSaveMessageEdit: editMessage }
-                        : { onEditMessage: extensions.editMessage }),
-                      onDeleteMessage: deleteMessage,
-                      ...(community.actions.reportEvent === undefined
-                        ? {}
-                        : { onReportMessage: reportMessage }),
-                      onBrowseRooms: openRoomBrowser,
-                      ...(activeRoomJoinVisible
-                        ? {
-                            onJoinRoom: (roomId: string) =>
-                              requestRoomJoin({ ...activeRoom, id: roomId }),
-                          }
-                        : {}),
-                      ...(authenticated &&
-                      community.state.capabilities.manageGroup
-                        ? {
-                            onCreateRoom: (kind: "channel" | "forum") =>
-                              openRoomEditor(kind, "create"),
-                          }
-                        : {}),
-                      ...(!authenticated || extensions.agents === undefined
-                        ? {}
-                        : { onCreateAgent: extensions.agents }),
-                      onCreateTopic: (_roomId, draft) =>
-                        runParticipationAction(activeRoom.id, "post", () =>
-                          community.actions.createTopic(activeRoom.id, draft),
-                        ),
-                      onTopicAction: handleTopicAction,
-                      onClearReplyTarget: () =>
-                        community.actions.clearReplyTarget(),
-                    }}
-                  />
-                </div>
-              </div>
-            </AppShell.Body.Content>
-          </AppShell.Body>
-        {/if}
-      </AppShell.Main>
-
-      <AppShell.Sidebar
-        side="right"
-        class="community-application__standard-right-sidebar"
-        constraintPriority={0}
-        constrainedPresentation="replace-main"
-        label={`${sidePanelTitle} sidebar`}
-        mobileLabel={sidePanelTitle}
-        resizeLabel={`Resize ${sidePanelTitle.toLowerCase()} sidebar`}
-        closeable
-        hidden={activePanel.kind === "none"}
-      >
-        {#key communityApplicationPanelKey(activePanel)}
-          {#if activePanel.kind !== "none"}
-            {#if activePanel.kind === "profile"}
-              <AppShell.Sidebar.Header>
-                <strong>Profile</strong>
-                <AppShell.Sidebar.Close onclick={closeSidePanel} />
-              </AppShell.Sidebar.Header>
-              <AppShell.Sidebar.Body>
-                {#if selectedAgent && community.actions.agents}
-                  <CommunityAgentProfile
-                    members={workspace.members}
-                    memberResults={community.state.memberDirectory.results}
-                    onSearchMembers={(query) =>
-                      void community.actions.searchMembers(query)}
-                    agent={selectedAgent}
-                    personas={community.state.agents?.personas ?? []}
-                    ownerName={memberById(
-                      workspace.members,
-                      selectedAgent.ownerPubkey,
-                    ).name}
-                    onOpenOwner={(pubkey) =>
-                      openProfile(memberById(workspace.members, pubkey))}
-                    rooms={presentationRooms}
-                    {...community.state.agents?.presence[selectedAgent.pubkey]
-                      ? {
-                          presence:
-                            community.state.agents.presence[
-                              selectedAgent.pubkey
-                            ],
-                        }
-                      : {}}
-                    working={community.state.agents?.working[
-                      selectedAgent.pubkey
-                    ] === true}
-                    canMessage={community.state.capabilities.directMessages}
-                    connected={community.state.status === "connected"}
-                    onMessage={() =>
-                      messageMember(communityAgentMember(selectedAgent))}
-                    onFollow={(following) =>
-                      community.actions.agents!.setFollow(
-                        selectedAgent.pubkey,
-                        following,
-                      )}
-                    onActivity={() => openAgentActivity(selectedAgent.pubkey)}
-                    onCopy={() =>
-                      copyText(selectedAgent.pubkey, "Public key copied")}
-                    onOpenChannel={(id) => setDestination(id, true)}
-                    onAddChannel={async (id) => {
-                      await community.actions.addMember(
-                        id,
-                        selectedAgent.pubkey,
-                      );
-                      await community.actions.agents!.refresh();
-                    }}
-                    onRemoveChannel={async (id) => {
-                      await community.actions.removeMember(
-                        id,
-                        selectedAgent.pubkey,
-                      );
-                      await community.actions.agents!.refresh();
-                    }}
-                    onSaveAgent={(input) =>
-                      community.actions.agents!.saveAgent(input)}
-                    onUnlinkPersona={(fallbackName) =>
-                      community.actions.agents!.unlinkAgent(
-                        selectedAgent.pubkey,
-                        fallbackName,
-                      )}
-                    onDeletePersona={(slug) =>
-                      community.actions.agents!.deletePersona(slug)}
-                    {...agentProfileRuntimeState(
-                      community.state.agents,
-                      community.actions.agents,
-                      selectedAgent.pubkey,
-                    )}
-                    onLoadProcessing={community.actions.agents?.loadProcessing
-                      ? () =>
-                          community.actions.agents!.loadProcessing!(
-                            selectedAgent.pubkey,
-                          )
-                      : undefined}
-                    onSetProcessing={community.actions.agents?.setProcessing
-                      ? (enabled, revision) =>
-                          community.actions.agents!.setProcessing!(
-                            selectedAgent.pubkey,
-                            enabled,
-                            revision,
-                          )
-                      : undefined}
-                    onLoadRuntime={() =>
-                      community.actions.agents!.loadRuntime(
-                        selectedAgent.pubkey,
-                      )}
-                    onSaveRuntime={(defaults) =>
-                      community.actions.agents!.saveRuntime(
-                        selectedAgent.pubkey,
-                        defaults,
-                      )}
-                    onLoadMemories={(filter) =>
-                      community.actions.agents!.loadMemories(
-                        selectedAgent.pubkey,
-                        filter.channelId,
-                        filter,
-                      )}
-                    onActOnMemory={(input) =>
-                      community.actions.agents!.actOnMemory(
-                        selectedAgent.pubkey,
-                        input,
-                      )}
-                  />
-                {:else if selectedProfile}
-                  <CommunityMemberProfile
-                    member={selectedProfile}
-                    onCopyPublicKey={() =>
-                      copyText(selectedProfile.id, "Public key copied")}
-                    onMessage={() => messageMember(selectedProfile)}
-                    onWave={() => waveMember(selectedProfile)}
-                    {...extensions.follow === undefined
-                      ? {}
-                      : {
-                          onFollow: () =>
-                            runMemberExtension("follow", selectedProfile),
-                        }}
-                  />
-                {:else}
-                  <div
-                    class="community-application__panel-status"
-                    role="status"
-                  >
-                    Profile unavailable
-                  </div>
-                {/if}
-              </AppShell.Sidebar.Body>
-            {:else if activePanel.kind === "agent-activity"}
-              <AppShell.Sidebar.Header>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onclick={() => {
-                    if (canNavigateBack) navigateHistory(-1);
-                    else if (activePanel.kind === "agent-activity")
-                      openAgentProfile(activePanel.agentPubkey);
-                  }}><ArrowLeftIcon aria-hidden="true" />Back to profile</Button
-                >
-                <AppShell.Sidebar.Close onclick={closeSidePanel} />
-              </AppShell.Sidebar.Header>
-              <AppShell.Sidebar.Body scrollable={false}>
-                {#if community.state.agents && community.actions.agents}
-                  <CommunityAgentActivity
-                    model={community.state.agents}
-                    rooms={presentationRooms}
-                    members={workspace.members}
-                    onOpenRequest={agentContextNavigation.openActivityRequest}
-                    onLatest={() => {
-                      if (activePanel.kind === "agent-activity")
-                        return community.actions.agents!.openActivity(
-                          activePanel.agentPubkey,
-                          activePanel.activityContext ?? activePanel.channelId,
-                        );
-                    }}
-                    onLoadOlder={() =>
-                      community.actions.agents!.loadOlderActivity()}
-                    onClearHistory={async () => {
-                      if (activePanel.kind === "agent-activity")
-                        await community.actions.agents!.clearHistory(
-                          activePanel.agentPubkey,
-                        );
-                    }}
-                    {...agentRuntimeActions(community.actions.agents!)}
-                  />
-                {/if}
-              </AppShell.Sidebar.Body>
-            {:else if activePanel.kind === "thread"}
-              <AppShell.Sidebar.Header>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  data-ui-part="sidebar-toggle"
-                  data-side="right"
-                  data-state="expanded"
-                  aria-label="Close thread sidebar"
-                  title="Close thread sidebar"
-                  onclick={closeSidePanel}
-                >
-                  <svg
-                    data-ui-part="sidebar-toggle-icon"
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="24"
-                    height="24"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                  >
-                    <rect x="1" y="2" width="22" height="20" rx="4"></rect>
-                    <g transform="translate(24 0) scale(-1 1)">
-                      <rect
-                        x="4"
-                        y="5"
-                        width="6"
-                        height="14"
-                        rx="2"
-                        fill="currentColor"
-                        data-ui-part="sidebar-toggle-indicator"
-                      ></rect>
-                    </g>
-                  </svg>
-                </Button>
-                <strong>{sidePanelTitle}</strong>
-                <AppShell.Sidebar.Close onclick={closeSidePanel} />
-              </AppShell.Sidebar.Header>
-              <AppShell.Sidebar.Body scrollable={false}>
-                {#if visibleThread}
-                  <CommunityThreadPanel
-                    virtualize
-                    thread={visibleThread}
-                    {...community.state.threadHistory
-                      ? { history: community.state.threadHistory }
-                      : {}}
-                    {...community.state.threadPresentation
-                      ? { presentation: community.state.threadPresentation }
-                      : {}}
-                    {...community.actions.updateTimelinePresentation
-                      ? {
-                          onPresentationChange:
-                            community.actions.updateTimelinePresentation,
-                        }
-                      : {}}
-                    {...community.actions.loadOlderHistory
-                      ? {
-                          onLoadOlder: () =>
-                            community.actions.loadOlderHistory!({
-                              roomId: activeRoom.id,
-                              rootEventId: visibleThread!.rootMessageId,
-                            }),
-                        }
-                      : {}}
-                    {...community.actions.loadNewerHistory
-                      ? {
-                          onLoadLatest: () =>
-                            community.actions.loadNewerHistory!({
-                              roomId: activeRoom.id,
-                              rootEventId: visibleThread!.rootMessageId,
-                            }),
-                        }
-                      : {}}
-                    readBoundary={{
-                      key: JSON.stringify([
-                        workspace.currentMemberId,
-                        activeRoom.id,
-                        visibleThread.rootMessageId,
-                        visibleThread.messages.at(-1)?.id,
-                      ]),
-                      onRead: () => {
-                        const eventId = visibleThread?.messages.findLast(
-                          (message) =>
-                            message.authorId !== workspace.currentMemberId,
-                        )?.sourceEvent?.id;
-                        if (eventId && visibleThread)
-                          void community.actions.markRead(activeRoom.id, {
-                            eventId,
-                            threadId: visibleThread.rootMessageId,
-                          });
-                      },
-                    }}
-                    activityContext={activityOrigin()}
-                    members={presentationWorkspace.members}
-                    agents={composerAgents}
-                    rooms={presentationRooms}
-                    disabled={participationReadOnly}
-                    disabledReason={participationReadOnlyReason}
-                    {...participationComposerStatus === undefined
-                      ? {}
-                      : { composerStatus: participationComposerStatus }}
-                    {...activeParticipationOperation?.status === "failed" &&
-                    activeParticipationOperation.failure?.retryable &&
-                    activeParticipationOperationEntry !== undefined
-                      ? {
-                          onRetryComposerStatus: () =>
-                            community.retry(
-                              activeParticipationOperationEntry[0],
-                            ),
-                        }
-                      : {}}
-                    {...activeParticipationOperationEntry === undefined
-                      ? {}
-                      : {
-                          onDismissComposerStatus: () =>
-                            community.dismissOperation(
-                              activeParticipationOperationEntry[0],
-                            ),
-                        }}
-                    {...workspace.currentMemberId === undefined
-                      ? {}
-                      : { currentMemberId: workspace.currentMemberId }}
-                    canDeleteAny={activeRoom.permissions?.delete.state ===
-                      "enabled"}
-                    onSendReply={sendThreadReply}
-                    onReply={(messageId) =>
-                      openPanel({ ...activePanel, replyTargetId: messageId })}
-                    onOpenProfile={openProfile}
-                    onOpenRoom={(roomId) => setDestination(roomId, true)}
-                    onMessageMember={messageMember}
-                    onWaveMember={waveMember}
-                    {...extensions.activityLog === undefined
-                      ? {}
-                      : { onViewMemberActivity: viewMemberActivity }}
-                    {...threadReplyTarget === undefined
-                      ? {}
-                      : { replyTarget: threadReplyTarget }}
-                    communityEmojis={community.state.settings.customEmojis}
-                    onCancelReply={() =>
-                      openPanel({
-                        kind: "thread",
-                        roomId: activePanel.roomId,
-                        rootMessageId: activePanel.rootMessageId,
-                      })}
-                    {...participationReadOnly
-                      ? {}
-                      : { onToggleReaction: react, onAddReaction: react }}
-                    onCopyMessageLink={copyMessageLink}
-                    onCopyMessage={copyMessage}
-                    onCopyEvent={copyEvent}
-                    {...extensions.editMessage === undefined
-                      ? community.actions.editEvent === undefined
-                        ? {}
-                        : { onSaveMessageEdit: editMessage }
-                      : { onEditMessage: extensions.editMessage }}
-                    onDeleteMessage={deleteMessage}
-                    {...community.actions.reportEvent === undefined
-                      ? {}
-                      : { onReportMessage: reportMessage }}
-                  />
-                {:else}
-                  <CommunitySkeleton
-                    layout="messages"
-                    label="Loading thread"
-                    padded
-                  />
-                {/if}
-              </AppShell.Sidebar.Body>
-            {:else if detailsRoom?.kind === "channel" || detailsRoom?.kind === "forum"}
-              {#key `${workspace.activeCommunityId}:${workspace.currentMemberId}:${detailsRoom.id}`}
-                <CommunityChannelSettings
-                  room={detailsRoom}
-                  members={workspace.members}
-                  {...detailsCanvas && detailsRoom
-                    ? {
-                        canvas: detailsCanvas,
-                        initialCanvasContent: detailsCanvasInitialContent ?? "",
-                        onLoadCanvas: () =>
-                          community.actions.loadCanvas!(detailsRoom.id),
-                        onSaveCanvas: async (
-                          content: string,
-                          expectedEventId: string | null,
-                        ) => {
-                          await community.actions.saveCanvas!(
-                            detailsRoom.id,
-                            content,
-                            expectedEventId,
-                          );
-                          void communityQueryClient.invalidateQueries({
-                            queryKey: communityProjectQueryKeys.channelCanvas(
-                              communityQueryScope,
-                              detailsRoom.id,
-                            ),
-                          });
-                        },
-                      }
-                    : {}}
-                  description={activeDestination === "inbox"
-                    ? (inbox.room.description ?? "Community channel")
-                    : (workspace.details?.description ??
-                      detailsRoom.description ??
-                      "Community channel")}
-                  canArchive={extensions.archive !== undefined}
-                  writerPolicySupported={community.state.capabilities
-                    .writeRestrictedRooms === true}
-                  groupInvitesSupported={community.state.capabilities
-                    .groupInvites === true &&
-                    community.actions.createGroupInvite !== undefined}
-                  onClose={closeSidePanel}
-                  onAction={(action) => {
-                    lastAction = `channel-settings:${action}`;
-                    if (
-                      action === "edit-type" ||
-                      action === "edit-visibility" ||
-                      action === "edit-posting"
-                    )
-                      openRoomEditor(
-                        detailsRoom.kind === "forum" ? "forum" : "channel",
-                        "edit",
-                      );
-                    if (action === "members") {
-                      memberCommandMode =
-                        detailsRoom.permissions?.manageMembers.state ===
-                        "enabled"
-                          ? "manage"
-                          : "view";
-                      memberCommandOpen = true;
-                    }
-                    if (action === "copy-channel-id")
-                      void copyText(
-                        detailsRoom.id,
-                        `${detailsRoom.kind === "forum" ? "Forum" : "Channel"} ID copied`,
-                      );
-                    if (action === "create-invite") {
-                      groupInviteMode = "create";
-                      groupInviteOpen = true;
-                    }
-                    if (action === "leave-channel") confirmation = "leave";
-                    if (action === "delete-channel") confirmation = "delete";
-                    if (action === "archive-channel")
-                      void extensions.archive?.(detailsRoom.id);
-                  }}
-                />
-              {/key}
-            {:else}
-              <AppShell.Sidebar.Header>
-                <strong>{sidePanelTitle}</strong>
-                <AppShell.Sidebar.Close onclick={closeSidePanel} />
-              </AppShell.Sidebar.Header>
-              <AppShell.Sidebar.Body>
-                {#if detailsRoom && workspace.details}
-                  <CommunityDetails
-                    onOpenProfile={openProfile}
-                    onMessageMember={messageMember}
-                    onWaveMember={waveMember}
-                    room={detailsRoom}
-                    details={workspace.details}
-                    members={workspace.members}
-                  />
-                {:else}
-                  <CommunitySkeleton layout="details" label="Loading details" />
-                {/if}
-              </AppShell.Sidebar.Body>
-            {/if}
-          {/if}
-        {/key}
-      </AppShell.Sidebar>
-      {#if isPluginReleaseRoom}
-        {#if !activeChannelProject}
-          {@render releaseOverviewRail()}
-        {/if}
-        {@render releaseSheet()}
-      {/if}
-      {#if isProjectsDestination || (activeChannelProject && usesRoomToolbar)}
-        {@render projectOverviewRail()}
-        {@render projectSheet()}
-      {/if}
-    </CommunityAppShell>
-
-    {#if !isProjectsDestination && activeChannelProject && usesRoomToolbar}
+              Browse projects
+            </Button>
+          </Empty.Content>
+        </Empty.Root>
+      </section>
+    {:else if isProjectsDestination}
       <CommunityProjects
-        view="overview"
-        projects={[activeChannelProject]}
-        selectedProject={activeChannelProject}
-        repositories={activeChannelProjectRepositories}
+        view={selectedRepository
+          ? projectViewForSurface(activeRepositorySurface)
+          : selectedProject
+            ? activeProjectSurface
+            : projectsOverviewSurface}
+        projects={selectedRepositoryProject
+          ? [selectedRepositoryProject]
+          : selectedProject
+            ? projectCatalog.projects
+            : listedProjects}
+        {...selectedProject === undefined ? {} : { selectedProject }}
+        {...communityProjectsSelectedRepository === undefined
+          ? {}
+          : { selectedRepository: communityProjectsSelectedRepository }}
+        repositories={selectedRepository
+          ? [selectedRepository]
+          : selectedProject
+            ? selectedProjectRepositories
+            : projectCatalog.repositories}
         repositoryOptions={projectCatalog.repositories}
         repositoryCapabilities={projectRepositoryCapabilities}
+        activity={projectActivity}
+        workItemEvents={projectWorkItems.events}
+        tasks={selectedRepository
+          ? selectedRepositoryTasks
+          : projectWorkItems.tasks}
+        {taskListFilter}
+        {...selectedTask === undefined ? {} : { selectedTask }}
+        pullRequests={selectedRepository
+          ? selectedRepositoryPullRequests
+          : projectWorkItems.pullRequests}
+        {reviewListFilter}
+        {...selectedPullRequest === undefined ? {} : { selectedPullRequest }}
+        commits={projectCommits}
+        commitActivity={projectCommitActivity}
+        commitBranch={projectCommitBranch}
+        commitsMore={projectCommitsMore}
+        commitsLoadingMore={projectCommitsLoadingMore}
+        onLoadMoreCommits={loadMoreProjectCommits}
+        onVisibleCommitCursorChange={replaceVisibleProjectRouteCursor}
+        repositoryBranches={projectRepositoryBranches}
+        selectedRepositoryBranch={projectVisibleRepositoryBranch}
+        {...selectedProjectCommit === undefined
+          ? {}
+          : { selectedCommit: selectedProjectCommit }}
+        {...projectCommitDetail === undefined
+          ? {}
+          : { selectedCommitDetail: projectCommitDetail }}
+        sourceError={projectSourceError}
+        {...projectTree === undefined ? {} : { tree: projectTree }}
+        {...projectOwners === undefined ? {} : { owners: projectOwners }}
+        selectedPath={selectedProjectPath}
+        {...projectBlob === undefined ? {} : { blob: projectBlob }}
+        {...projectPullRequestDiff === undefined
+          ? {}
+          : { pullRequestDiff: projectPullRequestDiff }}
+        pullRequestDiffError={projectPullRequestDiffError}
         members={communityIdentityMembersFromState(
           workspace.members,
           community.state.agents,
@@ -8521,306 +7411,1365 @@
         {...workspace.currentMemberId === undefined
           ? {}
           : { currentMemberId: workspace.currentMemberId }}
+        reviewPreferenceStore={defaultProjectReviewPreferenceStore}
+        {...projectReviewPreferenceScope === undefined
+          ? {}
+          : { reviewPreferenceScope: projectReviewPreferenceScope }}
+        loading={projectLoading || communityStartupPending}
+        {...cachedProjectCatalogAt === undefined
+          ? {}
+          : { cachedCatalogAt: cachedProjectCatalogAt }}
+        error={projectError}
         operation={projectOperation}
         canCollaborate={authenticated}
+        {canManageForge}
         {...projectDialogRequest === undefined
           ? {}
           : { dialogRequest: projectDialogRequest }}
         showNavigation={false}
-        showContent={false}
-        onCreateRepository={createRepository}
+        showReviewHeader={false}
+        onSelectView={(surface) => {
+          if (selectedRepository)
+            openRepositorySurface(surface as ProjectForgeSurface);
+          else if (selectedProject)
+            openProjectSurface(surface as ProjectForgeSurface);
+          else
+            openProjectsOverviewSurface(surface as ProjectForgeOverviewSurface);
+        }}
+        onBack={() => {
+          if (canNavigateBack) navigateHistory(-1);
+          else if (selectedRepository) closeRepository();
+          else setDestination("projects", true);
+        }}
+        onSelectProject={selectProject}
+        onSelectRepository={selectRepository}
+        onSelectFilesRepository={selectProjectFilesRepository}
+        onSelectChannel={selectProjectChannelDestination}
+        onOpenProfile={openProfile}
+        onMessageMember={messageMember}
+        onWaveMember={waveMember}
+        onCreateProject={createProject}
         onUpdateProject={updateProject}
+        onCreateRepository={createRepository}
         onAttachRepository={attachRepository}
+        onLoadGitHubConnections={loadGitHubConnections}
+        onCreateGitHubConnection={createGitHubConnection}
+        onUpdateGitHubConnection={updateGitHubConnection}
+        onRevalidateGitHubConnection={revalidateGitHubConnection}
+        onLoadGitHubRepositories={loadGitHubRepositories}
+        onAttachGitHubRepository={attachGitHubRepository}
+        onCreateTask={createTask}
+        onSelectTask={selectProjectTask}
+        onCloseTask={() => (selectedTaskId = "")}
+        onUpdateTaskAssignment={updateTaskAssignment}
+        onManageTaskAssignments={openTaskAssignmentCommand}
+        onAddTaskComment={publishTaskComment}
+        onUpdateTaskLifecycle={updateTaskLifecycle}
+        onCreatePullRequest={createPullRequest}
+        onLoadRepositoryRefs={loadReviewRepositoryRefs}
+        onSelectRepositoryBranch={selectRepositoryBranch}
+        onLoadRepositoryPathCommit={loadRepositoryPathCommit}
+        onLoadRepositoryCommit={loadRepositoryCommit}
+        onSelectPullRequest={(pullRequest) => {
+          selectedPullRequestId = pullRequest.root.id;
+          projectPullRequestDiff = undefined;
+        }}
+        onClosePullRequest={closeProjectPullRequest}
+        onSubmitPullRequestReview={publishPullRequestReview}
+        onRequestPullRequestReview={requestPullRequestReview}
+        onMergePullRequest={mergePullRequest}
+        onOpenPeople={openRepositoryPeople}
+        onSaveProtection={saveRepositoryProtection}
+        onUpdatePullRequestLifecycle={updatePullRequestLifecycle}
+        onAddPullRequestComment={publishPullRequestComment}
+        onAddInlineComment={publishInlineComment}
+        onTogglePullRequestCommentReaction={togglePullRequestCommentReaction}
+        onSelectCommit={selectProjectCommit}
+        onCloseCommit={closeProjectCommit}
+        onSelectPath={selectRepositoryPath}
+        onRetry={repairProjectMembership}
       />
-    {/if}
-
-    {#if activeConnection}
-      <CommunityRelaySettings
-        bind:open={relaySettingsOpen}
-        connection={activeConnection}
-        cache={community.state.cache}
-        {...relayOperation === undefined ? {} : { operation: relayOperation }}
-        onSave={(relayUrl) =>
-          community.actions.updateRelayUrl(
-            activeConnection.communityId,
-            relayUrl,
-          )}
-        onReset={() =>
-          community.actions.resetRelayUrl(activeConnection.communityId)}
-        onClearCache={() => clearCommunityCaches(activeConnection.communityId)}
-      />
-    {/if}
-
-    <CommunityRoomEditor
-      bind:open={roomEditorOpen}
-      mode={roomEditorMode}
-      roomKind={roomEditorKind}
-      retentionSupported={community.state.capabilities.configurableRetention ??
-        false}
-      writerPolicySupported={community.state.capabilities
-        .writeRestrictedRooms === true}
-      initial={roomEditorMode === "edit"
-        ? {
-            name: activeRoom.name,
-            description: activeRoom.description ?? "",
-            visibility: activeRoom.private
-              ? ("private" as const)
-              : ("public" as const),
-            lifecycle: activeRoom.lifecycle ?? ("ongoing" as const),
-            postingPolicy: activeRoom.postingPolicy ?? ("standard" as const),
-          }
-        : { name: roomEditorInitialName }}
-      onSave={saveRoom}
-    />
-
-    <CommunityRoomBrowser
-      bind:open={roomBrowserOpen}
-      rooms={presentationRooms}
-      initialKind={roomBrowserKind}
-      canCreate={authenticated &&
-        hasCommunityConnection &&
-        (roomBrowserKind === "forum"
-          ? community.state.capabilities.forums
-          : community.state.capabilities.channels)}
-      onSelect={(room) => {
-        roomBrowserOpen = false;
-        setDestination(room.id, true);
-      }}
-      onJoin={(room) =>
-        void joinRoom(room).catch((cause) =>
-          toast.error(
-            cause instanceof Error ? cause.message : "Could not join room",
-          ),
-        )}
-      onLeave={(room) =>
-        void leaveRoom(room).catch((cause) =>
-          toast.error(
-            cause instanceof Error ? cause.message : "Could not leave room",
-          ),
-        )}
-      onCreate={(kind, name) => {
-        void runAuthenticated(() => {
-          roomBrowserOpen = false;
-          openRoomEditor(kind, "create", name);
-        });
-      }}
-    />
-
-    <CommunityApplicationMemberCommand
-      bind:open={memberCommandOpen}
-      mode={memberCommandMode}
-      room={memberCommandRoom}
-      members={workspace.members}
-      results={community.state.memberDirectory.results}
-      groupMemberIds={memberCommandMemberIds}
-      currentMemberId={workspace.currentMemberId}
-      selectedIds={selectedRecipientIds}
-      task={memberCommandTask}
-      canSetRoles={community.state.capabilities.memberRoles === true &&
-        community.actions.setMemberRoles !== undefined}
-      onSearch={(query) => void community.actions.searchMembers(query)}
-      onSelect={selectMember}
-      onRemove={(member) => {
-        if (memberCommandMode === "select")
-          selectedRecipientIds = selectedRecipientIds.filter(
-            (id) => id !== member.id,
-          );
-        else
-          void runAuthenticated(() =>
-            community.actions.removeMember(memberCommandRoom.id, member.id),
-          ).then(
-            () => toast.success(`${member.name} removed`),
-            (cause) =>
-              toast.error(
-                cause instanceof Error
-                  ? cause.message
-                  : "The relay rejected this member change",
-              ),
-          );
-      }}
-      onSetRoles={setMemberRoles}
-      onConfirm={memberCommandMode === "select"
-        ? () => void updateSelectedTaskAssignments()
-        : () => (memberCommandOpen = false)}
-    />
-
-    <CommunityGroupInviteDialog
-      bind:open={groupInviteOpen}
-      mode={groupInviteMode}
-      {...groupInviteMode === "create" ? { roomName: activeRoom.name } : {}}
-      onCreate={createGroupInvite}
-      onJoin={joinWithInvite}
-      onCopy={copyInvite}
-    />
-
-    <CommunitySearchCommand
-      bind:open={searchOpen}
-      query={appSearchInput}
-      rooms={searchRooms}
-      messages={searchMessages}
-      members={searchMembers}
-      authors={knownSearchMembers}
-      {...searchScope === undefined ? {} : { scope: searchScope }}
-      onQueryChange={updateAppSearchInput}
-      onSelectRoom={(room) => {
-        searchOpen = false;
-        setDestination(room.id, true);
-      }}
-      onSelectMessage={(message) => {
-        const roomId = message.roomId ?? activeRoom.id;
-        const room = allRooms.find((candidate) => candidate.id === roomId);
-        searchOpen = false;
-        if (room?.kind === "direct") {
-          setDestination(roomId, true);
-          return;
-        }
-        if (room?.kind === "forum") {
-          setDestination(roomId, true);
-          community.actions.openTopic(message.topicId ?? message.id);
-          return;
-        }
-        openPanelForDestination(roomId, {
-          kind: "thread",
-          roomId,
-          rootMessageId: rootCommunityMessageId(searchMessages, message.id),
-        });
-      }}
-      onSelectMember={(member) => {
-        searchOpen = false;
-        messageMember(member);
-      }}
-      onBrowseChannels={() => {
-        searchOpen = false;
-        openRoomBrowser("channel");
-      }}
-      canCreateChannel={hasCommunityConnection &&
-        (!authenticated || community.state.capabilities.manageGroup)}
-      onCreateChannel={() => {
-        searchOpen = false;
-        void runAuthenticated(() => openRoomEditor("channel", "create"));
-      }}
-      onCreateAgent={() => {
-        searchOpen = false;
-        void runAuthenticated(async () => {
-          agentCreatorOpen = true;
-          setDestination("agents", true);
-        });
-      }}
-    />
-
-    <ConfirmDialog
-      open={pendingParticipation !== undefined}
-      onOpenChange={(open) => {
-        if (!open && membershipJoinState !== "pending")
-          cancelPendingParticipation();
-      }}
-      pending={membershipJoinState === "pending"}
-      confirmDisabled={membershipJoinState !== "idle"}
-      onConfirm={async () => {
-        await joinForPendingParticipation();
-        return false;
-      }}
-    >
-      {#snippet title()}
-        Join {pendingParticipation?.roomName ?? "this room"} to continue?
-      {/snippet}
-      {#snippet description()}
-        Join this {pendingParticipation?.roomKind ?? "room"} before your
-        {pendingParticipation?.actionKind ?? "action"} is sent. The original action
-        will continue automatically after membership is confirmed.
-      {/snippet}
-      {#snippet confirmLabel()}
-        {membershipJoinState === "pending"
-          ? "Joining…"
-          : membershipJoinState === "accepted"
-            ? "Join requested"
-            : `Join ${pendingParticipation?.roomKind === "forum" ? "Forum" : "Channel"}`}
-      {/snippet}
-
-      {#if membershipJoinError}
-        <p class="community-application__membership-error" role="alert">
-          {membershipJoinError}
-        </p>
-      {:else if membershipJoinState === "accepted"}
-        <p class="community-application__membership-status" role="status">
-          Join requested. Waiting for membership confirmation before sending the
-          original action.
-        </p>
+    {:else if isRegistryDestination}
+      {#if registry}
+        <AppShell.Body layout="regions" label="Plugin registry">
+          <AppShell.Body.Content label="Registry content">
+            {@render registry()}
+          </AppShell.Body.Content>
+        </AppShell.Body>
+      {:else if registryOptions}
+        <RegistryBrowser
+          {...registryOptions}
+          bind:route={registryRoute}
+          showBreadcrumb={false}
+          onRouteChange={navigateRegistry}
+          onActiveEntryChange={(entry) => (registryBreadcrumbEntry = entry)}
+          onOpenMemberProfile={openProfile}
+          onMessageMember={messageMember}
+          onWaveMember={waveMember}
+        />
+      {:else}
+        <AppShell.Body layout="regions" label="Plugin registry">
+          <AppShell.Body.Content label="Registry content">
+            <section class="community-application__registry-empty">
+              <PackageSearchIcon aria-hidden="true" />
+              <h1>Plugin registry is not configured</h1>
+              <p>
+                Provide <code>registryOptions</code> with a catalog source, or
+                use the legacy <code>registry</code> snippet override.
+              </p>
+            </section>
+          </AppShell.Body.Content>
+        </AppShell.Body>
       {/if}
-    </ConfirmDialog>
+    {:else if activeDestination === "agents"}
+      <CommunityApplicationAgentsHost
+        agentsAvailable={Boolean(
+          community.state.agents && community.actions.agents,
+        )}
+        members={workspace.members}
+        memberResults={community.state.memberDirectory.results}
+        onSearchMembers={(query) => void community.actions.searchMembers(query)}
+        bind:adding={agentCreatorOpen}
+        model={community.state.agents}
+        onProfile={(pubkey) => openAgentProfile(pubkey, { kind: "overview" })}
+        onActivity={(pubkey) => openAgentActivity(pubkey, { kind: "overview" })}
+        {...ownedAgentDirectoryActions(community.actions.agents!)}
+        rooms={presentationRooms.map((room) => ({
+          id: room.id,
+          ...(room.groupId ? { groupId: room.groupId } : {}),
+          name: room.name,
+          isProjectChannel: room.isProjectChannel === true,
+          canManage: room.permissions?.manageMembers.state === "enabled",
+        }))}
+        onAddAgentToRoom={async (roomId, pubkey) => {
+          await community.actions.addMember(roomId, pubkey);
+          await community.actions.agents!.refresh();
+        }}
+        ownerPubkey={community.state.authentication.pubkey ?? ""}
+        onRefresh={() => community.actions.agents!.refresh()}
+        onClearHistory={() => community.actions.agents!.clearHistory()}
+        showPageHeader={false}
+        showBodyDescription
+      />
+    {:else if !hasCommunitySurface && !communityStartupPending}
+      <AppShell.Body layout="regions" label="Connect to community relay">
+        <AppShell.Body.Content label="Relay connection settings">
+          <section class="community-application__disconnected">
+            <Empty.Root>
+              <Empty.Header>
+                <Empty.Media variant="icon">
+                  <WifiOffIcon aria-hidden="true" />
+                </Empty.Media>
+                <Empty.Title>Connect to a community relay</Empty.Title>
+                <Empty.Description>
+                  Enter the WebSocket URL for the relay that hosts this
+                  community.
+                </Empty.Description>
+              </Empty.Header>
+              <Empty.Content>
+                <form
+                  class="community-application__relay-form"
+                  onsubmit={connectToRelay}
+                >
+                  <Field.Field
+                    data-invalid={inlineRelayMessage ? "" : undefined}
+                  >
+                    <Field.Label for="community-connect-relay-url">
+                      Relay URL
+                    </Field.Label>
+                    <Input
+                      id="community-connect-relay-url"
+                      type="url"
+                      bind:value={inlineRelayUrl}
+                      placeholder="wss://relay.example.com"
+                      aria-invalid={inlineRelayMessage ? true : undefined}
+                      required
+                    />
+                    {#if inlineRelayMessage}
+                      <Field.Error>{inlineRelayMessage}</Field.Error>
+                    {/if}
+                  </Field.Field>
+                  <Button
+                    type="submit"
+                    disabled={inlineRelayOperationPending ||
+                      inlineRelayUrl.trim() === ""}
+                  >
+                    {inlineRelayOperationPending
+                      ? "Connecting…"
+                      : "Connect to relay"}
+                  </Button>
+                </form>
+              </Empty.Content>
+            </Empty.Root>
+          </section>
+        </AppShell.Body.Content>
+      </AppShell.Body>
+    {:else if activeDestination === "settings"}
+      <CommunityApplicationSettings
+        controller={community}
+        relayUrl={activeConnection?.relayUrl}
+        section={settingsSection}
+        onCopyPublicKey={(pubkey) => copyText(pubkey, "Public key copied")}
+        onAuthenticationRequired={runAuthenticated}
+      />
+    {:else if activeDestination === "pulse" && community.state.pulse && community.actions.pulse}
+      <CommunityApplicationPulseHost
+        model={community.state.pulse}
+        currentMember={displayMember}
+        rooms={presentationRooms}
+        communityEmojis={community.state.settings.customEmojis}
+        {...pulsePublishOperation === undefined
+          ? {}
+          : { publishOperation: pulsePublishOperation }}
+        {...pulseComposerStatus === undefined
+          ? {}
+          : { composerStatus: pulseComposerStatus }}
+        onSelectTab={(tab) => {
+          const selectTab = () => community.actions.pulse!.selectTab(tab);
+          return tab === "following" || tab === "liked" || tab === "mine"
+            ? runAuthenticated(selectTab)
+            : selectTab();
+        }}
+        onPublish={(submission, replyToEventId) =>
+          runAuthenticated(() =>
+            community.actions.pulse!.publish(submission, replyToEventId),
+          )}
+        onToggleLike={(eventId) =>
+          runAuthenticated(() => community.actions.pulse!.toggleLike(eventId))}
+        onShare={copyPulseLink}
+        onOpenProfile={openProfile}
+        onMessageMember={(member) => messageMember(member)}
+        onRetry={() => {
+          if (pulsePublishOperationEntry)
+            return community.retry(pulsePublishOperationEntry[0]);
+          return community.actions.pulse!.refresh();
+        }}
+        {...pulsePublishOperationEntry === undefined
+          ? {}
+          : {
+              onDismissError: () =>
+                community.dismissOperation(pulsePublishOperationEntry[0]),
+            }}
+      />
+    {:else if activeDestination === "pulse"}<AppShell.Body
+        layout="regions"
+        label="Pulse"
+        ><AppShell.Body.Content label="Pulse feed"
+          ><CommunitySkeleton
+            layout="messages"
+            label="Loading Pulse"
+          /></AppShell.Body.Content
+        ></AppShell.Body
+      >
+    {:else if activeDestination === "inbox"}
+      <CommunityApplicationInboxHost
+        model={inbox}
+        conversationLoading={!inboxReady}
+        {...inboxSurfaceOptions}
+        readBoundary={{
+          key: JSON.stringify([
+            workspace.currentMemberId,
+            inbox.activeItemId,
+            inbox.messages.at(-1)?.id,
+          ]),
+          onRead: () => {
+            const eventId = inbox.messages.findLast(
+              (message) =>
+                message.authorId !== workspace.currentMemberId &&
+                !message.activity,
+            )?.id;
+            const selected =
+              inbox.selectedItem ??
+              inbox.items.find((item) => item.id === inbox.activeItemId);
+            if (eventId)
+              void community.actions.markRead(inbox.room.id, {
+                eventId,
+                ...(selected?.rootEventId
+                  ? { threadId: selected.rootEventId }
+                  : {}),
+              });
+          },
+        }}
+        loading={community.state.contentSync?.phase === "initial"}
+        rooms={presentationRooms}
+        disabled={participationReadOnly}
+        disabledReason={participationReadOnlyReason}
+        canDeleteAny={inbox.room.permissions?.delete.state === "enabled"}
+        historyUpdating={community.state.contentSync?.phase === "background" ||
+          community.state.contentSync?.phase === "partial-error"}
+        onSelect={(id) => void community.actions.selectInboxItem?.(id)}
+        onFilterChange={(filter, unreadOnly) =>
+          community.actions.setInboxFilter?.(filter, unreadOnly)}
+        onSend={(content) =>
+          community.actions.sendInboxMessage
+            ? community.actions.sendInboxMessage(content)
+            : sendThreadReply(inbox.activeItemId, content)}
+        onMarkAllRead={() => void community.actions.markAllRead()}
+        onOpenChannelSettings={() => {
+          openPanel({ kind: "details", roomId: inbox.room.id });
+          lastAction = "opened-details";
+        }}
+        onOpenChannel={() => setDestination(inbox.room.id, true)}
+        onViewParticipants={() => {
+          memberCommandMode = "view";
+          memberCommandOpen = true;
+        }}
+        onReply={(messageId) => community.actions.setReplyTarget(messageId)}
+        onToggleReaction={react}
+        onOpenProfile={openProfile}
+        onOpenRoom={(roomId) => setDestination(roomId, true)}
+        onMessageMember={messageMember}
+        onCopyMessage={copyMessage}
+        onCopyEvent={copyEvent}
+        onDeleteMessage={deleteMessage}
+        communityEmojis={community.state.settings.customEmojis}
+        onCancelReply={() => community.actions.clearReplyTarget()}
+      />
+    {:else if activeDestination === "new-direct-message"}
+      <CommunityApplicationDirectMessageHost
+        recipients={selectedRecipients}
+        buzzSupported={community.state.capabilities.buzzDirectMessages ?? false}
+        communityEmojis={community.state.settings.customEmojis}
+        onChooseRecipients={() => {
+          memberCommandTask = undefined;
+          memberCommandMode = "select";
+          memberCommandOpen = true;
+        }}
+        onRemoveRecipient={(member) =>
+          (selectedRecipientIds = selectedRecipientIds.filter(
+            (id) => id !== member.id,
+          ))}
+        onSend={sendNewDirectMessage}
+      />
+    {:else}
+      <AppShell.Toolbar
+        label={`${activeRoom.name} toolbar`}
+        class="community-application__room-toolbar"
+      >
+        <div class="community-application__toolbar-start">
+          {#if shell.mobile.resolvedMode === "mobile"}
+            <CommunityApplicationMobileNavigation
+              model={mobileNavigationModel}
+            />
+          {:else if navigationCompact}
+            <AppShell.Sidebar.Toggle side="left" sidebarName="navigation" />
+          {/if}
+          <div class="community-application__room-title">
+            {#if activeRoom.kind === "direct" && activeDirectMember}
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                class="community-application__room-title-button"
+                aria-label={communityAvatarControlLabel(
+                  activeDirectMember,
+                  `View ${activeDirectMember.name}'s profile`,
+                  activeRoom.name,
+                )}
+                onclick={() => openProfile(activeDirectMember)}
+              >
+                <CommunityMemberAvatar
+                  member={activeDirectMember}
+                  showPresence
+                  decorative
+                />
+                <strong data-ui-part="room-title">{activeRoom.name}</strong>
+              </Button>
+            {:else}
+              <strong data-ui-part="room-title">
+                {#if activeRoom.private}
+                  <LockIcon data-icon="inline-start" aria-hidden="true" />
+                {:else if activeRoom.kind === "channel"}
+                  {#if projectChannelRoomIds.has(activeRoom.id)}
+                    <CommunityProjectChannelIcon data-icon="inline-start" />
+                  {:else}
+                    <HashIcon data-icon="inline-start" aria-hidden="true" />
+                  {/if}
+                {:else if activeRoom.kind === "forum"}
+                  <MessagesSquareIcon
+                    data-icon="inline-start"
+                    data-ui-part="room-kind-icon"
+                    aria-hidden="true"
+                  />
+                {:else}
+                  <span aria-hidden="true">●</span>
+                {/if}
+                {activeRoom.name}
+              </strong>
+            {/if}
+          </div>
+        </div>
+        <div class="community-application__toolbar-actions">
+          {#if extensions.terminal}
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              aria-label="Open terminal"
+              title="Open terminal"
+              onclick={() => extensions.terminal?.()}
+            >
+              <SquareTerminalIcon aria-hidden="true" />
+            </Button>
+          {/if}
+          {#if activeRoomJoinVisible}
+            <Button
+              type="button"
+              size="sm"
+              disabled={activeParticipationOperation?.status === "pending" ||
+                activeParticipationOperation?.status === "accepted"}
+              onclick={() => requestRoomJoin(activeRoom)}
+            >
+              <LogInIcon data-icon="inline-start" aria-hidden="true" />
+              {activeParticipationOperation?.status === "accepted"
+                ? "Join requested"
+                : activeParticipationOperation?.status === "pending"
+                  ? "Joining…"
+                  : "Join"}
+            </Button>
+          {/if}
+          {#if activeRoom.memberCount}
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              aria-label={`View ${activeRoom.kind === "forum" ? "forum" : activeRoom.kind === "direct" ? "conversation" : "channel"} members: ${activeRoom.memberCount}`}
+              onclick={() => {
+                memberCommandMode =
+                  activeRoom.kind !== "direct" &&
+                  activeRoom.permissions?.manageMembers.state === "enabled"
+                    ? "manage"
+                    : "view";
+                memberCommandOpen = true;
+              }}
+            >
+              <UsersIcon data-icon="inline-start" aria-hidden="true" />
+              {activeRoom.memberCount}
+            </Button>
+          {/if}
+          {#if extensions.huddle}
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              aria-label="Start huddle"
+              title="Start huddle"
+              onclick={() => extensions.huddle?.(activeRoom.id)}
+            >
+              <HeadphonesIcon aria-hidden="true" />
+            </Button>
+          {/if}
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            aria-label={`Manage ${activeRoom.kind === "forum" ? "forum" : activeRoom.kind === "direct" ? "conversation" : "channel"}`}
+            title={`Manage ${activeRoom.kind === "forum" ? "forum" : activeRoom.kind === "direct" ? "conversation" : "channel"}`}
+            onclick={() => {
+              openPanel({ kind: "details", roomId: activeRoom.id });
+              lastAction = "opened-details";
+            }}
+          >
+            <EllipsisIcon aria-hidden="true" />
+          </Button>
+          {#if shell.mobile.resolvedMode === "mobile"}
+            {@render mobileRightSidebarToggle()}
+          {/if}
+        </div>
+      </AppShell.Toolbar>
 
-    <ConfirmDialog
-      open={confirmation !== null}
-      onOpenChange={(open) => {
-        if (!open) confirmation = null;
-      }}
-      destructive
-      onConfirm={confirmRoomAction}
-    >
-      {#snippet title()}{confirmation === "delete"
-          ? `Delete ${activeRoom.name}?`
-          : `Leave ${activeRoom.name}?`}{/snippet}
-      {#snippet description()}
-        {confirmation === "delete"
-          ? "The relay will remove this room if your identity has permission. This cannot be undone."
-          : "You can rejoin later if the room remains public."}
-      {/snippet}
-      {#snippet confirmLabel()}
-        {confirmation === "delete" ? "Delete" : "Leave"}
-      {/snippet}
-    </ConfirmDialog>
-
-    <CommunityStatusDialog
-      bind:open={statusOpen}
-      value={displayMember.status ?? ""}
-      pending={statusOperation?.status === "pending"}
-      {...statusOperation?.status === "accepted" && statusOperation.message
-        ? { operationMessage: statusOperation.message }
-        : {}}
-      {...statusOperation?.status === "failed" &&
-      (statusOperation.failure?.relayReason ?? statusOperation.message)
-        ? {
-            error:
-              statusOperation.failure?.relayReason ?? statusOperation.message!,
-          }
-        : {}}
-      retryable={statusOperation?.failure?.retryable ?? false}
-      onSave={saveStatus}
-      onRetry={retryStatus}
-      onDismissError={() => community.dismissOperation("settings:status")}
-    />
-
-    <Dialog.Root bind:open={sectionEditorOpen}>
-      <DialogFrame size="form">
-        {#snippet title()}{sectionEditorMode === "create"
-            ? "New section"
-            : "Rename section"}{/snippet}
-        {#snippet description()}Organize rooms in a personal section. This
-          preference is stored locally and through NIP-78 when signed in.{/snippet}
-
-        <Field.Field
-          ><Field.Label for="community-section-name">Name</Field.Label><Input
-            id="community-section-name"
-            bind:value={sectionName}
-            required
-          /></Field.Field
+      <AppShell.Body layout="regions" label="Community workspace">
+        <AppShell.Body.Content
+          class="community-application__workspace-content"
+          label={`${activeRoom.name} content`}
         >
+          <div class="community-application__workspace-stack">
+            <div class="community-application__workspace-layer">
+              <CommunityWorkspaceSurface
+                {...workspaceSurfaceOptions}
+                model={workspaceSurfaceModel}
+                historyLoading={activeRoomHistoryLoading}
+                historyUpdating={community.state.contentSync?.phase ===
+                  "background" ||
+                  community.state.contentSync?.phase === "partial-error"}
+                messageSupplement={releaseMessageSupplement}
+                readOnly={participationReadOnly}
+                readOnlyReason={participationReadOnlyReason}
+                showJoinAction={activeRoomJoinVisible}
+                communityEmojis={community.state.settings.customEmojis}
+                handlers={{
+                  ...community.handlers,
+                  onReadRoom: (roomId, through) => {
+                    void community.actions
+                      .markRead(roomId, through)
+                      .catch((error) =>
+                        toast.error(
+                          error instanceof Error
+                            ? error.message
+                            : "Could not save read status",
+                        ),
+                      );
+                  },
+                  onSelectRoom: (roomId) => {
+                    if (
+                      roomId === activeRoom.id &&
+                      workspace.view === "forum-thread"
+                    ) {
+                      community.actions.selectRoom(roomId);
+                      lastAction = `selected:${roomId}`;
+                    } else setDestination(roomId, true);
+                  },
+                  onSendMessage: sendWorkspaceMessage,
+                  onOpenTopic: (topicId) => {
+                    community.actions.openTopic(topicId);
+                    if (activePanel.kind !== "none") closeSidePanel();
+                    lastAction = `opened-topic:${topicId}`;
+                  },
+                  onReply: (messageId) => {
+                    if (
+                      activeRoom.kind === "direct" ||
+                      activeRoom.kind === "forum"
+                    )
+                      community.actions.setReplyTarget(messageId);
+                    else
+                      openPanel({
+                        kind: "thread",
+                        roomId: activeRoom.id,
+                        rootMessageId: rootCommunityMessageId(
+                          workspace.messages,
+                          messageId,
+                        ),
+                        replyTargetId: messageId,
+                      });
+                    lastAction = `replying-to:${messageId}`;
+                  },
+                  onOpenThread: (messageId) => {
+                    openPanel({
+                      kind: "thread",
+                      roomId: activeRoom.id,
+                      rootMessageId: messageId,
+                    });
+                    lastAction = `opened-thread:${messageId}`;
+                  },
+                  onToggleReaction: react,
+                  onAddReaction: react,
+                  onOpenProfile: openProfile,
+                  onMessageMember: messageMember,
+                  onWaveMember: waveMember,
+                  ...(extensions.activityLog === undefined
+                    ? {}
+                    : { onViewMemberActivity: viewMemberActivity }),
+                  ...(activeRoom.kind === "direct"
+                    ? {}
+                    : { onCopyMessageLink: copyMessageLink }),
+                  onCopyMessage: copyMessage,
+                  onCopyEvent: copyEvent,
+                  ...(extensions.editMessage === undefined
+                    ? community.actions.editEvent === undefined
+                      ? {}
+                      : { onSaveMessageEdit: editMessage }
+                    : { onEditMessage: extensions.editMessage }),
+                  onDeleteMessage: deleteMessage,
+                  ...(community.actions.reportEvent === undefined
+                    ? {}
+                    : { onReportMessage: reportMessage }),
+                  onBrowseRooms: openRoomBrowser,
+                  ...(activeRoomJoinVisible
+                    ? {
+                        onJoinRoom: (roomId: string) =>
+                          requestRoomJoin({ ...activeRoom, id: roomId }),
+                      }
+                    : {}),
+                  ...(authenticated && community.state.capabilities.manageGroup
+                    ? {
+                        onCreateRoom: (kind: "channel" | "forum") =>
+                          openRoomEditor(kind, "create"),
+                      }
+                    : {}),
+                  ...(!authenticated || extensions.agents === undefined
+                    ? {}
+                    : { onCreateAgent: extensions.agents }),
+                  onCreateTopic: (_roomId, draft) =>
+                    runParticipationAction(activeRoom.id, "post", () =>
+                      community.actions.createTopic(activeRoom.id, draft),
+                    ),
+                  onTopicAction: handleTopicAction,
+                  onClearReplyTarget: () =>
+                    community.actions.clearReplyTarget(),
+                }}
+              />
+            </div>
+          </div>
+        </AppShell.Body.Content>
+      </AppShell.Body>
+    {/if}
+  </AppShell.Main>
 
-        {#snippet footer()}<Button
-            type="button"
-            variant="outline"
-            onclick={() => (sectionEditorOpen = false)}>Cancel</Button
-          ><Button
-            type="button"
-            disabled={!sectionName.trim()}
-            onclick={saveSection}>Save section</Button
-          >{/snippet}
-      </DialogFrame>
-    </Dialog.Root>
+  <AppShell.Sidebar
+    side="right"
+    class="community-application__standard-right-sidebar"
+    constraintPriority={0}
+    constrainedPresentation="replace-main"
+    label={`${sidePanelTitle} sidebar`}
+    mobileLabel={sidePanelTitle}
+    resizeLabel={`Resize ${sidePanelTitle.toLowerCase()} sidebar`}
+    closeable
+    hidden={activePanel.kind === "none"}
+  >
+    {#key communityApplicationPanelKey(activePanel)}
+      {#if activePanel.kind !== "none"}
+        {#if activePanel.kind === "profile"}
+          <AppShell.Sidebar.Header>
+            <strong>Profile</strong>
+            <AppShell.Sidebar.Close onclick={closeSidePanel} />
+          </AppShell.Sidebar.Header>
+          <AppShell.Sidebar.Body>
+            {#if selectedAgent && community.actions.agents}
+              <CommunityAgentProfile
+                members={workspace.members}
+                memberResults={community.state.memberDirectory.results}
+                onSearchMembers={(query) =>
+                  void community.actions.searchMembers(query)}
+                agent={selectedAgent}
+                personas={community.state.agents?.personas ?? []}
+                ownerName={memberById(
+                  workspace.members,
+                  selectedAgent.ownerPubkey,
+                ).name}
+                onOpenOwner={(pubkey) =>
+                  openProfile(memberById(workspace.members, pubkey))}
+                rooms={presentationRooms}
+                {...community.state.agents?.presence[selectedAgent.pubkey]
+                  ? {
+                      presence:
+                        community.state.agents.presence[selectedAgent.pubkey],
+                    }
+                  : {}}
+                working={community.state.agents?.working[
+                  selectedAgent.pubkey
+                ] === true}
+                canMessage={community.state.capabilities.directMessages}
+                connected={community.state.status === "connected"}
+                onMessage={() =>
+                  messageMember(communityAgentMember(selectedAgent))}
+                onFollow={(following) =>
+                  community.actions.agents!.setFollow(
+                    selectedAgent.pubkey,
+                    following,
+                  )}
+                onActivity={() => openAgentActivity(selectedAgent.pubkey)}
+                onCopy={() =>
+                  copyText(selectedAgent.pubkey, "Public key copied")}
+                onOpenChannel={(id) => setDestination(id, true)}
+                onAddChannel={async (id) => {
+                  await community.actions.addMember(id, selectedAgent.pubkey);
+                  await community.actions.agents!.refresh();
+                }}
+                onRemoveChannel={async (id) => {
+                  await community.actions.removeMember(
+                    id,
+                    selectedAgent.pubkey,
+                  );
+                  await community.actions.agents!.refresh();
+                }}
+                onSaveAgent={(input) =>
+                  community.actions.agents!.saveAgent(input)}
+                onUnlinkPersona={(fallbackName) =>
+                  community.actions.agents!.unlinkAgent(
+                    selectedAgent.pubkey,
+                    fallbackName,
+                  )}
+                onDeletePersona={(slug) =>
+                  community.actions.agents!.deletePersona(slug)}
+                {...agentProfileRuntimeState(
+                  community.state.agents,
+                  community.actions.agents,
+                  selectedAgent.pubkey,
+                )}
+                onLoadProcessing={community.actions.agents?.loadProcessing
+                  ? () =>
+                      community.actions.agents!.loadProcessing!(
+                        selectedAgent.pubkey,
+                      )
+                  : undefined}
+                onSetProcessing={community.actions.agents?.setProcessing
+                  ? (enabled, revision) =>
+                      community.actions.agents!.setProcessing!(
+                        selectedAgent.pubkey,
+                        enabled,
+                        revision,
+                      )
+                  : undefined}
+                onLoadRuntime={() =>
+                  community.actions.agents!.loadRuntime(selectedAgent.pubkey)}
+                onSaveRuntime={(defaults) =>
+                  community.actions.agents!.saveRuntime(
+                    selectedAgent.pubkey,
+                    defaults,
+                  )}
+                onLoadMemories={(filter) =>
+                  community.actions.agents!.loadMemories(
+                    selectedAgent.pubkey,
+                    filter.channelId,
+                    filter,
+                  )}
+                onActOnMemory={(input) =>
+                  community.actions.agents!.actOnMemory(
+                    selectedAgent.pubkey,
+                    input,
+                  )}
+              />
+            {:else if selectedProfile}
+              <CommunityMemberProfile
+                member={selectedProfile}
+                onCopyPublicKey={() =>
+                  copyText(selectedProfile.id, "Public key copied")}
+                onMessage={() => messageMember(selectedProfile)}
+                onWave={() => waveMember(selectedProfile)}
+                {...extensions.follow === undefined
+                  ? {}
+                  : {
+                      onFollow: () =>
+                        runMemberExtension("follow", selectedProfile),
+                    }}
+              />
+            {:else}
+              <div class="community-application__panel-status" role="status">
+                Profile unavailable
+              </div>
+            {/if}
+          </AppShell.Sidebar.Body>
+        {:else if activePanel.kind === "agent-activity"}
+          <AppShell.Sidebar.Header>
+            <Button
+              variant="ghost"
+              size="sm"
+              onclick={() => {
+                if (canNavigateBack) navigateHistory(-1);
+                else if (activePanel.kind === "agent-activity")
+                  openAgentProfile(activePanel.agentPubkey);
+              }}><ArrowLeftIcon aria-hidden="true" />Back to profile</Button
+            >
+            <AppShell.Sidebar.Close onclick={closeSidePanel} />
+          </AppShell.Sidebar.Header>
+          <AppShell.Sidebar.Body scrollable={false}>
+            {#if community.state.agents && community.actions.agents}
+              <CommunityAgentActivity
+                model={community.state.agents}
+                rooms={presentationRooms}
+                members={workspace.members}
+                onOpenRequest={agentContextNavigation.openActivityRequest}
+                onLatest={() => {
+                  if (activePanel.kind === "agent-activity")
+                    return community.actions.agents!.openActivity(
+                      activePanel.agentPubkey,
+                      activePanel.activityContext ?? activePanel.channelId,
+                    );
+                }}
+                onLoadOlder={() =>
+                  community.actions.agents!.loadOlderActivity()}
+                onClearHistory={async () => {
+                  if (activePanel.kind === "agent-activity")
+                    await community.actions.agents!.clearHistory(
+                      activePanel.agentPubkey,
+                    );
+                }}
+                {...agentRuntimeActions(community.actions.agents!)}
+              />
+            {/if}
+          </AppShell.Sidebar.Body>
+        {:else if activePanel.kind === "thread"}
+          <AppShell.Sidebar.Header>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              data-ui-part="sidebar-toggle"
+              data-side="right"
+              data-state="expanded"
+              aria-label="Close thread sidebar"
+              title="Close thread sidebar"
+              onclick={closeSidePanel}
+            >
+              <svg
+                data-ui-part="sidebar-toggle-icon"
+                xmlns="http://www.w3.org/2000/svg"
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <rect x="1" y="2" width="22" height="20" rx="4"></rect>
+                <g transform="translate(24 0) scale(-1 1)">
+                  <rect
+                    x="4"
+                    y="5"
+                    width="6"
+                    height="14"
+                    rx="2"
+                    fill="currentColor"
+                    data-ui-part="sidebar-toggle-indicator"
+                  ></rect>
+                </g>
+              </svg>
+            </Button>
+            <strong>{sidePanelTitle}</strong>
+            <AppShell.Sidebar.Close onclick={closeSidePanel} />
+          </AppShell.Sidebar.Header>
+          <AppShell.Sidebar.Body scrollable={false}>
+            {#if visibleThread}
+              <CommunityThreadPanel
+                virtualize
+                thread={visibleThread}
+                {...community.state.threadHistory
+                  ? { history: community.state.threadHistory }
+                  : {}}
+                {...community.state.threadPresentation
+                  ? { presentation: community.state.threadPresentation }
+                  : {}}
+                {...community.actions.updateTimelinePresentation
+                  ? {
+                      onPresentationChange:
+                        community.actions.updateTimelinePresentation,
+                    }
+                  : {}}
+                {...community.actions.loadOlderHistory
+                  ? {
+                      onLoadOlder: () =>
+                        community.actions.loadOlderHistory!({
+                          roomId: activeRoom.id,
+                          rootEventId: visibleThread!.rootMessageId,
+                        }),
+                    }
+                  : {}}
+                {...community.actions.loadNewerHistory
+                  ? {
+                      onLoadLatest: () =>
+                        community.actions.loadNewerHistory!({
+                          roomId: activeRoom.id,
+                          rootEventId: visibleThread!.rootMessageId,
+                        }),
+                    }
+                  : {}}
+                readBoundary={{
+                  key: JSON.stringify([
+                    workspace.currentMemberId,
+                    activeRoom.id,
+                    visibleThread.rootMessageId,
+                    visibleThread.messages.at(-1)?.id,
+                  ]),
+                  onRead: () => {
+                    const eventId = visibleThread?.messages.findLast(
+                      (message) =>
+                        message.authorId !== workspace.currentMemberId,
+                    )?.sourceEvent?.id;
+                    if (eventId && visibleThread)
+                      void community.actions.markRead(activeRoom.id, {
+                        eventId,
+                        threadId: visibleThread.rootMessageId,
+                      });
+                  },
+                }}
+                activityContext={activityOrigin()}
+                members={presentationWorkspace.members}
+                agents={composerAgents}
+                rooms={presentationRooms}
+                disabled={participationReadOnly}
+                disabledReason={participationReadOnlyReason}
+                {...participationComposerStatus === undefined
+                  ? {}
+                  : { composerStatus: participationComposerStatus }}
+                {...activeParticipationOperation?.status === "failed" &&
+                activeParticipationOperation.failure?.retryable &&
+                activeParticipationOperationEntry !== undefined
+                  ? {
+                      onRetryComposerStatus: () =>
+                        community.retry(activeParticipationOperationEntry[0]),
+                    }
+                  : {}}
+                {...activeParticipationOperationEntry === undefined
+                  ? {}
+                  : {
+                      onDismissComposerStatus: () =>
+                        community.dismissOperation(
+                          activeParticipationOperationEntry[0],
+                        ),
+                    }}
+                {...workspace.currentMemberId === undefined
+                  ? {}
+                  : { currentMemberId: workspace.currentMemberId }}
+                canDeleteAny={activeRoom.permissions?.delete.state ===
+                  "enabled"}
+                onSendReply={sendThreadReply}
+                onReply={(messageId) =>
+                  openPanel({ ...activePanel, replyTargetId: messageId })}
+                onOpenProfile={openProfile}
+                onOpenRoom={(roomId) => setDestination(roomId, true)}
+                onMessageMember={messageMember}
+                onWaveMember={waveMember}
+                {...extensions.activityLog === undefined
+                  ? {}
+                  : { onViewMemberActivity: viewMemberActivity }}
+                {...threadReplyTarget === undefined
+                  ? {}
+                  : { replyTarget: threadReplyTarget }}
+                communityEmojis={community.state.settings.customEmojis}
+                onCancelReply={() =>
+                  openPanel({
+                    kind: "thread",
+                    roomId: activePanel.roomId,
+                    rootMessageId: activePanel.rootMessageId,
+                  })}
+                {...participationReadOnly
+                  ? {}
+                  : { onToggleReaction: react, onAddReaction: react }}
+                onCopyMessageLink={copyMessageLink}
+                onCopyMessage={copyMessage}
+                onCopyEvent={copyEvent}
+                {...extensions.editMessage === undefined
+                  ? community.actions.editEvent === undefined
+                    ? {}
+                    : { onSaveMessageEdit: editMessage }
+                  : { onEditMessage: extensions.editMessage }}
+                onDeleteMessage={deleteMessage}
+                {...community.actions.reportEvent === undefined
+                  ? {}
+                  : { onReportMessage: reportMessage }}
+              />
+            {:else}
+              <CommunitySkeleton
+                layout="messages"
+                label="Loading thread"
+                padded
+              />
+            {/if}
+          </AppShell.Sidebar.Body>
+        {:else if detailsRoom?.kind === "channel" || detailsRoom?.kind === "forum"}
+          {#key `${workspace.activeCommunityId}:${workspace.currentMemberId}:${detailsRoom.id}`}
+            <CommunityChannelSettings
+              room={detailsRoom}
+              members={workspace.members}
+              {...detailsCanvas && detailsRoom
+                ? {
+                    canvas: detailsCanvas,
+                    initialCanvasContent: detailsCanvasInitialContent ?? "",
+                    onLoadCanvas: () =>
+                      community.actions.loadCanvas!(detailsRoom.id),
+                    onSaveCanvas: async (
+                      content: string,
+                      expectedEventId: string | null,
+                    ) => {
+                      await community.actions.saveCanvas!(
+                        detailsRoom.id,
+                        content,
+                        expectedEventId,
+                      );
+                      void communityQueryClient.invalidateQueries({
+                        queryKey: communityProjectQueryKeys.channelCanvas(
+                          communityQueryScope,
+                          detailsRoom.id,
+                        ),
+                      });
+                    },
+                  }
+                : {}}
+              description={activeDestination === "inbox"
+                ? (inbox.room.description ?? "Community channel")
+                : (workspace.details?.description ??
+                  detailsRoom.description ??
+                  "Community channel")}
+              canArchive={extensions.archive !== undefined}
+              writerPolicySupported={community.state.capabilities
+                .writeRestrictedRooms === true}
+              groupInvitesSupported={community.state.capabilities
+                .groupInvites === true &&
+                community.actions.createGroupInvite !== undefined}
+              onClose={closeSidePanel}
+              onAction={(action) => {
+                lastAction = `channel-settings:${action}`;
+                if (
+                  action === "edit-type" ||
+                  action === "edit-visibility" ||
+                  action === "edit-posting"
+                )
+                  openRoomEditor(
+                    detailsRoom.kind === "forum" ? "forum" : "channel",
+                    "edit",
+                  );
+                if (action === "members") {
+                  memberCommandMode =
+                    detailsRoom.permissions?.manageMembers.state === "enabled"
+                      ? "manage"
+                      : "view";
+                  memberCommandOpen = true;
+                }
+                if (action === "copy-channel-id")
+                  void copyText(
+                    detailsRoom.id,
+                    `${detailsRoom.kind === "forum" ? "Forum" : "Channel"} ID copied`,
+                  );
+                if (action === "create-invite") {
+                  groupInviteMode = "create";
+                  groupInviteOpen = true;
+                }
+                if (action === "leave-channel") confirmation = "leave";
+                if (action === "delete-channel") confirmation = "delete";
+                if (action === "archive-channel")
+                  void extensions.archive?.(detailsRoom.id);
+              }}
+            />
+          {/key}
+        {:else}
+          <AppShell.Sidebar.Header>
+            <strong>{sidePanelTitle}</strong>
+            <AppShell.Sidebar.Close onclick={closeSidePanel} />
+          </AppShell.Sidebar.Header>
+          <AppShell.Sidebar.Body>
+            {#if detailsRoom && workspace.details}
+              <CommunityDetails
+                onOpenProfile={openProfile}
+                onMessageMember={messageMember}
+                onWaveMember={waveMember}
+                room={detailsRoom}
+                details={workspace.details}
+                members={workspace.members}
+              />
+            {:else}
+              <CommunitySkeleton layout="details" label="Loading details" />
+            {/if}
+          </AppShell.Sidebar.Body>
+        {/if}
+      {/if}
+    {/key}
+  </AppShell.Sidebar>
+  {#if isPluginReleaseRoom}
+    {#if !activeChannelProject}
+      {@render releaseOverviewRail()}
+    {/if}
+    {@render releaseSheet()}
+  {/if}
+  {#if isProjectsDestination || (activeChannelProject && usesRoomToolbar)}
+    {@render projectOverviewRail()}
+    {@render projectSheet()}
+  {/if}
+</CommunityAppShell>
 
-    <Toaster position="bottom-right" />
-  </QueryClientProvider>
-{/key}
+{#if !isProjectsDestination && activeChannelProject && usesRoomToolbar}
+  <CommunityProjects
+    view="overview"
+    projects={[activeChannelProject]}
+    selectedProject={activeChannelProject}
+    repositories={activeChannelProjectRepositories}
+    repositoryOptions={projectCatalog.repositories}
+    repositoryCapabilities={projectRepositoryCapabilities}
+    members={communityIdentityMembersFromState(
+      workspace.members,
+      community.state.agents,
+    )}
+    rooms={presentationRooms}
+    communityEmojis={community.state.settings.customEmojis}
+    {...workspace.currentMemberId === undefined
+      ? {}
+      : { currentMemberId: workspace.currentMemberId }}
+    operation={projectOperation}
+    canCollaborate={authenticated}
+    {...projectDialogRequest === undefined
+      ? {}
+      : { dialogRequest: projectDialogRequest }}
+    showNavigation={false}
+    showContent={false}
+    onCreateRepository={createRepository}
+    onUpdateProject={updateProject}
+    onAttachRepository={attachRepository}
+  />
+{/if}
+
+{#if activeConnection}
+  <CommunityRelaySettings
+    bind:open={relaySettingsOpen}
+    connection={activeConnection}
+    cache={community.state.cache}
+    {...relayOperation === undefined ? {} : { operation: relayOperation }}
+    onSave={(relayUrl) =>
+      community.actions.updateRelayUrl(activeConnection.communityId, relayUrl)}
+    onReset={() =>
+      community.actions.resetRelayUrl(activeConnection.communityId)}
+    onClearCache={() => clearCommunityCaches(activeConnection.communityId)}
+  />
+{/if}
+
+<CommunityRoomEditor
+  bind:open={roomEditorOpen}
+  mode={roomEditorMode}
+  roomKind={roomEditorKind}
+  retentionSupported={community.state.capabilities.configurableRetention ??
+    false}
+  writerPolicySupported={community.state.capabilities.writeRestrictedRooms ===
+    true}
+  initial={roomEditorMode === "edit"
+    ? {
+        name: activeRoom.name,
+        description: activeRoom.description ?? "",
+        visibility: activeRoom.private
+          ? ("private" as const)
+          : ("public" as const),
+        lifecycle: activeRoom.lifecycle ?? ("ongoing" as const),
+        postingPolicy: activeRoom.postingPolicy ?? ("standard" as const),
+      }
+    : { name: roomEditorInitialName }}
+  onSave={saveRoom}
+/>
+
+<CommunityRoomBrowser
+  bind:open={roomBrowserOpen}
+  rooms={presentationRooms}
+  initialKind={roomBrowserKind}
+  canCreate={authenticated &&
+    hasCommunityConnection &&
+    (roomBrowserKind === "forum"
+      ? community.state.capabilities.forums
+      : community.state.capabilities.channels)}
+  onSelect={(room) => {
+    roomBrowserOpen = false;
+    setDestination(room.id, true);
+  }}
+  onJoin={(room) =>
+    void joinRoom(room).catch((cause) =>
+      toast.error(
+        cause instanceof Error ? cause.message : "Could not join room",
+      ),
+    )}
+  onLeave={(room) =>
+    void leaveRoom(room).catch((cause) =>
+      toast.error(
+        cause instanceof Error ? cause.message : "Could not leave room",
+      ),
+    )}
+  onCreate={(kind, name) => {
+    void runAuthenticated(() => {
+      roomBrowserOpen = false;
+      openRoomEditor(kind, "create", name);
+    });
+  }}
+/>
+
+<CommunityApplicationMemberCommand
+  bind:open={memberCommandOpen}
+  mode={memberCommandMode}
+  room={memberCommandRoom}
+  members={workspace.members}
+  results={community.state.memberDirectory.results}
+  groupMemberIds={memberCommandMemberIds}
+  currentMemberId={workspace.currentMemberId}
+  selectedIds={selectedRecipientIds}
+  task={memberCommandTask}
+  canSetRoles={community.state.capabilities.memberRoles === true &&
+    community.actions.setMemberRoles !== undefined}
+  onSearch={(query) => void community.actions.searchMembers(query)}
+  onSelect={selectMember}
+  onRemove={(member) => {
+    if (memberCommandMode === "select")
+      selectedRecipientIds = selectedRecipientIds.filter(
+        (id) => id !== member.id,
+      );
+    else
+      void runAuthenticated(() =>
+        community.actions.removeMember(memberCommandRoom.id, member.id),
+      ).then(
+        () => toast.success(`${member.name} removed`),
+        (cause) =>
+          toast.error(
+            cause instanceof Error
+              ? cause.message
+              : "The relay rejected this member change",
+          ),
+      );
+  }}
+  onSetRoles={setMemberRoles}
+  onConfirm={memberCommandMode === "select"
+    ? () => void updateSelectedTaskAssignments()
+    : () => (memberCommandOpen = false)}
+/>
+
+<CommunityGroupInviteDialog
+  bind:open={groupInviteOpen}
+  mode={groupInviteMode}
+  {...groupInviteMode === "create" ? { roomName: activeRoom.name } : {}}
+  onCreate={createGroupInvite}
+  onJoin={joinWithInvite}
+  onCopy={copyInvite}
+/>
+
+<CommunitySearchCommand
+  bind:open={searchOpen}
+  query={appSearchInput}
+  rooms={searchRooms}
+  messages={searchMessages}
+  members={searchMembers}
+  authors={knownSearchMembers}
+  {...searchScope === undefined ? {} : { scope: searchScope }}
+  onQueryChange={updateAppSearchInput}
+  onSelectRoom={(room) => {
+    searchOpen = false;
+    setDestination(room.id, true);
+  }}
+  onSelectMessage={(message) => {
+    const roomId = message.roomId ?? activeRoom.id;
+    const room = allRooms.find((candidate) => candidate.id === roomId);
+    searchOpen = false;
+    if (room?.kind === "direct") {
+      setDestination(roomId, true);
+      return;
+    }
+    if (room?.kind === "forum") {
+      setDestination(roomId, true);
+      community.actions.openTopic(message.topicId ?? message.id);
+      return;
+    }
+    openPanelForDestination(roomId, {
+      kind: "thread",
+      roomId,
+      rootMessageId: rootCommunityMessageId(searchMessages, message.id),
+    });
+  }}
+  onSelectMember={(member) => {
+    searchOpen = false;
+    messageMember(member);
+  }}
+  onBrowseChannels={() => {
+    searchOpen = false;
+    openRoomBrowser("channel");
+  }}
+  canCreateChannel={hasCommunityConnection &&
+    (!authenticated || community.state.capabilities.manageGroup)}
+  onCreateChannel={() => {
+    searchOpen = false;
+    void runAuthenticated(() => openRoomEditor("channel", "create"));
+  }}
+  onCreateAgent={() => {
+    searchOpen = false;
+    void runAuthenticated(async () => {
+      agentCreatorOpen = true;
+      setDestination("agents", true);
+    });
+  }}
+/>
+
+<ConfirmDialog
+  open={pendingParticipation !== undefined}
+  onOpenChange={(open) => {
+    if (!open && membershipJoinState !== "pending")
+      cancelPendingParticipation();
+  }}
+  pending={membershipJoinState === "pending"}
+  confirmDisabled={membershipJoinState !== "idle"}
+  onConfirm={async () => {
+    await joinForPendingParticipation();
+    return false;
+  }}
+>
+  {#snippet title()}
+    Join {pendingParticipation?.roomName ?? "this room"} to continue?
+  {/snippet}
+  {#snippet description()}
+    Join this {pendingParticipation?.roomKind ?? "room"} before your
+    {pendingParticipation?.actionKind ?? "action"} is sent. The original action will
+    continue automatically after membership is confirmed.
+  {/snippet}
+  {#snippet confirmLabel()}
+    {membershipJoinState === "pending"
+      ? "Joining…"
+      : membershipJoinState === "accepted"
+        ? "Join requested"
+        : `Join ${pendingParticipation?.roomKind === "forum" ? "Forum" : "Channel"}`}
+  {/snippet}
+
+  {#if membershipJoinError}
+    <p class="community-application__membership-error" role="alert">
+      {membershipJoinError}
+    </p>
+  {:else if membershipJoinState === "accepted"}
+    <p class="community-application__membership-status" role="status">
+      Join requested. Waiting for membership confirmation before sending the
+      original action.
+    </p>
+  {/if}
+</ConfirmDialog>
+
+<ConfirmDialog
+  open={confirmation !== null}
+  onOpenChange={(open) => {
+    if (!open) confirmation = null;
+  }}
+  destructive
+  onConfirm={confirmRoomAction}
+>
+  {#snippet title()}{confirmation === "delete"
+      ? `Delete ${activeRoom.name}?`
+      : `Leave ${activeRoom.name}?`}{/snippet}
+  {#snippet description()}
+    {confirmation === "delete"
+      ? "The relay will remove this room if your identity has permission. This cannot be undone."
+      : "You can rejoin later if the room remains public."}
+  {/snippet}
+  {#snippet confirmLabel()}
+    {confirmation === "delete" ? "Delete" : "Leave"}
+  {/snippet}
+</ConfirmDialog>
+
+<CommunityStatusDialog
+  bind:open={statusOpen}
+  value={displayMember.status ?? ""}
+  pending={statusOperation?.status === "pending"}
+  {...statusOperation?.status === "accepted" && statusOperation.message
+    ? { operationMessage: statusOperation.message }
+    : {}}
+  {...statusOperation?.status === "failed" &&
+  (statusOperation.failure?.relayReason ?? statusOperation.message)
+    ? {
+        error: statusOperation.failure?.relayReason ?? statusOperation.message!,
+      }
+    : {}}
+  retryable={statusOperation?.failure?.retryable ?? false}
+  onSave={saveStatus}
+  onRetry={retryStatus}
+  onDismissError={() => community.dismissOperation("settings:status")}
+/>
+
+<Dialog.Root bind:open={sectionEditorOpen}>
+  <DialogFrame size="form">
+    {#snippet title()}{sectionEditorMode === "create"
+        ? "New section"
+        : "Rename section"}{/snippet}
+    {#snippet description()}Organize rooms in a personal section. This
+      preference is stored locally and through NIP-78 when signed in.{/snippet}
+
+    <Field.Field
+      ><Field.Label for="community-section-name">Name</Field.Label><Input
+        id="community-section-name"
+        bind:value={sectionName}
+        required
+      /></Field.Field
+    >
+
+    {#snippet footer()}<Button
+        type="button"
+        variant="outline"
+        onclick={() => (sectionEditorOpen = false)}>Cancel</Button
+      ><Button
+        type="button"
+        disabled={!sectionName.trim()}
+        onclick={saveSection}>Save section</Button
+      >{/snippet}
+  </DialogFrame>
+</Dialog.Root>
+
+<Toaster position="bottom-right" />
 
 <style>
   .community-application__toolbar-start,

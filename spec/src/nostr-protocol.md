@@ -821,3 +821,7 @@ SHA-256, expiration, and relay host. A conflict response from retained active
 references MUST remain visible and retryable. Manager authorization and
 retention policy remain relay decisions; Community MUST NOT publish reports,
 rewrite lifecycle evidence, or bypass an HTTP `403` or `409`.
+
+LC-UI-001 signer-transition acceptance MUST use the connected application
+root and real mobile navigation toggle or desktop landmark. LC-UI-040 scoped
+presentation-cache rotation MUST preserve controller-owned authenticated writes.

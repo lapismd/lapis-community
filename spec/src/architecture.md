@@ -1040,3 +1040,8 @@ entry point. Detailed public-import and lifetime examples live in
 `docs/registry.md`; development-host and Storybook configuration live in
 `docs/development.md`. This reorganization changes no package exports,
 dependency ranges or runtime ownership boundaries.
+
+LC-ARCH-028 query-client rotation has a bounded owner in
+`scoped-project-query-clients`; conversation avatar presentation and timeline
+date formatting have separate owners. Application, conversation, story and
+timeline hotspot budgets MUST ratchet down after extraction.

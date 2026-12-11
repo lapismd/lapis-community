@@ -1,20 +1,31 @@
 import { expect, waitFor, within } from "storybook/test";
+import { connectedApplicationInStory } from "../components/community-application/application-story-readiness.js";
 
 export async function linkedSignerNavigation({
   canvas,
+  canvasElement,
 }: {
+  canvasElement: HTMLElement;
   canvas: ReturnType<typeof within>;
 }) {
+  const application = await connectedApplicationInStory(canvasElement);
   await waitFor(() =>
     expect(canvas.getByText("Reconnect your Nostr signer")).toBeVisible(),
   );
-  const application = canvas.getByTestId("full-community-application");
-  await expect(
-    canvas.getByRole(
-      application.dataset.displayMode === "mobile" ? "group" : "navigation",
-      { name: "Application navigation" },
-    ),
-  ).toBeVisible();
+  if (application.dataset.displayMode === "mobile") {
+    const toggle = canvas.getByRole("button", {
+      name: "Open navigation sidebar",
+    });
+    await expect(toggle).toBeVisible();
+    await expect(toggle.closest('[data-ui-part="toolbar"]')).toHaveAttribute(
+      "role",
+      "group",
+    );
+  } else {
+    await expect(
+      canvas.getByRole("navigation", { name: "Application navigation" }),
+    ).toBeVisible();
+  }
   await expect(
     pageBannerLandmarks(canvas.queryAllByRole("banner")).length,
   ).toBeLessThanOrEqual(1);

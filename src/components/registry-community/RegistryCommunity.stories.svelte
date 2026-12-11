@@ -278,7 +278,7 @@
       { timeout: 15_000 },
     );
     await userEvent.click(
-      canvas.getByRole("button", { name: "Go to the first post" }),
+      canvas.getByRole("button", { name: /^Go to the first post: /u }),
     );
     await expect(
       canvas.getByRole("status", { name: "Loading discussion posts" }),
@@ -296,7 +296,7 @@
     ).toBeVisible();
     await waitFor(() => expect(timeline).toHaveAttribute("aria-valuenow", "1"));
     await userEvent.click(
-      canvas.getByRole("button", { name: "Go to the latest post" }),
+      canvas.getByRole("button", { name: /^Go to the latest post: /u }),
     );
     await expect(
       canvas.getByRole("status", { name: "Loading discussion posts" }),

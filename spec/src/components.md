@@ -1,3 +1,13 @@
+For LC-UI-040, identity-scoped query-client rotation MUST cancel and clear the
+previous cache without remounting the application or interrupting an owned
+queued authenticated mutation. Disposal MUST unmount every retained client
+exactly once and reject later acquisitions.
+
+For LC-UI-001, linked date controls and avatar actions MUST include the complete
+visible date or monogram in their accessible names. Authentication acceptance
+MUST assert the real mobile toolbar navigation toggle or desktop navigation
+landmark after acquiring the connected application root.
+
 LC-UI-001 popup acceptance MUST retain its visibility assertions while waiting
 for the public finite opening transition to finish.
 

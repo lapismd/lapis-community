@@ -15,6 +15,7 @@
   import CommunityApplication from "./CommunityApplicationRoot.svelte";
   import CommunityApplicationStoryHarness from "./CommunityApplicationStoryHarness.svelte";
   import CommunityApplicationCacheStoryHarness from "./CommunityApplicationCacheStoryHarness.svelte";
+  import { toggledPulseReactionName } from "../../testing/pulse-reaction-story.js";
   import { expectStoryVisible } from "../story-visibility.js";
   import { closeProjectSurfaceInStory } from "./CommunityApplication.stories.helpers.js";
   import {
@@ -1595,27 +1596,18 @@
 
 <Story
   name="Progressive history bootstrap"
-  play={async ({ canvas }) => {
-    const application = await canvas.findByTestId(
-      "full-community-application",
-      {},
-      { timeout: 20_000 },
+  play={async ({ canvas, canvasElement }) => {
+    await applicationWithAttributeInStory(
+      canvasElement,
+      "data-community-status",
+      "connected",
+      20_000,
     );
-    await waitFor(
-      () =>
-        expect(application).toHaveAttribute(
-          "data-community-status",
-          "connected",
-        ),
-      { timeout: 20_000 },
-    );
-    await waitFor(
-      () =>
-        expect(application).toHaveAttribute(
-          "data-community-content-sync",
-          "background",
-        ),
-      { timeout: 20_000 },
+    const application = await applicationWithAttributeInStory(
+      canvasElement,
+      "data-community-content-sync",
+      "background",
+      20_000,
     );
     await expect(application).toHaveAttribute(
       "data-community-cache-freshness",
@@ -1624,13 +1616,11 @@
     await expect(
       await canvas.findByRole("heading", { name: "Make Lapis Notes yours." }),
     ).toBeVisible();
-    await waitFor(
-      () =>
-        expect(application).toHaveAttribute(
-          "data-community-content-sync",
-          "complete",
-        ),
-      { timeout: 15_000 },
+    await applicationWithAttributeInStory(
+      canvasElement,
+      "data-community-content-sync",
+      "complete",
+      15_000,
     );
   }}
 >
@@ -1644,19 +1634,12 @@
 
 <Story
   name="Background history failure and resume"
-  play={async ({ canvas }) => {
-    const application = await canvas.findByTestId(
-      "full-community-application",
-      {},
-      { timeout: 20_000 },
-    );
-    await waitFor(
-      () =>
-        expect(application).toHaveAttribute(
-          "data-community-content-sync",
-          "partial-error",
-        ),
-      { timeout: 20_000 },
+  play={async ({ canvas, canvasElement }) => {
+    const application = await applicationWithAttributeInStory(
+      canvasElement,
+      "data-community-content-sync",
+      "partial-error",
+      20_000,
     );
     await expect(application).toHaveAttribute(
       "data-community-status",
@@ -1665,13 +1648,11 @@
     await expect(
       await canvas.findByRole("heading", { name: "Make Lapis Notes yours." }),
     ).toBeVisible();
-    await waitFor(
-      () =>
-        expect(application).toHaveAttribute(
-          "data-community-content-sync",
-          "complete",
-        ),
-      { timeout: 30_000 },
+    await applicationWithAttributeInStory(
+      canvasElement,
+      "data-community-content-sync",
+      "complete",
+      30_000,
     );
   }}
 >
@@ -1952,12 +1933,8 @@
 
 <Story
   name="Relay managed account restoration and sign out"
-  play={async ({ canvas }) => {
-    const application = await canvas.findByTestId(
-      "full-community-application",
-      {},
-      { timeout: 15_000 },
-    );
+  play={async ({ canvas, canvasElement }) => {
+    const application = await connectedApplicationInStory(canvasElement);
     await userEvent.click(
       await canvas.findByRole("button", { name: "Account" }),
     );
@@ -2115,18 +2092,17 @@
     await expect(
       within(login).queryByRole("button", { name: /Continue with GitHub/u }),
     ).not.toBeInTheDocument();
-    await expect(
+    await expectStoryVisible(
       within(login).getByText(/GitHub access does not unlock it/u),
-    ).toBeVisible();
+    );
     await userEvent.click(
       within(login).getByRole("button", { name: /Browser extension/u }),
     );
     await waitFor(
       () =>
-        expect(application).toHaveAttribute(
-          "data-story-controller-auth-status",
-          "connected",
-        ),
+        expect(
+          canvas.getByTestId("full-community-application"),
+        ).toHaveAttribute("data-story-controller-auth-status", "connected"),
       { timeout: 15_000 },
     );
     await waitFor(() =>
@@ -2176,10 +2152,9 @@
       ),
     ).toBeVisible();
     await expect(canvas.getAllByText("@github-member")[0]!).toBeVisible();
-    await expect(application).toHaveAttribute(
-      "data-story-controller-auth-status",
-      "connected",
-    );
+    await expect(
+      canvas.getByTestId("full-community-application"),
+    ).toHaveAttribute("data-story-controller-auth-status", "connected");
     await waitFor(() =>
       expect(
         canvas.queryByText("Reconnect your Nostr signer"),
@@ -2204,9 +2179,7 @@
     )[0]!;
     const note = within(reaction.closest("article")!);
     const reactionName = reaction.getAttribute("aria-label")!;
-    const toggledName = reactionName.startsWith("Like ")
-      ? reactionName.replace(/^Like /u, "Unlike ")
-      : reactionName.replace(/^Unlike /u, "Like ");
+    const toggledName = toggledPulseReactionName(reactionName);
     await userEvent.click(reaction);
     await expect(
       await note.findByRole(
@@ -2225,7 +2198,7 @@
     );
     await userEvent.click(overlay.getByRole("menuitem", { name: "Sign out" }));
     await waitFor(() =>
-      expect(application).toHaveAttribute(
+      expect(canvas.getByTestId("full-community-application")).toHaveAttribute(
         "data-story-controller-auth-status",
         "anonymous",
       ),
@@ -2332,9 +2305,7 @@
     await waitFor(() => expect(dialog).not.toBeInTheDocument(), {
       timeout: 8_000,
     });
-    const resumedName = reactionName.startsWith("Like ")
-      ? reactionName.replace(/^Like /u, "Unlike ")
-      : reactionName.replace(/^Unlike /u, "Like ");
+    const resumedName = toggledPulseReactionName(reactionName);
     await expect(
       await canvas.findByRole(
         "button",
@@ -2377,9 +2348,9 @@
       name: "Channel members",
     });
     const channelMembers = within(channelDialog);
-    await expect(
+    await expectStoryVisible(
       channelMembers.getByRole("option", { name: "You, administrator" }),
-    ).toBeVisible();
+    );
     const managedMember = await channelMembers.findByRole(
       "option",
       { name: /^Manage /u },
@@ -2393,7 +2364,7 @@
     const rolesDialog = await overlay.findByRole("dialog", {
       name: "Manage roles",
     });
-    await expect(within(rolesDialog).getByText("Member")).toBeVisible();
+    await expectStoryVisible(within(rolesDialog).getByText("Member"));
     await userEvent.click(
       within(rolesDialog).getByRole("checkbox", { name: "Writer" }),
     );
@@ -2403,7 +2374,7 @@
     await waitFor(() => expect(rolesDialog).not.toBeInTheDocument(), {
       timeout: 15_000,
     });
-    await expect(await channelMembers.findByText("writer")).toBeVisible();
+    await expectStoryVisible(await channelMembers.findByText("writer"));
     await expect(
       channelMembers.queryByText(outsideMemberName),
     ).not.toBeInTheDocument();
@@ -2412,10 +2383,10 @@
       name: "Search members",
     });
     await userEvent.type(channelSearch, outsideMemberPubkey);
-    await expect(
+    await expectStoryVisible(
       await channelMembers.findByText("In this channel"),
-    ).toBeVisible();
-    await expect(channelMembers.getByText("Not in this channel")).toBeVisible();
+    );
+    await expectStoryVisible(channelMembers.getByText("Not in this channel"));
     const addChannelMember = await channelMembers.findByRole("option", {
       name: /^Add .+ to channel$/u,
     });
@@ -2442,7 +2413,7 @@
     await userEvent.click(
       await overlay.findByRole("menuitem", { name: "Remove from channel" }),
     );
-    await expect(
+    await expectStoryVisible(
       await channelMembers.findByRole(
         "option",
         {
@@ -2450,14 +2421,14 @@
         },
         { timeout: 8_000 },
       ),
-    ).toBeVisible();
+    );
 
     await userEvent.click(
       channelMembers.getByRole("button", { name: "Close members" }),
     );
     await waitFor(() => expect(channelDialog).not.toBeInTheDocument());
     await userEvent.click(
-      await canvas.findByRole("button", { name: "support" }),
+      await canvas.findByRole("button", { name: /^support(?: \d+\+?)?$/u }),
     );
     await userEvent.click(
       await canvas.findByRole("button", { name: /View forum members/u }),
@@ -2466,9 +2437,9 @@
       name: "Forum members",
     });
     const forumMembers = within(forumDialog);
-    await expect(
+    await expectStoryVisible(
       forumMembers.getByRole("option", { name: "You, administrator" }),
-    ).toBeVisible();
+    );
     await expect(
       forumMembers.queryByText(/Community Member|^Member$/u),
     ).not.toBeInTheDocument();
@@ -2476,13 +2447,13 @@
       forumMembers.getByRole("combobox", { name: "Search members" }),
       outsideMemberPubkey,
     );
-    await expect(await forumMembers.findByText("In this forum")).toBeVisible();
-    await expect(forumMembers.getByText("Not in this forum")).toBeVisible();
-    await expect(
+    await expectStoryVisible(await forumMembers.findByText("In this forum"));
+    await expectStoryVisible(forumMembers.getByText("Not in this forum"));
+    await expectStoryVisible(
       await forumMembers.findByRole("option", {
         name: /^Add .+ to forum$/u,
       }),
-    ).toBeVisible();
+    );
     await userEvent.click(
       forumMembers.getByRole("button", { name: "Close members" }),
     );
@@ -2508,7 +2479,7 @@
     const application = await connectedApplicationInStory(canvasElement);
     const overlay = within(canvasElement.ownerDocument.body);
     await userEvent.click(
-      await canvas.findByRole("button", { name: "general" }),
+      await canvas.findByRole("button", { name: /^general(?: \d+\+?)?$/u }),
     );
     await userEvent.click(
       await canvas.findByRole("button", { name: "Manage channel" }),
@@ -2603,9 +2574,9 @@
       await userEvent.click(
         canvas.getByRole("button", { name: "Open Forums menu" }),
       );
-      await expect(
+      await expectStoryVisible(
         await overlay.findByRole("menuitem", { name: "Join with invite" }),
-      ).toBeVisible();
+      );
       await userEvent.keyboard("{Escape}");
       await waitFor(() =>
         expect(canvasElement.ownerDocument.body.style.pointerEvents).not.toBe(
@@ -2632,7 +2603,7 @@
         timeout: 15_000,
       });
       await expect(
-        canvas.getByRole("button", { name: "general" }),
+        canvas.getByRole("button", { name: /^general(?: \d+\+?)?$/u }),
       ).toBeVisible();
     } finally {
       toast.dismiss();
@@ -2744,7 +2715,7 @@
     });
     const members = within(dialog);
     await expect(dialog.querySelector('[aria-haspopup="menu"]')).toBeNull();
-    await expect(members.getAllByRole("option")[0]).toBeVisible();
+    await expectStoryVisible(members.getAllByRole("option")[0]);
     await userEvent.type(
       members.getByRole("combobox", { name: "Search members" }),
       "noor",
@@ -2835,7 +2806,7 @@
     const profileLoginDialog = await overlay.findByRole("dialog", {
       name: "Connect to Nostr",
     });
-    await expect(profileLoginDialog).toBeVisible();
+    await expectStoryVisible(profileLoginDialog);
     await userEvent.click(
       within(profileLoginDialog).getByRole("button", { name: "Close" }),
     );
@@ -2850,19 +2821,19 @@
         name: /^Open profile menu for Guest(?:: .*)?$/u,
       }),
     );
-    await expect(
+    await expectStoryVisible(
       overlay.getByRole("menuitem", {
         name: "Lapis Community community actions",
       }),
-    ).toBeVisible();
+    );
     await userEvent.hover(
       overlay.getByRole("menuitem", {
         name: "Lapis Community community actions",
       }),
     );
-    await expect(
+    await expectStoryVisible(
       await overlay.findByRole("menuitem", { name: "Community settings" }),
-    ).toBeVisible();
+    );
     await userEvent.keyboard("{Escape}");
     await userEvent.keyboard("{Escape}");
     await waitFor(() =>
@@ -2871,7 +2842,7 @@
       ),
     );
     await userEvent.click(
-      await canvas.findByRole("button", { name: "general" }),
+      await canvas.findByRole("button", { name: /^general(?: \d+\+?)?$/u }),
     );
     const membership = canvasElement.querySelector(
       '[data-ui-part="room-membership"]',
@@ -2888,7 +2859,7 @@
     const dialog = await overlay.findByRole("dialog", {
       name: "Connect to Nostr",
     });
-    await expect(dialog).toBeVisible();
+    await expectStoryVisible(dialog);
     const login = within(dialog);
     await expect(login.getAllByText("Connect to Nostr")).toHaveLength(1);
     await expect(
@@ -2935,7 +2906,7 @@
     const application = await connectedApplicationInStory(canvasElement);
     const overlay = within(canvasElement.ownerDocument.body);
     await userEvent.click(
-      await canvas.findByRole("button", { name: "general" }),
+      await canvas.findByRole("button", { name: /^general(?: \d+\+?)?$/u }),
     );
     await userEvent.click(
       await canvas.findByRole("button", { name: "Join to participate" }),
@@ -2957,13 +2928,11 @@
     await waitFor(() => expect(loginDialog).not.toBeInTheDocument(), {
       timeout: 8_000,
     });
-    await waitFor(
-      () =>
-        expect(application).toHaveAttribute(
-          "data-story-active-membership",
-          "joined",
-        ),
-      { timeout: 15_000 },
+    await applicationWithAttributeInStory(
+      canvasElement,
+      "data-story-active-membership",
+      "joined",
+      15_000,
     );
     if (application.dataset.communityBackend === "docker") {
       await waitFor(
@@ -3126,7 +3095,7 @@
     const application = await connectedApplicationInStory(canvasElement);
     const overlay = within(canvasElement.ownerDocument.body);
     await userEvent.click(
-      await canvas.findByRole("button", { name: "general" }),
+      await canvas.findByRole("button", { name: /^general(?: \d+\+?)?$/u }),
     );
     await userEvent.click(
       await canvas.findByRole(
@@ -3198,10 +3167,11 @@
         { timeout: 15_000 },
       ),
     ).toBeVisible();
-    await waitFor(
-      () =>
-        expect(application).toHaveAttribute("data-last-action", "sent-message"),
-      { timeout: 15_000 },
+    await applicationWithAttributeInStory(
+      canvasElement,
+      "data-last-action",
+      "sent-message",
+      15_000,
     );
   }}
 >
@@ -3220,7 +3190,7 @@
     const application = await connectedApplicationInStory(canvasElement);
     const overlay = within(canvasElement.ownerDocument.body);
     await userEvent.click(
-      await canvas.findByRole("button", { name: "support" }),
+      await canvas.findByRole("button", { name: /^support(?: \d+\+?)?$/u }),
     );
     if (application.dataset.communityBackend === "docker") {
       const relayRewriteSecond = Math.floor(Date.now() / 1_000);
@@ -3257,13 +3227,11 @@
     await waitFor(() => expect(loginDialog).not.toBeInTheDocument(), {
       timeout: 8_000,
     });
-    await waitFor(
-      () =>
-        expect(application).toHaveAttribute(
-          "data-story-active-membership",
-          "joined",
-        ),
-      { timeout: 15_000 },
+    await applicationWithAttributeInStory(
+      canvasElement,
+      "data-story-active-membership",
+      "joined",
+      15_000,
     );
 
     await userEvent.click(
@@ -3322,7 +3290,9 @@
         if (failure !== null) {
           throw new Error(`Reaction failed: ${failure.textContent?.trim()}`);
         }
-        expect(application).toHaveAttribute(
+        expect(
+          canvas.getByTestId("full-community-application"),
+        ).toHaveAttribute(
           "data-last-action",
           expect.stringMatching(/^reaction:/u),
         );
@@ -3381,9 +3351,9 @@
         "Search rooms, loaded messages, and known members. The relay is queried when it supports NIP-50.",
       ),
     ).not.toBeInTheDocument();
-    await expect(
+    await expectStoryVisible(
       within(searchDialog).getByRole("option", { name: "Browse channels" }),
-    ).toBeVisible();
+    );
     await userEvent.click(
       within(searchDialog).getByRole("option", { name: "Browse channels" }),
     );
@@ -3391,17 +3361,17 @@
     const roomBrowser = await overlay.findByRole("dialog", {
       name: "Browse channels",
     });
-    await expect(
+    await expectStoryVisible(
       within(roomBrowser).getByLabelText("Search channels"),
-    ).toBeVisible();
-    await expect(
+    );
+    await expectStoryVisible(
       within(roomBrowser).getByRole("button", {
         name: "Sort channels by A to Z",
       }),
-    ).toBeVisible();
-    await expect(
+    );
+    await expectStoryVisible(
       within(roomBrowser).getByRole("tab", { name: "All channels" }),
-    ).toBeVisible();
+    );
     await userEvent.click(
       within(roomBrowser).getByRole("button", {
         name: "Create a new channel",
@@ -3558,7 +3528,9 @@
           ?.replace("Message from ", "") ?? "member";
       await userEvent.click(
         within(memberMessage).getByRole("button", {
-          name: `View ${directMessageName}'s profile`,
+          name: (name) =>
+            name === `View ${directMessageName}'s profile` ||
+            name.startsWith(`View ${directMessageName}'s profile: `),
         }),
       );
       const profileSidebar = await canvas.findByLabelText("Profile sidebar");
@@ -3583,7 +3555,10 @@
     });
     await expect(canvas.queryByLabelText("Thread sidebar")).toBeNull();
     const directMessageNavigation = canvas.getByRole("button", {
-      name: directMessageName,
+      name: (name, element) =>
+        name.startsWith("Open conversation: ") &&
+        name.includes(directMessageName) &&
+        element.getAttribute("title") === directMessageName,
     });
     await expect(
       directMessageNavigation.querySelector(
@@ -3599,7 +3574,9 @@
     const toolbarProfileAction = within(directMessageToolbar).getByRole(
       "button",
       {
-        name: `View ${directMessageName}'s profile`,
+        name: (name) =>
+          name === `View ${directMessageName}'s profile` ||
+          name.startsWith(`View ${directMessageName}'s profile: `),
       },
     );
     await expect(
@@ -3634,8 +3611,14 @@
       );
     if (directIntroProfileAction === null)
       throw new Error("Expected direct-message intro profile action");
+    const avatarText = directIntroProfileAction.textContent?.trim() ?? "";
     await expect(directIntroProfileAction).toHaveAccessibleName(
-      `View ${directMessageName}'s profile`,
+      `View ${directMessageName}'s profile${avatarText ? `: ${avatarText}` : ""}`,
+    );
+    await waitFor(() =>
+      expect(canvasElement.ownerDocument.body.style.pointerEvents).not.toBe(
+        "none",
+      ),
     );
     await userEvent.click(directIntroProfileAction);
     await expect(await canvas.findByLabelText("Profile sidebar")).toBeVisible();
@@ -3663,7 +3646,7 @@
     let statusAction = overlay
       .getByRole("menu", { name: "Profile menu" })
       .querySelector<HTMLElement>(".community-profile-menu__status-action")!;
-    await expect(statusAction).toBeVisible();
+    await expectStoryVisible(statusAction);
     if (application.dataset.communityBackend === "memory") {
       await expect(statusAction).toHaveTextContent("🏠 Working remotely");
     }
@@ -3723,9 +3706,9 @@
       expect(getComputedStyle(profileTrigger).pointerEvents).not.toBe("none"),
     );
     await userEvent.click(profileTrigger);
-    await expect(
+    await expectStoryVisible(
       overlay.getByRole("menuitem", { name: "🗣️ In a meeting" }),
-    ).toBeVisible();
+    );
     await userEvent.keyboard("{Escape}");
     await waitFor(() =>
       expect(canvasElement.ownerDocument.body.style.pointerEvents).not.toBe(
@@ -3760,11 +3743,7 @@
 <Story
   name="Plugin release messages"
   play={async ({ canvas, canvasElement }) => {
-    const application = await canvas.findByTestId(
-      "full-community-application",
-      {},
-      { timeout: 15_000 },
-    );
+    const application = await connectedApplicationInStory(canvasElement);
     if (application.dataset.communityBackend !== "memory") return;
     const expandNavigation = canvas.queryByRole("button", {
       name: "Expand left sidebar",
@@ -4015,7 +3994,9 @@
         "AI Assistant 1.4.0 is ready for curator review.",
       ),
     ).toBeVisible();
-    await userEvent.click(canvas.getByRole("button", { name: "general" }));
+    await userEvent.click(
+      canvas.getByRole("button", { name: /^general(?: \d+\+?)?$/u }),
+    );
     await expect(
       canvas.queryByRole("button", { name: /AI Assistant.*Approved/u }),
     ).not.toBeInTheDocument();
@@ -4052,12 +4033,8 @@
   globals={{
     viewport: { value: "pluginReleaseConstrained", isRotated: false },
   }}
-  play={async ({ canvas }) => {
-    const application = await canvas.findByTestId(
-      "full-community-application",
-      {},
-      { timeout: 15_000 },
-    );
+  play={async ({ canvas, canvasElement }) => {
+    const application = await connectedApplicationInStory(canvasElement);
     if (application.dataset.communityBackend !== "memory") return;
 
     const expandNavigation = canvas.queryByRole("button", {
@@ -4297,7 +4274,7 @@
       canvas.getByRole("button", { name: "Expand left sidebar" }),
     );
     await userEvent.click(
-      await canvas.findByRole("button", { name: "general" }),
+      await canvas.findByRole("button", { name: /^general(?: \d+\+?)?$/u }),
     );
     await waitFor(() => {
       const storage = canvasElement.ownerDocument.defaultView?.localStorage;
@@ -4342,7 +4319,7 @@
       }),
     ).not.toHaveAttribute("data-compact");
     await expect(
-      canvas.getByRole("button", { name: "general" }),
+      canvas.getByRole("button", { name: /^general(?: \d+\+?)?$/u }),
     ).toHaveAttribute("aria-current", "page");
 
     await userEvent.click(
@@ -4475,7 +4452,7 @@
     );
 
     await userEvent.click(
-      await canvas.findByRole("button", { name: "general" }),
+      await canvas.findByRole("button", { name: /^general(?: \d+\+?)?$/u }),
     );
 
     await userEvent.click(
@@ -4491,7 +4468,7 @@
     const leaveDialog = await overlay.findByRole("alertdialog", {
       name: "Leave general?",
     });
-    await expect(leaveDialog).toBeVisible();
+    await expectStoryVisible(leaveDialog);
     await expect(leaveDialog.getBoundingClientRect().width).toBeLessThanOrEqual(
       448,
     );
@@ -4674,7 +4651,9 @@
     await userEvent.click(canvas.getByRole("button", { name: "Forward" }));
     await expectRightPanel("Channel settings sidebar");
 
-    await userEvent.click(canvas.getByRole("button", { name: "Inbox" }));
+    await userEvent.click(
+      canvas.getByRole("button", { name: /^Inbox(?: \d+\+?)?$/u }),
+    );
     await expectNoRightPanel();
     await fireEvent.click(
       (await canvas.findAllByRole("button", { name: "Reply in thread" }))[0]!,
@@ -4694,20 +4673,7 @@
   name="Responsive app shell"
   globals={{ viewport: { value: "tablet", isRotated: false } }}
   play={async ({ canvas, canvasElement }) => {
-    const application = await canvas.findByTestId(
-      "full-community-application",
-      {},
-      { timeout: 15_000 },
-    );
-    await waitFor(
-      () => {
-        expect(application).toHaveAttribute(
-          "data-community-status",
-          "connected",
-        );
-      },
-      { timeout: 15_000 },
-    );
+    const application = await connectedApplicationInStory(canvasElement);
 
     const shell = application.querySelector<HTMLElement>("[data-shell-root]");
     const mobileStage = application.querySelector<HTMLElement>(
@@ -4767,7 +4733,9 @@
     });
 
     await userEvent.click(navigationToggle);
-    await userEvent.click(canvas.getByRole("button", { name: "general" }));
+    await userEvent.click(
+      canvas.getByRole("button", { name: /^general(?: \d+\+?)?$/u }),
+    );
     await waitFor(() => {
       expect(shell).toHaveAttribute("data-mobile-stage", "main");
     });

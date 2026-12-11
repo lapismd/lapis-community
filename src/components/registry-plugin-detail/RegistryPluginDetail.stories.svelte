@@ -257,7 +257,7 @@
     );
 
     await userEvent.click(
-      canvas.getByRole("button", { name: "Go to the first post" }),
+      canvas.getByRole("button", { name: /^Go to the first post: /u }),
     );
     const openingPost = await canvas.findAllByText(
       "Seeded registry discussion",
