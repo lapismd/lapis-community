@@ -15,8 +15,12 @@
   import CommunityApplication from "./CommunityApplicationRoot.svelte";
   import CommunityApplicationStoryHarness from "./CommunityApplicationStoryHarness.svelte";
   import CommunityApplicationCacheStoryHarness from "./CommunityApplicationCacheStoryHarness.svelte";
+  import { expectStoryVisible } from "../story-visibility.js";
   import { closeProjectSurfaceInStory } from "./CommunityApplication.stories.helpers.js";
-  import { connectedApplicationInStory } from "./application-story-readiness.js";
+  import {
+    connectedApplicationInStory,
+    applicationWithAttributeInStory,
+  } from "./application-story-readiness.js";
   import {
     COMMUNITY_APPLICATION_DESTINATION_STORAGE_KEY,
     COMMUNITY_APPLICATION_RELEASE_OVERVIEW_PANEL_ID,
@@ -1437,30 +1441,18 @@
 
 <Story
   name="Channel startup skeleton"
-  play={async ({ canvas }) => {
-    const application = await canvas.findByTestId(
-      "full-community-application",
-      {},
-      { timeout: 15_000 },
+  play={async ({ canvas, canvasElement }) => {
+    await waitFor(
+      () =>
+        expect(
+          canvas.getByRole("status", { name: "Loading channel messages" }),
+        ).toBeVisible(),
+      { timeout: 5_000 },
     );
-    await expect(
-      await canvas.findByRole(
-        "status",
-        { name: "Loading channel messages" },
-        { timeout: 5_000 },
-      ),
-    ).toBeVisible();
     await expect(
       canvas.queryByRole("heading", { name: "Connect to a community relay" }),
     ).not.toBeInTheDocument();
-    await waitFor(
-      () =>
-        expect(application).toHaveAttribute(
-          "data-community-status",
-          "connected",
-        ),
-      { timeout: 15_000 },
-    );
+    await connectedApplicationInStory(canvasElement);
   }}
 >
   {#snippet template()}
@@ -1474,30 +1466,18 @@
 
 <Story
   name="Forum startup skeleton"
-  play={async ({ canvas }) => {
-    const application = await canvas.findByTestId(
-      "full-community-application",
-      {},
-      { timeout: 15_000 },
+  play={async ({ canvas, canvasElement }) => {
+    await waitFor(
+      () =>
+        expect(
+          canvas.getByRole("status", { name: "Loading forum topics" }),
+        ).toBeVisible(),
+      { timeout: 5_000 },
     );
-    await expect(
-      await canvas.findByRole(
-        "status",
-        { name: "Loading forum topics" },
-        { timeout: 5_000 },
-      ),
-    ).toBeVisible();
     await expect(
       canvas.queryByRole("heading", { name: "Connect to a community relay" }),
     ).not.toBeInTheDocument();
-    await waitFor(
-      () =>
-        expect(application).toHaveAttribute(
-          "data-community-status",
-          "connected",
-        ),
-      { timeout: 15_000 },
-    );
+    await connectedApplicationInStory(canvasElement);
   }}
 >
   {#snippet template()}
@@ -1556,18 +1536,12 @@
 <Story
   name="Cached channel during refresh"
   play={async ({ canvas, canvasElement }) => {
-    let application: Element | null = null;
-    await waitFor(() => {
-      application = canvasElement.querySelector(
-        '[data-cache-scenario="cached-refresh"]',
-      );
-      expect(application).not.toBeNull();
-    });
-    await waitFor(() =>
-      expect(application).toHaveAttribute(
-        "data-community-status",
-        "synchronizing",
-      ),
+    const application = await applicationWithAttributeInStory(
+      canvasElement,
+      "data-community-status",
+      "synchronizing",
+      1_000,
+      '[data-cache-scenario="cached-refresh"]',
     );
     await expect(application).toHaveAttribute("data-cache-message-count", "3");
     await expect(
@@ -1576,13 +1550,9 @@
     await expect(
       canvas.queryByRole("status", { name: "Loading channel messages" }),
     ).not.toBeInTheDocument();
-    await waitFor(
-      () =>
-        expect(application).toHaveAttribute(
-          "data-community-status",
-          "connected",
-        ),
-      { timeout: 15_000 },
+    await connectedApplicationInStory(
+      canvasElement,
+      '[data-cache-scenario="cached-refresh"]',
     );
   }}
 >
@@ -1597,18 +1567,12 @@
 <Story
   name="Cached forum during refresh"
   play={async ({ canvas, canvasElement }) => {
-    let application: Element | null = null;
-    await waitFor(() => {
-      application = canvasElement.querySelector(
-        '[data-cache-scenario="cached-refresh"]',
-      );
-      expect(application).not.toBeNull();
-    });
-    await waitFor(() =>
-      expect(application).toHaveAttribute(
-        "data-community-status",
-        "synchronizing",
-      ),
+    const application = await applicationWithAttributeInStory(
+      canvasElement,
+      "data-community-status",
+      "synchronizing",
+      1_000,
+      '[data-cache-scenario="cached-refresh"]',
     );
     await waitFor(() =>
       expect(application).toHaveAttribute("data-cache-topic-count", "1"),
@@ -1862,7 +1826,7 @@
       "active",
     );
     await expect(
-      await canvas.findByRole("button", { name: "Inbox" }),
+      await canvas.findByRole("button", { name: /^Inbox(?: \d+\+?)?$/u }),
     ).toBeVisible();
   }}
 >
@@ -2113,9 +2077,9 @@
     const dialog = await overlay.findByRole("dialog", {
       name: "Sign in to Community",
     });
-    await expect(
+    await expectStoryVisible(
       within(dialog).getByRole("button", { name: /Browser extension/u }),
-    ).toBeVisible();
+    );
   }}
 >
   {#snippet template()}
@@ -2740,7 +2704,7 @@
       timeout: 8_000,
     });
     await expect(
-      await canvas.findByRole("button", { name: "Inbox" }),
+      await canvas.findByRole("button", { name: /^Inbox(?: \d+\+?)?$/u }),
     ).toBeVisible();
   }}
 >
@@ -3020,7 +2984,7 @@
       );
     }
     await expect(
-      await canvas.findByRole("button", { name: "Inbox" }),
+      await canvas.findByRole("button", { name: /^Inbox(?: \d+\+?)?$/u }),
     ).toBeVisible();
     await waitFor(() =>
       expect(canvasElement.ownerDocument.body.style.pointerEvents).not.toBe(

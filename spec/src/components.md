@@ -12,6 +12,9 @@ profile status. Registry-card links MUST derive their names from their visible
 content rather than replacing it with a shorter action label. Connected-shell
 story readiness MUST reacquire the current application root after shell changes.
 Changed stories remain visual-pending.
+LC-UI-001 includes the visible relay reconnect text and Pulse reaction count.
+Startup and cached-refresh acceptance MUST query the current owned application
+root at each state boundary and assert loading skeletons on a connected node.
 
 Autocomplete data MUST use an explicit JSON module attribute so the same owned
 composer data loads in Node validation and browser builds.

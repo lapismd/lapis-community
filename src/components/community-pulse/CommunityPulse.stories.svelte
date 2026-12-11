@@ -75,7 +75,7 @@
 
     await userEvent.click(
       within(avaActions).getByRole("button", {
-        name: "Unlike Ava Chen's note",
+        name: /^Unlike Ava Chen's note(?: \d+)?$/u,
       }),
     );
     await expect(runtime).toHaveAttribute(

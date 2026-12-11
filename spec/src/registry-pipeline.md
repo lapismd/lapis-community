@@ -4,6 +4,8 @@ quality, unit, packaged-consumer, complete Storybook interaction/accessibility
 and static-build validation. PRs also enforce the explicit spec-first range.
 LC-UI-001 validation MUST retain visible-label accessibility checks and finite
 popup-transition assertions; extracted component hotspots lower their budgets.
+Startup/cache acceptance MUST retain skeleton, synchronization and connection
+assertions against live roots; Pulse acceptance retains visible reaction counts.
 LC-UI-036 acceptance MUST cover aggregate review diffs, project admission and
 review-owner cache isolation before full application Storybook qualification.
 

@@ -7102,7 +7102,6 @@
                     type="button"
                     variant="ghost"
                     class="community-application__relay-connect"
-                    aria-label="Reconnect to community relay"
                     onclick={reconnect}
                   >
                     <WifiOffIcon aria-hidden="true" />
