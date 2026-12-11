@@ -16,6 +16,7 @@
   import CommunityApplicationStoryHarness from "./CommunityApplicationStoryHarness.svelte";
   import CommunityApplicationCacheStoryHarness from "./CommunityApplicationCacheStoryHarness.svelte";
   import { closeProjectSurfaceInStory } from "./CommunityApplication.stories.helpers.js";
+  import { connectedApplicationInStory } from "./application-story-readiness.js";
   import {
     COMMUNITY_APPLICATION_DESTINATION_STORAGE_KEY,
     COMMUNITY_APPLICATION_RELEASE_OVERVIEW_PANEL_ID,
@@ -117,15 +118,7 @@
 <Story
   name="Inbox shell paints before conversation work"
   play={async ({ canvas, canvasElement }) => {
-    const application = await canvas.findByTestId("full-community-application");
-    await waitFor(
-      () =>
-        expect(application).toHaveAttribute(
-          "data-community-status",
-          "connected",
-        ),
-      { timeout: 15_000 },
-    );
+    const application = await connectedApplicationInStory(canvasElement);
     if (application.dataset.communityBackend === "live") return;
     await canvas.findByRole("textbox", { name: "Markdown editor" });
     const storyWindow = canvasElement.ownerDocument.defaultView!;
@@ -159,7 +152,7 @@
       inboxPresentationReads = 0;
       tracking = true;
       await userEvent.click(
-        canvas.getByRole("button", { name: "Inbox", exact: true }),
+        canvas.getByRole("button", { name: /^Inbox(?: \d+\+?)?$/u }),
       );
       await waitFor(() =>
         expect(
@@ -190,7 +183,7 @@
       inboxPresentationReads = 0;
       tracking = true;
       await userEvent.click(
-        canvas.getByRole("button", { name: "Inbox", exact: true }),
+        canvas.getByRole("button", { name: /^Inbox(?: \d+\+?)?$/u }),
       );
       await waitFor(() =>
         expect(
@@ -211,7 +204,7 @@
       actions.length = 0;
       tracking = true;
       // Navigate away before the first frame; the abandoned activation must cancel.
-      canvas.getByRole("button", { name: "Inbox", exact: true }).click();
+      canvas.getByRole("button", { name: /^Inbox(?: \d+\+?)?$/u }).click();
       await tick();
       canvas.getByRole("button", { name: "Registry", exact: true }).click();
       await tick();
@@ -255,19 +248,7 @@
 <Story
   name="Sidebar sections restore and reveal destinations"
   play={async ({ canvas, canvasElement }) => {
-    const application = await canvas.findByTestId(
-      "full-community-application",
-      {},
-      { timeout: 15_000 },
-    );
-    await waitFor(
-      () =>
-        expect(application).toHaveAttribute(
-          "data-community-status",
-          "connected",
-        ),
-      { timeout: 15_000 },
-    );
+    const application = await connectedApplicationInStory(canvasElement);
     if (application.dataset.communityBackend === "live") return;
     const section = (label: string) =>
       within(
@@ -314,7 +295,9 @@
     );
     const openSearch = async (query: string) => {
       await userEvent.click(
-        canvas.getByRole("button", { name: "Search community" }),
+        canvas.getByRole("button", {
+          name: /^(?:Search everything ⌘K|Search community)$/u,
+        }),
       );
       const dialog = await within(canvasElement.ownerDocument.body).findByRole(
         "dialog",
@@ -355,7 +338,9 @@
     // must not force it open again. History navigation intentionally does.
     await userEvent.click(sectionTrigger("Channels"));
     await userEvent.click(
-      canvas.getByRole("button", { name: "Search community" }),
+      canvas.getByRole("button", {
+        name: /^(?:Search everything ⌘K|Search community)$/u,
+      }),
     );
     await userEvent.keyboard("{Escape}");
     await waitFor(() =>
@@ -423,12 +408,8 @@
 
 <Story
   name="Warm channel navigation bounds state reads"
-  play={async ({ canvas }) => {
-    const application = await canvas.findByTestId(
-      "full-community-application",
-      {},
-      { timeout: 15_000 },
-    );
+  play={async ({ canvas, canvasElement }) => {
+    const application = await connectedApplicationInStory(canvasElement);
     if (application.dataset.communityBackend !== "memory") return;
     const expand = canvas.queryByRole("button", {
       name: "Expand left sidebar",
@@ -443,7 +424,9 @@
     ]) {
       navigationPresentationReads = 0;
       await userEvent.click(
-        await nav.findByRole("button", { name, exact: true }),
+        await nav.findByRole("button", {
+          name: new RegExp(`^${name}(?: \\d+\\+?)?$`, "u"),
+        }),
       );
       const conversation = within(
         await canvas.findByLabelText(`${name} conversation`),
@@ -476,16 +459,14 @@
 
 <Story
   name="Viewed rooms clear sidebar unread counts"
-  play={async ({ canvas }) => {
-    const app = await canvas.findByTestId(
-      "full-community-application",
-      {},
-      { timeout: 15_000 },
-    );
+  play={async ({ canvas, canvasElement }) => {
+    const app = await connectedApplicationInStory(canvasElement);
     if (app.dataset.communityBackend === "live") return;
     const navigation = within(canvas.getByLabelText("Community navigation"));
     for (const name of ["general", "support"]) {
-      const room = await navigation.findByRole("button", { name, exact: true });
+      const room = await navigation.findByRole("button", {
+        name: new RegExp(`^${name}(?: \\d+\\+?)?$`, "u"),
+      });
       await waitFor(() =>
         expect(within(room).getByLabelText(/unread/u)).toBeVisible(),
       );
@@ -533,14 +514,14 @@
       );
     }
     await userEvent.click(
-      navigation.getByRole("button", { name: "general", exact: true }),
+      navigation.getByRole("button", { name: /^general(?: \d+\+?)?$/u }),
     );
     await waitFor(() =>
       expect(canvas.getByLabelText("general content")).toBeVisible(),
     );
     await expect(
       within(
-        navigation.getByRole("button", { name: "general", exact: true }),
+        navigation.getByRole("button", { name: /^general(?: \d+\+?)?$/u }),
       ).queryByLabelText(/unread/u),
     ).toBeNull();
   }}
@@ -613,19 +594,7 @@
 <Story
   name="Created private channel becomes active"
   play={async ({ canvas, canvasElement }) => {
-    const application = await canvas.findByTestId(
-      "full-community-application",
-      {},
-      { timeout: 15_000 },
-    );
-    await waitFor(
-      () =>
-        expect(application).toHaveAttribute(
-          "data-community-status",
-          "connected",
-        ),
-      { timeout: 15_000 },
-    );
+    const application = await connectedApplicationInStory(canvasElement);
     if (application.dataset.communityBackend === "live") return;
 
     await userEvent.click(
@@ -671,19 +640,7 @@
 <Story
   name="Project workspace with overview rail"
   play={async ({ canvas, canvasElement }) => {
-    const application = await canvas.findByTestId(
-      "full-community-application",
-      {},
-      { timeout: 15_000 },
-    );
-    await waitFor(
-      () =>
-        expect(application).toHaveAttribute(
-          "data-community-status",
-          "connected",
-        ),
-      { timeout: 15_000 },
-    );
+    const application = await connectedApplicationInStory(canvasElement);
     const overlay = within(canvasElement.ownerDocument.body);
     const createChannel = await canvas.findByRole("button", {
       name: "Create channel",
@@ -733,8 +690,7 @@
     await expect(
       (
         await canvas.findAllByRole("button", {
-          name: "general",
-          exact: true,
+          name: /^general(?: \d+\+?)?$/u,
         })
       )[0],
     ).toBeVisible();
@@ -772,11 +728,13 @@
     ).findByRole("dialog", {
       name: "Assign Polish the project overview rail",
     });
-    await expect(
-      within(assignmentDialog).getByRole("combobox", {
-        name: "Search members",
-      }),
-    ).toBeVisible();
+    await waitFor(() =>
+      expect(
+        within(assignmentDialog).getByRole("combobox", {
+          name: "Search members",
+        }),
+      ).toBeVisible(),
+    );
     await expect(
       within(assignmentDialog).getByRole("button", {
         name: "Update assignees",
@@ -814,7 +772,7 @@
     if (!projectTree) throw new Error("Expected the Community Client tree");
     const projectChannel = within(projectTree as HTMLElement).getByRole(
       "button",
-      { name: "general", exact: true },
+      { name: /^general(?: \d+\+?)?$/u },
     );
     await expect(projectChannel).toBeVisible();
     await userEvent.click(projectChannel);
@@ -908,19 +866,7 @@
 <Story
   name="Project channel overview opens inline sheet"
   play={async ({ canvas, canvasElement }) => {
-    const application = await canvas.findByTestId(
-      "full-community-application",
-      {},
-      { timeout: 15_000 },
-    );
-    await waitFor(
-      () =>
-        expect(application).toHaveAttribute(
-          "data-community-status",
-          "connected",
-        ),
-      { timeout: 15_000 },
-    );
+    const application = await connectedApplicationInStory(canvasElement);
     await waitFor(
       () =>
         expect(application).toHaveAttribute(
@@ -1009,19 +955,7 @@
   name="Project channel overview opens inline sheet on mobile"
   globals={{ viewport: { value: "tablet", isRotated: false } }}
   play={async ({ canvas, canvasElement }) => {
-    const application = await canvas.findByTestId(
-      "full-community-application",
-      {},
-      { timeout: 15_000 },
-    );
-    await waitFor(
-      () =>
-        expect(application).toHaveAttribute(
-          "data-community-status",
-          "connected",
-        ),
-      { timeout: 15_000 },
-    );
+    const application = await connectedApplicationInStory(canvasElement);
     await waitFor(() =>
       expect(application.querySelector("[data-shell-root]")).toHaveAttribute(
         "data-display-mode",
@@ -1136,23 +1070,11 @@
 
 <Story
   name="Registry breadcrumb replaces project chrome"
-  play={async ({ canvas }) => {
-    const application = await canvas.findByTestId(
-      "full-community-application",
-      {},
-      { timeout: 15_000 },
-    );
-    await waitFor(
-      () =>
-        expect(application).toHaveAttribute(
-          "data-community-status",
-          "connected",
-        ),
-      { timeout: 15_000 },
-    );
+  play={async ({ canvas, canvasElement }) => {
+    const application = await connectedApplicationInStory(canvasElement);
 
     await userEvent.click(
-      await canvas.findByRole("button", { name: "general", exact: true }),
+      await canvas.findByRole("button", { name: /^general(?: \d+\+?)?$/u }),
     );
     const headerCenter = application.querySelector<HTMLElement>(
       ".community-app-shell__header-center",
@@ -1166,7 +1088,7 @@
       (await canvas.findAllByRole("link", { name: /Plugins/u }))[0]!,
     );
     await userEvent.click(
-      await canvas.findByRole("link", { name: "Open AI Assistant" }),
+      await canvas.findByRole("link", { name: /^AI Assistant(?:\s|$)/u }),
     );
     await expect(
       await canvas.findByRole("heading", { name: "AI Assistant", level: 1 }),
@@ -1210,12 +1132,8 @@
 
 <Story
   name="Warm project channel navigation reuses observations"
-  play={async ({ canvas }) => {
-    const application = await canvas.findByTestId(
-      "full-community-application",
-      {},
-      { timeout: 15_000 },
-    );
+  play={async ({ canvas, canvasElement }) => {
+    const application = await connectedApplicationInStory(canvasElement);
     if (application.dataset.communityBackend !== "memory") return;
     const expand = canvas.queryByRole("button", {
       name: "Expand left sidebar",
@@ -1230,10 +1148,9 @@
     );
     await waitFor(
       () =>
-        expect(application).toHaveAttribute(
-          "data-project-work-item-read-count",
-          "2",
-        ),
+        expect(
+          canvas.getByTestId("full-community-application"),
+        ).toHaveAttribute("data-project-work-item-read-count", "2"),
       { timeout: 15_000 },
     );
     for (const name of [
@@ -1243,7 +1160,9 @@
       "general",
     ]) {
       await userEvent.click(
-        await nav.findByRole("button", { name, exact: true }),
+        await nav.findByRole("button", {
+          name: new RegExp(`^${name}(?: \\d+\\+?)?$`, "u"),
+        }),
       );
       const conversation = within(
         await canvas.findByLabelText(`${name} conversation`),
@@ -1260,7 +1179,9 @@
         .getByLabelText(`${name} toolbar`)
         .querySelector('[data-ui-part="project-channel-icon"]');
       const navigationIcon = nav
-        .getByRole("button", { name, exact: true })
+        .getByRole("button", {
+          name: new RegExp(`^${name}(?: \\d+\\+?)?$`, "u"),
+        })
         .querySelector('[data-ui-part="project-channel-icon"]');
       if (name === "general") {
         await expect(headerIcon).toBeVisible();
@@ -1274,18 +1195,15 @@
             .querySelector(".lucide-hash"),
         ).toBeVisible();
       }
-      await expect(application).toHaveAttribute(
-        "data-project-work-item-read-count",
-        "2",
-      );
-      await expect(application).toHaveAttribute(
-        "data-project-work-item-subscribe-count",
-        "2",
-      );
-      await expect(application).toHaveAttribute(
-        "data-project-session-open-count",
-        "1",
-      );
+      await expect(
+        canvas.getByTestId("full-community-application"),
+      ).toHaveAttribute("data-project-work-item-read-count", "2");
+      await expect(
+        canvas.getByTestId("full-community-application"),
+      ).toHaveAttribute("data-project-work-item-subscribe-count", "2");
+      await expect(
+        canvas.getByTestId("full-community-application"),
+      ).toHaveAttribute("data-project-session-open-count", "1");
     }
   }}
 >
@@ -1302,20 +1220,8 @@
 <Story
   name="Projects mobile toolbar opens project overview"
   globals={{ viewport: { value: "tablet", isRotated: false } }}
-  play={async ({ canvas }) => {
-    const application = await canvas.findByTestId(
-      "full-community-application",
-      {},
-      { timeout: 15_000 },
-    );
-    await waitFor(
-      () =>
-        expect(application).toHaveAttribute(
-          "data-community-status",
-          "connected",
-        ),
-      { timeout: 15_000 },
-    );
+  play={async ({ canvas, canvasElement }) => {
+    const application = await connectedApplicationInStory(canvasElement);
     const shell = application.querySelector<HTMLElement>("[data-shell-root]");
     if (!shell) throw new Error("Expected the responsive App Shell root");
     await waitFor(() => {
@@ -1352,20 +1258,8 @@
 
 <Story
   name="Projects activity workspace"
-  play={async ({ canvas }) => {
-    const application = await canvas.findByTestId(
-      "full-community-application",
-      {},
-      { timeout: 15_000 },
-    );
-    await waitFor(
-      () =>
-        expect(application).toHaveAttribute(
-          "data-community-status",
-          "connected",
-        ),
-      { timeout: 15_000 },
-    );
+  play={async ({ canvas, canvasElement }) => {
+    const application = await connectedApplicationInStory(canvasElement);
     await expect(
       await canvas.findByRole("heading", { name: "Projects Activity" }),
     ).toBeVisible();
@@ -1462,20 +1356,8 @@
 
 <Story
   name="GitHub repository overview action"
-  play={async ({ canvas }) => {
-    const application = await canvas.findByTestId(
-      "full-community-application",
-      {},
-      { timeout: 15_000 },
-    );
-    await waitFor(
-      () =>
-        expect(application).toHaveAttribute(
-          "data-community-status",
-          "connected",
-        ),
-      { timeout: 15_000 },
-    );
+  play={async ({ canvas, canvasElement }) => {
+    const application = await connectedApplicationInStory(canvasElement);
     if (application.dataset.communityBackend !== "memory") return;
 
     await userEvent.click(canvas.getByRole("tab", { name: "Repositories" }));
@@ -1509,20 +1391,8 @@
 
 <Story
   name="Empty project catalog remains responsive"
-  play={async ({ canvas }) => {
-    const application = await canvas.findByTestId(
-      "full-community-application",
-      {},
-      { timeout: 15_000 },
-    );
-    await waitFor(
-      () =>
-        expect(application).toHaveAttribute(
-          "data-community-status",
-          "connected",
-        ),
-      { timeout: 15_000 },
-    );
+  play={async ({ canvas, canvasElement }) => {
+    const application = await connectedApplicationInStory(canvasElement);
     await expect(
       await canvas.findByRole("heading", { name: "Projects Activity" }),
     ).toBeVisible();
@@ -1895,20 +1765,8 @@
 
 <Story
   name="Pulse"
-  play={async ({ canvas }) => {
-    const application = await canvas.findByTestId(
-      "full-community-application",
-      {},
-      { timeout: 15_000 },
-    );
-    await waitFor(
-      () =>
-        expect(application).toHaveAttribute(
-          "data-community-status",
-          "connected",
-        ),
-      { timeout: 15_000 },
-    );
+  play={async ({ canvas, canvasElement }) => {
+    const application = await connectedApplicationInStory(canvasElement);
     await waitFor(
       () =>
         expect(application).toHaveAttribute(
@@ -1972,19 +1830,7 @@
 <Story
   name="Pulse authentication resume"
   play={async ({ canvas, canvasElement }) => {
-    const application = await canvas.findByTestId(
-      "full-community-application",
-      {},
-      { timeout: 15_000 },
-    );
-    await waitFor(
-      () =>
-        expect(application).toHaveAttribute(
-          "data-community-status",
-          "connected",
-        ),
-      { timeout: 15_000 },
-    );
+    const application = await connectedApplicationInStory(canvasElement);
     await expect(
       await canvas.findByRole("button", { name: "Pulse" }, { timeout: 15_000 }),
     ).toBeVisible();
@@ -2041,7 +1887,7 @@
     await expect(
       await canvas.findByRole(
         "button",
-        { name: "Open profile menu for Steve Storybook" },
+        { name: /^Open profile menu for Steve Storybook(?:: .*)?$/u },
         { timeout: 15_000 },
       ),
     ).toBeVisible();
@@ -2050,7 +1896,9 @@
       "connected",
     );
     await expect(
-      canvas.queryByRole("button", { name: "Open profile menu for Guest" }),
+      canvas.queryByRole("button", {
+        name: /^Open profile menu for Guest(?:: .*)?$/u,
+      }),
     ).not.toBeInTheDocument();
   }}
 >
@@ -2074,7 +1922,7 @@
     );
     const profile = await canvas.findByRole(
       "button",
-      { name: "Open profile menu for Steve Storybook" },
+      { name: /^Open profile menu for Steve Storybook(?:: .*)?$/u },
       { timeout: 15_000 },
     );
     await expect(application).not.toHaveAttribute(
@@ -2113,7 +1961,7 @@
     await expect(
       await canvas.findByRole(
         "button",
-        { name: "Open profile menu for Guest" },
+        { name: /^Open profile menu for Guest(?:: .*)?$/u },
         { timeout: 15_000 },
       ),
     ).toBeVisible();
@@ -2254,7 +2102,7 @@
       canvas.queryByText("Reconnect your Nostr signer"),
     ).not.toBeInTheDocument();
     const profile = canvas.getByRole("button", {
-      name: "Open profile menu for GitHub Member",
+      name: /^Open profile menu for GitHub Member(?:: .*)?$/u,
     });
     await expect(profile).toHaveTextContent("Sign in");
     await userEvent.click(profile);
@@ -2290,7 +2138,7 @@
     );
     await expect(
       await canvas.findByRole("button", {
-        name: "Open profile menu for GitHub Member",
+        name: /^Open profile menu for GitHub Member(?:: .*)?$/u,
       }),
     ).toBeVisible();
     await userEvent.click(
@@ -2549,19 +2397,7 @@
     const outsideMemberPubkey =
       "29ce758bb2d21def214cea069addbd16896ec77924bf0ec9219e00dcf077605e";
     const outsideMemberName = outsideMemberPubkey.slice(0, 12);
-    const application = await canvas.findByTestId(
-      "full-community-application",
-      {},
-      { timeout: 15_000 },
-    );
-    await waitFor(
-      () =>
-        expect(application).toHaveAttribute(
-          "data-community-status",
-          "connected",
-        ),
-      { timeout: 15_000 },
-    );
+    const application = await connectedApplicationInStory(canvasElement);
 
     await waitFor(() =>
       expect(canvasElement.ownerDocument.body.style.pointerEvents).not.toBe(
@@ -2705,19 +2541,7 @@
 <Story
   name="Posting policy and private invites"
   play={async ({ canvas, canvasElement }) => {
-    const application = await canvas.findByTestId(
-      "full-community-application",
-      {},
-      { timeout: 15_000 },
-    );
-    await waitFor(
-      () =>
-        expect(application).toHaveAttribute(
-          "data-community-status",
-          "connected",
-        ),
-      { timeout: 15_000 },
-    );
+    const application = await connectedApplicationInStory(canvasElement);
     const overlay = within(canvasElement.ownerDocument.body);
     await userEvent.click(
       await canvas.findByRole("button", { name: "general" }),
@@ -2871,19 +2695,7 @@
 <Story
   name="Invite authentication resume"
   play={async ({ canvas, canvasElement }) => {
-    const application = await canvas.findByTestId(
-      "full-community-application",
-      {},
-      { timeout: 15_000 },
-    );
-    await waitFor(
-      () =>
-        expect(application).toHaveAttribute(
-          "data-community-status",
-          "connected",
-        ),
-      { timeout: 15_000 },
-    );
+    const application = await connectedApplicationInStory(canvasElement);
     const overlay = within(canvasElement.ownerDocument.body);
     await userEvent.click(
       canvas.getByRole("button", { name: "Open Channels menu" }),
@@ -2944,19 +2756,7 @@
 <Story
   name="Member view without management permission"
   play={async ({ canvas, canvasElement }) => {
-    const application = await canvas.findByTestId(
-      "full-community-application",
-      {},
-      { timeout: 15_000 },
-    );
-    await waitFor(
-      () =>
-        expect(application).toHaveAttribute(
-          "data-community-status",
-          "connected",
-        ),
-      { timeout: 15_000 },
-    );
+    const application = await connectedApplicationInStory(canvasElement);
     await waitFor(
       () =>
         expect(application).toHaveAttribute(
@@ -3028,19 +2828,7 @@
 <Story
   name="Logged out"
   play={async ({ canvas, canvasElement }) => {
-    const application = await canvas.findByTestId(
-      "full-community-application",
-      {},
-      { timeout: 15_000 },
-    );
-    await waitFor(
-      () =>
-        expect(application).toHaveAttribute(
-          "data-community-status",
-          "connected",
-        ),
-      { timeout: 15_000 },
-    );
+    const application = await connectedApplicationInStory(canvasElement);
     await expect(
       await canvas.findByRole("button", { name: "Registry" }),
     ).toBeVisible();
@@ -3069,7 +2857,9 @@
     ).toBeVisible();
     const overlay = within(canvasElement.ownerDocument.body);
     await userEvent.click(
-      canvas.getByRole("button", { name: "Open profile menu for Guest" }),
+      canvas.getByRole("button", {
+        name: /^Open profile menu for Guest(?:: .*)?$/u,
+      }),
     );
     await expect(
       overlay.queryByRole("menuitem", { name: "Update your status" }),
@@ -3092,7 +2882,9 @@
       ),
     );
     await userEvent.click(
-      canvas.getByRole("button", { name: "Open profile menu for Guest" }),
+      canvas.getByRole("button", {
+        name: /^Open profile menu for Guest(?:: .*)?$/u,
+      }),
     );
     await expect(
       overlay.getByRole("menuitem", {
@@ -3176,19 +2968,7 @@
 <Story
   name="Login transition"
   play={async ({ canvas, canvasElement }) => {
-    const application = await canvas.findByTestId(
-      "full-community-application",
-      {},
-      { timeout: 15_000 },
-    );
-    await waitFor(
-      () =>
-        expect(application).toHaveAttribute(
-          "data-community-status",
-          "connected",
-        ),
-      { timeout: 15_000 },
-    );
+    const application = await connectedApplicationInStory(canvasElement);
     const overlay = within(canvasElement.ownerDocument.body);
     await userEvent.click(
       await canvas.findByRole("button", { name: "general" }),
@@ -3254,7 +3034,7 @@
     await expect(
       await canvas.findByRole(
         "button",
-        { name: "Open profile menu for Guest" },
+        { name: /^Open profile menu for Guest(?:: .*)?$/u },
         { timeout: 15_000 },
       ),
     ).toBeVisible();
@@ -3277,24 +3057,12 @@
 <Story
   name="Registry discussion login transition"
   play={async ({ canvas, canvasElement }) => {
-    const application = await canvas.findByTestId(
-      "full-community-application",
-      {},
-      { timeout: 15_000 },
-    );
-    await waitFor(
-      () =>
-        expect(application).toHaveAttribute(
-          "data-community-status",
-          "connected",
-        ),
-      { timeout: 15_000 },
-    );
+    const application = await connectedApplicationInStory(canvasElement);
     if (application.dataset.communityBackend !== "memory") return;
     await userEvent.click(
       (
         await canvas.findAllByRole("link", {
-          name: "Open AI Assistant",
+          name: /^AI Assistant(?:\s|$)/u,
         })
       )[0]!,
     );
@@ -3391,19 +3159,7 @@
 <Story
   name="Nonmember joins before posting"
   play={async ({ canvas, canvasElement }) => {
-    const application = await canvas.findByTestId(
-      "full-community-application",
-      {},
-      { timeout: 15_000 },
-    );
-    await waitFor(
-      () =>
-        expect(application).toHaveAttribute(
-          "data-community-status",
-          "connected",
-        ),
-      { timeout: 15_000 },
-    );
+    const application = await connectedApplicationInStory(canvasElement);
     const overlay = within(canvasElement.ownerDocument.body);
     await userEvent.click(
       await canvas.findByRole("button", { name: "general" }),
@@ -3497,19 +3253,7 @@
 <Story
   name="Nonmember joins before reacting"
   play={async ({ canvas, canvasElement }) => {
-    const application = await canvas.findByTestId(
-      "full-community-application",
-      {},
-      { timeout: 15_000 },
-    );
-    await waitFor(
-      () =>
-        expect(application).toHaveAttribute(
-          "data-community-status",
-          "connected",
-        ),
-      { timeout: 15_000 },
-    );
+    const application = await connectedApplicationInStory(canvasElement);
     const overlay = within(canvasElement.ownerDocument.body);
     await userEvent.click(
       await canvas.findByRole("button", { name: "support" }),
@@ -3635,24 +3379,12 @@
 <Story
   name="Discovery and search"
   play={async ({ canvas, canvasElement }) => {
-    const application = await canvas.findByTestId(
-      "full-community-application",
-      {},
-      { timeout: 15_000 },
-    );
-    await waitFor(
-      () =>
-        expect(application).toHaveAttribute(
-          "data-community-status",
-          "connected",
-        ),
-      { timeout: 15_000 },
-    );
+    const application = await connectedApplicationInStory(canvasElement);
     if (application.dataset.communityBackend === "live") return;
 
     const overlay = within(canvasElement.ownerDocument.body);
     const searchTrigger = canvas.getByRole("button", {
-      name: "Search community",
+      name: /^(?:Search everything ⌘K|Search community)$/u,
     });
     const waitForSearchTrigger = async (): Promise<void> => {
       await waitFor(() =>
@@ -3953,19 +3685,7 @@
 <Story
   name="Profile presence and status"
   play={async ({ canvas, canvasElement }) => {
-    const application = await canvas.findByTestId(
-      "full-community-application",
-      {},
-      { timeout: 15_000 },
-    );
-    await waitFor(
-      () =>
-        expect(application).toHaveAttribute(
-          "data-community-status",
-          "connected",
-        ),
-      { timeout: 15_000 },
-    );
+    const application = await connectedApplicationInStory(canvasElement);
     if (application.dataset.communityBackend === "live") return;
 
     const overlay = within(canvasElement.ownerDocument.body);
@@ -4052,7 +3772,7 @@
     const currentMemberAvatar = (
       await canvas.findAllByRole(
         "button",
-        { name: "View steve's profile" },
+        { name: /^View steve's profile(?:: .*)?$/u },
         { timeout: 15_000 },
       )
     )[0]!;
@@ -4089,7 +3809,7 @@
     await userEvent.click(
       await canvas.findByRole(
         "button",
-        { name: "plugin-releases" },
+        { name: /^plugin-releases(?: \d+\+?)?$/u },
         { timeout: 15_000 },
       ),
     );
@@ -4383,7 +4103,7 @@
     await userEvent.click(
       await canvas.findByRole(
         "button",
-        { name: "plugin-releases" },
+        { name: /^plugin-releases(?: \d+\+?)?$/u },
         { timeout: 15_000 },
       ),
     );
@@ -4601,19 +4321,7 @@
 <Story
   name="Persistent page and sidebar state"
   play={async ({ canvas, canvasElement }) => {
-    const application = await canvas.findByTestId(
-      "full-community-application",
-      {},
-      { timeout: 15_000 },
-    );
-    await waitFor(
-      () =>
-        expect(application).toHaveAttribute(
-          "data-community-status",
-          "connected",
-        ),
-      { timeout: 15_000 },
-    );
+    const application = await connectedApplicationInStory(canvasElement);
     await expect(
       await canvas.findByRole("heading", { name: "Make Lapis Notes yours." }),
     ).toBeVisible();
@@ -4748,7 +4456,7 @@
     );
     await expect(await canvas.findByText("8 results")).toBeVisible();
     await userEvent.click(
-      canvas.getByRole("link", { name: "Open AI Assistant" }),
+      canvas.getByRole("link", { name: /^AI Assistant(?:\s|$)/u }),
     );
     await expect(
       await canvas.findByRole("heading", { name: "AI Assistant", level: 1 }),
@@ -5196,13 +4904,13 @@
     )!;
     await expect(
       within(channels)
-        .getByRole("button", { name: "plugin-releases", exact: true })
+        .getByRole("button", { name: /^plugin-releases(?: \d+\+?)?$/u })
         .querySelector('[data-ui-part="project-channel-icon"]'),
     ).toBeVisible();
 
     await userEvent.click(
       within(channels).getByRole("button", {
-        name: "plugin-releases",
+        name: /^plugin-releases(?: \d+\+?)?$/u,
         exact: true,
       }),
     );
@@ -5251,7 +4959,9 @@
     await expect(plugins).toBeVisible();
 
     await userEvent.click(
-      canvas.getByRole("button", { name: "Search community" }),
+      canvas.getByRole("button", {
+        name: /^(?:Search everything ⌘K|Search community)$/u,
+      }),
     );
     const searchDialog = await within(
       canvasElement.ownerDocument.body,

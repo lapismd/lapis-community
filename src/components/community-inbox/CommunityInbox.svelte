@@ -15,7 +15,7 @@
   import CommunitySkeleton from "../community-skeleton/CommunitySkeleton.svelte";
   import CommunityHistoryEdge from "../community-history-edge/CommunityHistoryEdge.svelte";
   import CommunityConversation from "../community-conversation/CommunityConversation.svelte";
-  import CommunityMemberAvatar from "../community-member-avatar/CommunityMemberAvatar.svelte";
+  import CommunityInboxConversationItem from "./CommunityInboxConversationItem.svelte";
   import { memberById } from "../community-workspace/model.js";
   import type { CommunityRoomModel } from "../community-workspace/model.js";
   import type { CommunityInboxFilter, CommunityInboxModel } from "./model.js";
@@ -390,27 +390,12 @@
       >
         <div class="lc-community-inbox__items" aria-label="Inbox items">
           {#each visibleItems as item (item.id)}
-            {@const author = memberById(model.members, item.authorId)}
-            <Button
-              variant="ghost"
-              class="lc-community-inbox__item"
-              data-active={item.id === model.activeItemId ? "" : undefined}
-              data-unread={item.unread ? "" : undefined}
-              aria-pressed={item.id === model.activeItemId}
-              data-ui-part="inbox-conversation"
-              aria-label={`${item.context}: ${item.excerpt}`}
-              onclick={() => onSelect(item.id)}
-            >
-              <CommunityMemberAvatar member={author} size="small" decorative />
-              <span class="lc-community-inbox__item-body">
-                <span class="lc-community-inbox__item-heading">
-                  <strong>{author.name}</strong>
-                  <span>{item.timestamp}</span>
-                </span>
-                <span class="lc-community-inbox__context">{item.context}</span>
-                <span class="lc-community-inbox__excerpt">{item.excerpt}</span>
-              </span>
-            </Button>
+            <CommunityInboxConversationItem
+              {item}
+              author={memberById(model.members, item.authorId)}
+              active={item.id === model.activeItemId}
+              {onSelect}
+            />
           {/each}
           {#if loading && model.items.length === 0}
             <CommunitySkeleton
@@ -488,7 +473,7 @@
             <Button
               variant="outline"
               size="sm"
-              aria-label="Thread participants"
+              aria-label={`Thread participants ${model.participantCount ?? 0}`}
               onclick={onViewParticipants}
             >
               <UsersIcon data-icon="inline-start" aria-hidden="true" />

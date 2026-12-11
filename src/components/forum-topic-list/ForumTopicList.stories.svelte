@@ -29,7 +29,6 @@
   });
 </script>
 
-
 <Story
   name="Active support topics"
   args={{
@@ -76,7 +75,7 @@
     );
 
     const author = within(topicRow!).getByRole("button", {
-      name: "View Ada Lovelace's profile",
+      name: /^View Ada Lovelace's profile(?:: .*)?$/u,
     });
     const authorColumn = author.closest<HTMLElement>(
       '[data-ui-part="forum-topic-author"]',

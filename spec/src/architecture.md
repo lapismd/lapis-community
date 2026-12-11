@@ -1,5 +1,8 @@
 For LC-UI-001, settings media uploads live in focused owners: Community image
 
+LC-ARCH-028 keeps accessible Inbox conversation rows and popup readiness in
+dedicated component owners. Extracted hotspot budgets MUST ratchet down.
+
 LC-ARCH-028 keeps packaged-consumer readiness in its dedicated script; the
 consumer driver shrinks from 312 to 305 counted lines and its recorded budget
 drops accordingly. Native JSON import attributes and Vitest JSON processing

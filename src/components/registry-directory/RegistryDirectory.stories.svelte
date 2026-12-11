@@ -77,7 +77,9 @@
       "aria-pressed",
       "true",
     );
-    const listCard = canvas.getByRole("link", { name: "Open AI Assistant" });
+    const listCard = canvas.getByRole("link", {
+      name: /^AI Assistant(?:\s|$)/u,
+    });
     await expect(getComputedStyle(listCard).borderRadius).not.toBe("0px");
     await expect(getComputedStyle(listCard).backgroundColor).not.toBe(
       "rgba(0, 0, 0, 0)",

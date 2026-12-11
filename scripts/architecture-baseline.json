@@ -2543,8 +2543,8 @@
       "forbiddenImportCount": 0
     },
     "src/components/community-application/CommunityApplication.stories.svelte": {
-      "countedLines": 5120,
-      "physicalLines": 5282,
+      "countedLines": 4830,
+      "physicalLines": 4992,
       "forbiddenImportCount": 0,
       "kind": "legacy",
       "justification": "Existing file above the new-file counted-line limit; do not grow"
@@ -3730,8 +3730,8 @@
       "forbiddenImportCount": 0
     },
     "src/components/community-inbox/CommunityInbox.svelte": {
-      "countedLines": 516,
-      "physicalLines": 540,
+      "countedLines": 501,
+      "physicalLines": 525,
       "forbiddenImportCount": 0,
       "kind": "legacy",
       "justification": "Existing file above the new-file counted-line limit; do not grow"
@@ -3971,12 +3971,12 @@
       "forbiddenImportCount": 0
     },
     "src/components/community-member-hover-card/CommunityMemberHoverCard.stories.svelte": {
-      "countedLines": 218,
-      "physicalLines": 227,
+      "countedLines": 229,
+      "physicalLines": 238,
       "forbiddenImportCount": 0
     },
     "src/components/community-member-hover-card/CommunityMemberHoverCard.svelte": {
-      "countedLines": 244,
+      "countedLines": 211,
       "physicalLines": 271,
       "forbiddenImportCount": 0
     },
@@ -4033,8 +4033,8 @@
       "forbiddenImportCount": 0
     },
     "src/components/community-message/CommunityMessageImplicitMentions.stories.svelte": {
-      "countedLines": 153,
-      "physicalLines": 160,
+      "countedLines": 161,
+      "physicalLines": 168,
       "forbiddenImportCount": 0
     },
     "src/components/community-message/CommunityMessageMeta.svelte": {
@@ -4088,12 +4088,12 @@
       "forbiddenImportCount": 0
     },
     "src/components/community-navigation/CommunityNavigation.stories.svelte": {
-      "countedLines": 298,
-      "physicalLines": 318,
+      "countedLines": 302,
+      "physicalLines": 322,
       "forbiddenImportCount": 0
     },
     "src/components/community-navigation/CommunityNavigation.svelte": {
-      "countedLines": 934,
+      "countedLines": 909,
       "physicalLines": 966,
       "forbiddenImportCount": 0,
       "kind": "legacy",
@@ -4287,8 +4287,8 @@
       "forbiddenImportCount": 0
     },
     "src/components/community-profile-menu/CommunityProfileMenu.stories.svelte": {
-      "countedLines": 286,
-      "physicalLines": 296,
+      "countedLines": 301,
+      "physicalLines": 311,
       "forbiddenImportCount": 0
     },
     "src/components/community-profile-menu/CommunityProfileMenu.svelte": {
@@ -4505,8 +4505,8 @@
       "forbiddenImportCount": 0
     },
     "src/components/community-projects/CommunityProjectsGitAuthorAvatar.stories.svelte": {
-      "countedLines": 66,
-      "physicalLines": 70,
+      "countedLines": 68,
+      "physicalLines": 72,
       "forbiddenImportCount": 0
     },
     "src/components/community-projects/CommunityProjectsGitAuthorAvatar.svelte": {
@@ -5514,8 +5514,8 @@
       "forbiddenImportCount": 0
     },
     "src/components/community-workspace/CommunityWorkspace.stories.svelte": {
-      "countedLines": 345,
-      "physicalLines": 366,
+      "countedLines": 347,
+      "physicalLines": 368,
       "forbiddenImportCount": 0
     },
     "src/components/community-workspace/CommunityWorkspaceForumIndex.svelte": {
@@ -5814,8 +5814,8 @@
       "justification": "Existing file above the new-file counted-line limit; do not grow"
     },
     "src/components/registry-directory/RegistryDirectory.stories.svelte": {
-      "countedLines": 144,
-      "physicalLines": 156,
+      "countedLines": 146,
+      "physicalLines": 158,
       "forbiddenImportCount": 0
     },
     "src/components/registry-directory/RegistryDirectory.svelte": {

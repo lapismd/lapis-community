@@ -105,7 +105,7 @@
 
     const avaNote = canvas.getByRole("article", { name: "Ava Chen" });
     const parentProfileTrigger = within(avaNote).getByRole("button", {
-      name: "View Steve's profile",
+      name: /^View Steve's profile(?:: .*)?$/u,
     });
     await expect(parentProfileTrigger).toHaveAttribute(
       "aria-haspopup",

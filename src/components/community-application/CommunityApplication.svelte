@@ -7865,7 +7865,7 @@
                   type="button"
                   variant="outline"
                   size="sm"
-                  aria-label={`View ${activeRoom.kind === "forum" ? "forum" : activeRoom.kind === "direct" ? "conversation" : "channel"} members (${activeRoom.memberCount})`}
+                  aria-label={`View ${activeRoom.kind === "forum" ? "forum" : activeRoom.kind === "direct" ? "conversation" : "channel"} members: ${activeRoom.memberCount}`}
                   onclick={() => {
                     memberCommandMode =
                       activeRoom.kind !== "direct" &&

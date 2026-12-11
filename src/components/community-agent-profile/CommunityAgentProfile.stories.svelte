@@ -53,7 +53,7 @@
       canvas.queryByText("Online", { exact: true }),
     ).not.toBeInTheDocument();
     await userEvent.click(
-      canvas.getByRole("button", { name: "View steve's profile" }),
+      canvas.getByRole("button", { name: /^View steve's profile(?:: .*)?$/u }),
     );
     await expect(canvas.getByText("Opened steve's profile")).toBeVisible();
   }}>{#snippet template()}<Harness screen="profile" />{/snippet}</Story

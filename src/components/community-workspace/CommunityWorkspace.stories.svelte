@@ -110,7 +110,9 @@
       canvas.queryByRole("button", { name: /right sidebar/i }),
     ).toBeNull();
     await expect(
-      canvas.getByRole("button", { name: "Search community" }),
+      canvas.getByRole("button", {
+        name: /^(?:Search everything ⌘K|Search community(?: ⌘K)?)$/u,
+      }),
     ).toBeVisible();
     await expect(canvas.getByRole("button", { name: "general" })).toBeVisible();
     await expect(

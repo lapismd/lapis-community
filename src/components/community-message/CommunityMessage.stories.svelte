@@ -72,7 +72,7 @@
     );
     await expect(avatarRegion).not.toBeNull();
     const avatar = within(avatarRegion!).getByRole("button", {
-      name: "View Ben Stone's profile",
+      name: /^View Ben Stone's profile(?:: .*)?$/u,
     });
 
     await expect(messageCanvas.getByText("release is ready").tagName).toBe(
@@ -121,7 +121,7 @@
       name: "Reply participants",
     });
     const ada = within(replyParticipants).getByRole("button", {
-      name: "View Ada Lovelace's profile",
+      name: /^View Ada Lovelace's profile(?:: .*)?$/u,
     });
     const adaAvatar = ada.querySelector(
       '[data-ui-component="community-member-avatar"]',

@@ -427,7 +427,7 @@ index 3333333..4444444 100644
     );
     const actorAvatar = (
       await canvas.findAllByRole("button", {
-        name: "View Maya Chen's profile",
+        name: /^View Maya Chen's profile(?:: .*)?$/u,
       })
     )[0]!;
     await expect(actorAvatar).toHaveAttribute("aria-haspopup", "dialog");
@@ -892,10 +892,10 @@ index 3333333..4444444 100644
       canvas.getByRole("button", { name: "Other tasks" }),
     ).toHaveAttribute("aria-expanded", "true");
     const noorAvatar = canvas.getByRole("button", {
-      name: "View Noor Patel's profile",
+      name: /^View Noor Patel's profile(?:: .*)?$/u,
     });
     const mayaAvatar = canvas.getAllByRole("button", {
-      name: "View Maya Chen's profile",
+      name: /^View Maya Chen's profile(?:: .*)?$/u,
     })[0]!;
     await expect(noorAvatar).toHaveAttribute("aria-haspopup", "dialog");
     await expect(mayaAvatar).toHaveAttribute("aria-haspopup", "dialog");
@@ -1979,7 +1979,7 @@ index 3333333..4444444 100644
   }}
   play={async ({ canvas }) => {
     const author = canvas.getByRole("button", {
-      name: "View Maya Chen's profile",
+      name: /^View Maya Chen's profile(?:: .*)?$/u,
     });
     await expect(
       author.querySelector('[data-ui-component="community-member-avatar"]'),
@@ -1995,14 +1995,14 @@ index 3333333..4444444 100644
   }}
   play={async ({ canvas }) => {
     const agent = canvas.getByRole("button", {
-      name: "View Maya Chen's profile",
+      name: /^View Maya Chen's profile(?:: .*)?$/u,
     });
     await expect(
       agent.querySelector('[data-ui-component="community-member-avatar"]'),
     ).toHaveAttribute("data-shape", "rounded");
     await expect(
       canvas
-        .getByRole("button", { name: "View Noor Patel's profile" })
+        .getByRole("button", { name: /^View Noor Patel's profile(?:: .*)?$/u })
         .querySelector('[data-ui-component="community-member-avatar"]'),
     ).toHaveAttribute("data-shape", "circle");
   }}
@@ -2018,7 +2018,7 @@ index 3333333..4444444 100644
   }}
   play={async ({ canvas }) => {
     const agent = canvas.getByRole("button", {
-      name: "View Maya Chen's profile",
+      name: /^View Maya Chen's profile(?:: .*)?$/u,
     });
     await expect(
       agent.querySelector('[data-ui-component="community-member-avatar"]'),

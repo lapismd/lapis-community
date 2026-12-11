@@ -62,7 +62,7 @@
     );
 
     const avatar = canvas.getByRole("button", {
-      name: "View Ben Stone's profile",
+      name: /^View Ben Stone's profile(?:: .*)?$/u,
     });
     await expect(avatar).toBeVisible();
 

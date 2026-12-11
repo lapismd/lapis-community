@@ -116,7 +116,7 @@
       await canvas.findByRole("button", { name: "View Research" }),
     );
     await userEvent.click(
-      canvas.getByRole("button", { name: "View steve's profile" }),
+      canvas.getByRole("button", { name: /^View steve's profile(?:: .*)?$/u }),
     );
     await expect(
       canvas.findByRole("heading", { name: "steve" }),

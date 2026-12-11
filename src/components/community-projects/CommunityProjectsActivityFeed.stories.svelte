@@ -98,7 +98,7 @@
   name="Hash copy and jj-sync chip"
   play={async ({ canvas }) => {
     const actors = await canvas.findAllByRole("button", {
-      name: "View Maya Chen's profile",
+      name: /^View Maya Chen's profile(?:: .*)?$/u,
     });
     for (const actor of actors)
       await expect(

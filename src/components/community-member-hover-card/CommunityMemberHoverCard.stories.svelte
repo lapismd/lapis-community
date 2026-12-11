@@ -1,4 +1,5 @@
 <script module lang="ts">
+  import { expectStoryVisible } from "../story-visibility.js";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 
@@ -27,13 +28,13 @@
   play={async ({ canvas, canvasElement, args }) => {
     const page = within(canvasElement.ownerDocument.body);
     const avatar = canvas.getByRole("button", {
-      name: "View Ben Stone's profile",
+      name: /^View Ben Stone's profile(?:: .*)?$/u,
     });
     await userEvent.hover(avatar);
     const preview = await page.findByRole("group", {
       name: "Ben Stone contact preview",
     });
-    await expect(preview).toBeVisible();
+    await expectStoryVisible(preview);
     await expect(avatar.querySelector("[data-shape]")).toHaveAttribute(
       "data-shape",
       "rounded",
@@ -76,7 +77,9 @@
     openDelay: 120,
   }}
   play={async ({ canvas, canvasElement }) => {
-    const mention = canvas.getByRole("button", { name: "Ben Stone" });
+    const mention = canvas.getByRole("button", {
+      name: /^View profile: (?:BS )?Ben Stone$/u,
+    });
     const avatar = mention.querySelector<HTMLElement>(
       '[data-ui-component="community-member-avatar"]',
     )!;
@@ -139,7 +142,7 @@
   play={async ({ canvas, canvasElement }) => {
     const page = within(canvasElement.ownerDocument.body);
     const avatar = canvas.getByRole("button", {
-      name: "View Ben Stone's profile",
+      name: /^View Ben Stone's profile(?:: .*)?$/u,
     });
     await userEvent.hover(avatar);
     const avatarPreview = await page.findByRole("group", {
@@ -162,7 +165,11 @@
   args={{ member, trigger: "mention", openDelay: 0 }}
   play={async ({ canvas, canvasElement }) => {
     const document = canvasElement.ownerDocument;
-    await userEvent.hover(canvas.getByRole("button", { name: "Ben Stone" }));
+    await userEvent.hover(
+      canvas.getByRole("button", {
+        name: /^View profile: (?:BS )?Ben Stone$/u,
+      }),
+    );
     const preview = await within(document.body).findByRole("group", {
       name: "Ben Stone contact preview",
     });
@@ -185,7 +192,9 @@
   args={{ member }}
   play={async ({ canvas, canvasElement }) => {
     await userEvent.hover(
-      canvas.getByRole("button", { name: "View Ben Stone's profile" }),
+      canvas.getByRole("button", {
+        name: /^View Ben Stone's profile(?:: .*)?$/u,
+      }),
     );
     const body = within(canvasElement.ownerDocument.body);
     await expect(
@@ -205,15 +214,17 @@
   }}
   play={async ({ canvas, canvasElement }) => {
     await userEvent.hover(
-      canvas.getByRole("button", { name: "View Ben Stone's profile" }),
+      canvas.getByRole("button", {
+        name: /^View Ben Stone's profile(?:: .*)?$/u,
+      }),
     );
     const preview = await within(canvasElement.ownerDocument.body).findByRole(
       "group",
       { name: "Ben Stone contact preview" },
     );
-    await expect(
+    await expectStoryVisible(
       within(preview).getByText("@benstone", { exact: true }),
-    ).toBeVisible();
+    );
     await expect(
       within(preview).queryByText("@@benstone", { exact: true }),
     ).toBeNull();

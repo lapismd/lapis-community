@@ -1,3 +1,13 @@
+LC-UI-001 popup acceptance MUST retain its visibility assertions while waiting
+for the public finite opening transition to finish.
+
+For LC-UI-001, control names MUST contain the complete visible label in display
+order, including fallback avatar initials, unread counts, search shortcuts and
+profile status. Registry-card links MUST derive their names from their visible
+content rather than replacing it with a shorter action label. Connected-shell
+story readiness MUST reacquire the current application root after shell changes.
+Changed stories remain visual-pending.
+
 Autocomplete data MUST use an explicit JSON module attribute so the same owned
 
 Packaged dialog geometry acceptance MUST wait for the owning dialog opening

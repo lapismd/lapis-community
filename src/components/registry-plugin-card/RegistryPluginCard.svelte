@@ -74,7 +74,6 @@
   href={`#/registry/plugins/${encodeURIComponent(plugin.id)}`}
   class="registry-plugin-card"
   data-variant={variant}
-  aria-label={`Open ${plugin.name}`}
   onclick={openPlugin}
 >
   <span
@@ -108,7 +107,7 @@
         <CommunityChip tone={communityChipToneForState(plugin.status)}
           >{registryStatusLabel(plugin.status)}</CommunityChip
         >
-        {#each plugin.categories.slice(0, 3) as category}
+        {#each plugin.categories.slice(0, 3) as category (category)}
           <CommunityChip>{titleCaseRegistryValue(category)}</CommunityChip>
         {/each}
       </span>
