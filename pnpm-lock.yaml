@@ -7,8 +7,6 @@ settings:
 overrides:
   aria-query: 5.3.2
 
-pnpmfileChecksum: sha256-ff1a4RpSRZZHhoClB8kOHBOvbr6XGNwi/8YSm/PDJNs=
-
 importers:
 
   .:
