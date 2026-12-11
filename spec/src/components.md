@@ -1,3 +1,11 @@
+Autocomplete data MUST use an explicit JSON module attribute so the same owned
+
+Packaged dialog geometry acceptance MUST wait for the owning dialog opening
+animation to finish before comparing fixed-footer positions. It MUST retain
+the exact scrolling, viewport-bound and focus-restoration assertions across
+all six viewport/theme combinations.
+composer data loads in Node validation and browser builds.
+
 For LC-UI-036, repository Log MUST leave its loading skeleton when replayed
 history contains multiple native parents that collapse to the same visible
 change or reach the same ancestor through omitted empty commits. The graph

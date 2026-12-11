@@ -1,5 +1,16 @@
 # Specification Governance
 
+The read-only functional workflow covers PRs and main. The frozen cohort uses
+released Core 0.16 and Mira 0.2; security refreshes retain the full dependency
+audit and all package/browser gates. Functional validation builds public
+exports before checks that self-import the package.
+
+Existing dependency version updates and lockfile refreshes MAY omit canonical
+edits for every author on PRs and main. Complete before/after content determines
+the exemption; implementation, scripts, identities and dependency scope changes
+retain mapped requirements. Functional, audit, packaging and release gates remain
+required. Manifests and lockfiles own current versions.
+
 Published UI dependency refreshes update the portable manifest and committed
 lockfile together while retaining the existing package-ownership boundary.
 Local packed-package validation of a sibling Design Core source fix MAY refresh

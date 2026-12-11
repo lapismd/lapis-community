@@ -1,4 +1,9 @@
 For LC-UI-035, the CommunityRelativeTime time-ago label regression records only
+
+Community functional CI MUST run read-only on PRs and main, audit the frozen
+registry graph, build public exports before self-importing checks, and retain
+quality, unit, packaged-consumer, complete Storybook interaction/accessibility
+and static-build validation. PRs also enforce the explicit spec-first range.
 the component, formatter, unit test, and focused Storybook budgets in
 `scripts/architecture-baseline.json`; registry materialization and publication
 behavior are unchanged.

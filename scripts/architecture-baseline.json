@@ -174,8 +174,8 @@
       "forbiddenImportCount": 0
     },
     "scripts/check-ui-consumer.mjs": {
-      "countedLines": 312,
-      "physicalLines": 313,
+      "countedLines": 305,
+      "physicalLines": 307,
       "forbiddenImportCount": 0,
       "kind": "legacy",
       "justification": "Existing file above the new-file counted-line limit; do not grow"

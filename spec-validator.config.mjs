@@ -37,6 +37,7 @@ export default defineConfig(tableRequirements(), {
     }),
     book: true,
     specFirst: {
+      dependencyUpdates: true,
       mode: "mapped",
       canonicalPattern:
         "^spec/src/(?:architecture|nostr-protocol|components|registry-pipeline|spec-governance|agents|deferred-work)\\.md$",
@@ -50,7 +51,7 @@ export default defineConfig(tableRequirements(), {
       ],
       rules: [
         {
-          pattern: "^\\.github/workflows/publish-spec-pages\\.yml$",
+          pattern: "^\\.github/workflows/[^/]+\\.ya?ml$",
           chapters: ["spec/src/spec-governance.md"],
         },
         {
@@ -85,7 +86,7 @@ export default defineConfig(tableRequirements(), {
         },
       ],
       protected: [
-        "^\\.github/workflows/publish-spec-pages\\.yml$",
+        "^\\.github/workflows/[^/]+\\.ya?ml$",
         "^(?:package\\.json$|pnpm-(?:lock\\.yaml$|workspace\\.yaml$)|src/|dev/|deploy/|scripts/|docs/|\\.storybook/|vite(?:\\.community)?\\.config\\.ts$|tsconfig|AGENTS\\.md$|README\\.md$|spec-validator\\.config\\.mjs$)",
       ],
     },

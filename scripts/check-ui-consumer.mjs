@@ -1,3 +1,4 @@
+import { until, waitForDialogOpening } from "./consumer-ui-readiness.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -59,16 +60,7 @@ const origin = `http://127.0.0.1:${address.port}`;
 const browser = await chromium.launch({ headless: true });
 let activePage;
 let activeScenario = "startup";
-async function until(test) {
-  for (let i = 0; i < 50; i++) {
-    try {
-      return await test();
-    } catch (error) {
-      if (i === 49) throw error;
-      await new Promise((r) => setTimeout(r, 100));
-    }
-  }
-}
+
 try {
   for (const [width, height] of [
     [1280, 700],
@@ -99,6 +91,7 @@ try {
       const trigger = page.getByRole("button", { name: "Edit record" });
       await trigger.click();
       const dialog = page.getByRole("dialog", { name: "Edit record" });
+      await waitForDialogOpening(dialog);
       const close = dialog.getByRole("button", { name: "Close", exact: true });
       await dialog.getByRole("textbox").first().focus();
       await page.mouse.move(0, 0);
@@ -234,6 +227,7 @@ try {
       const agentDialog = page.getByRole("dialog", {
         name: "Create managed agent",
       });
+      await waitForDialogOpening(agentDialog);
       const agentFooter = agentDialog.locator(
         '[data-ui-part="dialog-frame-footer"]',
       );

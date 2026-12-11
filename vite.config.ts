@@ -58,6 +58,7 @@ export default defineConfig(({ command }) => ({
         test: {
           name: "unit",
           environment: "node",
+          server: { deps: { inline: ["@emoji-mart/data"] } },
           include: [
             "dev/**/*.test.ts",
             "src/**/*.test.ts",
