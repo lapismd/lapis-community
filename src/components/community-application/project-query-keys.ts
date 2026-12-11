@@ -13,6 +13,7 @@ export interface RepositoryQueryTarget {
   surface?: string | undefined;
   commitSha?: string | undefined;
   pullRequestId?: string | undefined;
+  pullRequestRepository?: string | undefined;
   limit?: number | undefined;
   cursor?: string | undefined;
 }
@@ -173,6 +174,7 @@ export const communityProjectQueryKeys = {
       target.path ?? "root",
       target.commitSha ?? "none",
       target.pullRequestId ?? "none",
+      target.pullRequestRepository ?? "none",
     ] as const,
   githubConnections: (scope: CommunityQueryScope) =>
     [...projectsRoot(scope), "github", "connections"] as const,

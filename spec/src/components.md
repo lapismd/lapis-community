@@ -1,6 +1,11 @@
 LC-UI-001 popup acceptance MUST retain its visibility assertions while waiting
 for the public finite opening transition to finish.
 
+For LC-UI-036, aggregate Reviews MUST load a selected review's relay diff from
+its own catalog repository without requiring or inventing a repository browsing
+route. Project scope and review repository ownership MUST remain admission and
+cache boundaries; absent or out-of-scope selections MUST NOT issue diff reads.
+
 For LC-UI-001, control names MUST contain the complete visible label in display
 order, including fallback avatar initials, unread counts, search shortcuts and
 profile status. Registry-card links MUST derive their names from their visible
@@ -9,12 +14,11 @@ story readiness MUST reacquire the current application root after shell changes.
 Changed stories remain visual-pending.
 
 Autocomplete data MUST use an explicit JSON module attribute so the same owned
-
+composer data loads in Node validation and browser builds.
 Packaged dialog geometry acceptance MUST wait for the owning dialog opening
 animation to finish before comparing fixed-footer positions. It MUST retain
 the exact scrolling, viewport-bound and focus-restoration assertions across
 all six viewport/theme combinations.
-composer data loads in Node validation and browser builds.
 
 For LC-UI-036, repository Log MUST leave its loading skeleton when replayed
 history contains multiple native parents that collapse to the same visible

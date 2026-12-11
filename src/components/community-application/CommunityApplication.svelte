@@ -2879,6 +2879,8 @@
       identityAvailable: identity !== undefined,
       overviewSurface,
       pullRequestId: selectedPullRequestId,
+      pullRequestRepositoryCoordinate:
+        selectedPullRequest?.repository.coordinate,
       requestedRepositoryBranch: projectSelectedRepositoryBranch,
       requestedRepositoryBranchOwner: projectSelectedRepositoryBranchOwner,
       inlineProjectFilesSheetOpen: projectSheetProject !== undefined,
@@ -2895,15 +2897,13 @@
               activeProjectFilesRepositoryCoordinate,
           }
         : {}),
-      ...(surface === undefined ? {} : { surface }),
+      surface,
       ...(selectedRepositoryCoordinate
         ? { pullRequestSurface: activeRepositorySurface }
         : { pullRequestSurface: selectedProjectSurface ?? overviewSurface }),
-      ...(selectedProjectCommit?.sha
-        ? { selectedCommitSha: selectedProjectCommit.sha }
-        : {}),
-      ...(routeRevision ? { filesRouteRevision: routeRevision } : {}),
-      ...(selectedProjectPath ? { selectedPath: selectedProjectPath } : {}),
+      selectedCommitSha: selectedProjectCommit?.sha,
+      filesRouteRevision: routeRevision || undefined,
+      selectedPath: selectedProjectPath || undefined,
     };
     filesLoadKey;
     return input;

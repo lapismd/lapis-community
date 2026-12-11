@@ -2810,8 +2810,8 @@
       "forbiddenImportCount": 0
     },
     "src/components/community-application/project-query-keys.ts": {
-      "countedLines": 193,
-      "physicalLines": 203,
+      "countedLines": 195,
+      "physicalLines": 205,
       "forbiddenImportCount": 0
     },
     "src/components/community-application/project-repository-path-commit-query.test.ts": {
@@ -2835,13 +2835,13 @@
       "forbiddenImportCount": 0
     },
     "src/components/community-application/project-repository-view-query.test.ts": {
-      "countedLines": 36,
-      "physicalLines": 40,
+      "countedLines": 123,
+      "physicalLines": 131,
       "forbiddenImportCount": 0
     },
     "src/components/community-application/project-repository-view-query.ts": {
-      "countedLines": 291,
-      "physicalLines": 299,
+      "countedLines": 281,
+      "physicalLines": 289,
       "forbiddenImportCount": 0
     },
     "src/components/community-application/project-repository-view-selection.ts": {
@@ -2855,8 +2855,8 @@
       "forbiddenImportCount": 0
     },
     "src/components/community-application/project-repository-view-target.ts": {
-      "countedLines": 13,
-      "physicalLines": 14,
+      "countedLines": 14,
+      "physicalLines": 15,
       "forbiddenImportCount": 0
     },
     "src/components/community-application/project-route-commit.ts": {

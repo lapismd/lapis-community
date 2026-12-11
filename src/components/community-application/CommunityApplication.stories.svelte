@@ -1328,7 +1328,7 @@
       canvas.getByRole("button", { name: "Files changed" }),
     );
     await expect(
-      await canvas.findByRole("button", { name: "project.conf" }),
+      await canvas.findByRole("button", { name: /^project\.conf(?:\s|$)/u }),
     ).toBeVisible();
     await userEvent.click(canvas.getByRole("button", { name: "Commits" }));
     await userEvent.click(
