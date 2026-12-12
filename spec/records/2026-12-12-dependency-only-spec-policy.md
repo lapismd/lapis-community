@@ -18,9 +18,11 @@ architecture and changed-file formatting pass. The SDK's stricter links check
 found two checkout-relative sibling links, now replaced with their existing
 portable canonical GitHub destinations.
 
-The aggregate spec check also runs functional UI reuse. That lane retains two
-pre-existing failures: the unchanged main UI catalog names dialog and confirmation
-exports absent from main's unchanged Design Core 0.1.2 lock. The source checker,
-catalog and runtime lock are unchanged by this tooling-only slice. PR 3 owns
-that dependency-cohort repair and its functional acceptance. No checker or rule
-is removed or relaxed here.
+The isolated attempt is not qualified for merge. Main's Design Core lock points
+to a checkout-local 0.1.2 archive with integrity beginning `sha512-zZfiiEZ+`.
+A normal targeted tooling install resolves the published 0.1.2 artifact, whose
+integrity instead begins `sha512-kHMxtchF`. The unchanged UI reuse checker then
+reports two missing exports. Equal version labels do not establish identical
+runtime bytes. This source dependency-cohort repair and its functional
+acceptance remain in PR 3; the isolated policy attempt is closed rather than
+using the archive or waiving the functional gate.
