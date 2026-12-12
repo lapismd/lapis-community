@@ -1,3 +1,7 @@
+LC-ARCH-028 transcript replay fixtures retain the typed session event boundary
+and explicit EOSE. Story assertions use public parts and complete names within
+existing bounded owners; changed path budgets MUST not grow hotspots.
+
 LC-ARCH-028 virtual-scroll ownership and GitHub-manager error acceptance stay
 in bounded owners. Changed budgets refresh; the Projects story hotspot shrinks.
 

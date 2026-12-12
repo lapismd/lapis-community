@@ -1761,8 +1761,8 @@
       "forbiddenImportCount": 0
     },
     "src/components/community-agent-activity/CommunityAgentActivity.stories.svelte": {
-      "countedLines": 331,
-      "physicalLines": 334,
+      "countedLines": 339,
+      "physicalLines": 342,
       "forbiddenImportCount": 0
     },
     "src/components/community-agent-activity/CommunityAgentActivity.svelte": {
@@ -2453,8 +2453,8 @@
       "forbiddenImportCount": 0
     },
     "src/components/community-application/application-entity-links-play.ts": {
-      "countedLines": 120,
-      "physicalLines": 124,
+      "countedLines": 123,
+      "physicalLines": 127,
       "forbiddenImportCount": 0
     },
     "src/components/community-application/application-forum-hash.svelte.ts": {
@@ -3441,8 +3441,8 @@
       "forbiddenImportCount": 0
     },
     "src/components/community-commit-agent-context/CommunityCommitAgentContext.stories.svelte": {
-      "countedLines": 73,
-      "physicalLines": 76,
+      "countedLines": 76,
+      "physicalLines": 79,
       "forbiddenImportCount": 0
     },
     "src/components/community-commit-agent-context/CommunityCommitAgentContext.svelte": {
@@ -5240,8 +5240,8 @@
       "forbiddenImportCount": 0
     },
     "src/components/community-search-command/CommunitySearchCommand.stories.svelte": {
-      "countedLines": 294,
-      "physicalLines": 296,
+      "countedLines": 295,
+      "physicalLines": 297,
       "forbiddenImportCount": 0
     },
     "src/components/community-search-command/CommunitySearchCommand.svelte": {
@@ -5464,8 +5464,8 @@
       "forbiddenImportCount": 0
     },
     "src/components/community-transcript-comment-message/CommunityTranscriptCommentMessage.stories.svelte": {
-      "countedLines": 67,
-      "physicalLines": 68,
+      "countedLines": 68,
+      "physicalLines": 69,
       "forbiddenImportCount": 0
     },
     "src/components/community-transcript-comment-message/CommunityTranscriptCommentMessage.svelte": {
@@ -5474,8 +5474,8 @@
       "forbiddenImportCount": 0
     },
     "src/components/community-transcript-comments/CommunityTranscriptComments.stories.svelte": {
-      "countedLines": 281,
-      "physicalLines": 286,
+      "countedLines": 286,
+      "physicalLines": 291,
       "forbiddenImportCount": 0
     },
     "src/components/community-transcript-comments/CommunityTranscriptComments.svelte": {
@@ -5489,8 +5489,8 @@
       "forbiddenImportCount": 0
     },
     "src/components/community-transcript-comments/CommunityTranscriptReplies.stories.svelte": {
-      "countedLines": 141,
-      "physicalLines": 143,
+      "countedLines": 143,
+      "physicalLines": 145,
       "forbiddenImportCount": 0
     },
     "src/components/community-transcript-comments/focus-transcript-item.ts": {
@@ -5881,8 +5881,8 @@
       "forbiddenImportCount": 0
     },
     "src/components/registry-plugin-detail/RegistryPluginDetail.stories.svelte": {
-      "countedLines": 291,
-      "physicalLines": 299,
+      "countedLines": 299,
+      "physicalLines": 307,
       "forbiddenImportCount": 0
     },
     "src/components/registry-plugin-detail/RegistryPluginDetail.svelte": {
@@ -7137,8 +7137,8 @@
       "forbiddenImportCount": 0
     },
     "src/testing/TranscriptCommentsHarness.svelte": {
-      "countedLines": 177,
-      "physicalLines": 178,
+      "countedLines": 181,
+      "physicalLines": 182,
       "forbiddenImportCount": 0
     },
     "src/testing/workspace-story-runtime.svelte.ts": {

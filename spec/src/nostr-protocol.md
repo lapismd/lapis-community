@@ -1,3 +1,7 @@
+LC-UI-040 transcript session fixtures MUST emit typed events and end-of-stored-
+events before subsequent live delivery, matching the production replay boundary.
+Real batching and signature verification MUST remain unchanged.
+
 For LC-UI-040, linked-account signer readiness acceptance waits for connection
 and the document-owned reconnect toast within the governed startup budget;
 dismissal, authentication and navigation outcomes remain required.

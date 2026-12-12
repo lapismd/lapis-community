@@ -1,3 +1,9 @@
+LC-UI-001 transcript acceptance MUST query the public call-name part rather
+than duplicate retained detail titles, include complete visible tool/avatar
+labels (including grouped call target/count), and retain exact popup assertions
+after finite entry. Named changelog articles require the exact release title. Entity routing
+MUST query current navigation controls with their documented count suffixes.
+
 LC-UI-049 virtual rows MUST choose the nearest public ScrollArea viewport even
 before its library installs scroll overflow styles; generic CSS scroll owners
 remain supported. Deep-selected history MUST become visible with bounded DOM,

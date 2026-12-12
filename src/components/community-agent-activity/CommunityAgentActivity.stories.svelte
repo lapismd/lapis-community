@@ -88,7 +88,10 @@
       )[0],
     ).toBeVisible();
     await expect(
-      within(transcript).getByText("Read source", { exact: true }),
+      within(transcript).getByText("Read source", {
+        exact: true,
+        selector: '[data-ui-part="call-name"]',
+      }),
     ).toBeVisible();
     for (const thought of canvasElement.querySelectorAll(
       '[data-ui-component="ai-chat-reasoning"]',
@@ -124,7 +127,12 @@
       "Read source",
       "Permission allow_once for Publish report",
     ])
-      await expect(canvas.getByText(text, { exact: true })).toBeVisible();
+      await expect(
+        canvas.getByText(text, {
+          exact: true,
+          selector: text === "Read source" ? '[data-ui-part="call-name"]' : "*",
+        }),
+      ).toBeVisible();
     const log = canvas.getByRole("log", {
       name: "Agent conversation activity",
     });

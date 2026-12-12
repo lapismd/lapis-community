@@ -1,4 +1,5 @@
 <script module lang="ts">
+  import { expectStoryVisible } from "../story-visibility.js";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 
@@ -82,7 +83,7 @@
       name: /Open AI Assistant banner/u,
     });
     await userEvent.click(banner);
-    await expect(page.getByRole("dialog")).toBeVisible();
+    await expectStoryVisible(page.getByRole("dialog"));
     await expect(page.getByRole("radio", { name: "Dark" })).toHaveAttribute(
       "aria-checked",
       "true",
@@ -105,7 +106,7 @@
       name: /Open AI Assistant overview image/u,
     });
     await userEvent.click(overview);
-    await expect(page.getByRole("dialog")).toBeVisible();
+    await expectStoryVisible(page.getByRole("dialog"));
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(overview).toHaveFocus());
     await waitFor(() =>
@@ -125,8 +126,15 @@
       }),
     );
     await userEvent.click(canvas.getByRole("tab", { name: "Changelog" }));
+    const releaseNotes = canvas.getByRole("article", {
+      name: "1.4.0 changelog",
+    });
+    await expect(releaseNotes).toBeVisible();
     await expect(
-      canvas.getByRole("heading", { name: "Changelog" }),
+      within(releaseNotes).getByRole("heading", {
+        name: "Better defaults, smoother DX",
+        exact: true,
+      }),
     ).toBeVisible();
     const releasesTab = canvas.getByRole("tab", { name: /Releases/u });
     const releasesCount = within(releasesTab).getByText(
