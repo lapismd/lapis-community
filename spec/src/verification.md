@@ -1,5 +1,7 @@
 # Verification
 
+LC-SPEC-004 and LC-UI-044 track the user-approved exact Bits UI Command patch in `patches/README.md` and `spec/records/2026-12-12-command-patch.md`. The original cold EmptyModelCatalog target changes from one failure to a pass with accessibility assertions unchanged; wider qualification is recorded separately.
+
 LC-SPEC-004 dependency workflow identity is checked by `scripts/check-dependency-workflow.mjs` and `scripts/dependency-workflow-identity.test.mjs` in the repository Vitest unit lane (four focused cases and 1,313 full unit cases pass; two existing skips remain). The PR #2 retention disposition is recorded in `spec/records/2026-12-12-dependency-delivery-consolidation.md`; upstream and relay acceptance remain incomplete.
 
 CI repair qualification: the refreshed released dependency cohort clears 17

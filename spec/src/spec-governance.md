@@ -1,3 +1,5 @@
+LC-SPEC-004 permits the user-authorized, source-controlled pnpm patch for exact Bits UI 2.20.2 Command selection cleanup. The patch MUST preserve accessibility assertions, use guarded after-tick scheduling during destruction, and clear or replace a removed selection from live state. Frozen installation MUST bind the exact registry package and patch hash. Changing Bits UI or the patch requires focused cold regression and complete catalog qualification; an upstream release is a possible patch-removal path, not a prerequisite for this repository's acceptance.
+
 # Specification Governance
 
 For LC-SPEC-004, dependency candidate CI MUST have one canonical `dependency-checks.yml` entry point. The legacy singular workflow MUST NOT be merged beside it with the same check identity. A source-owned specification lane checks this boundary. Upstream accessibility and relay acceptance failures remain blocking; unchanged reruns do not constitute qualification. Superseded candidates retain exact source history and explicit deferred onboarding ownership.

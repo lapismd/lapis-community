@@ -1,3 +1,5 @@
+For LC-UI-044, model Command inputs MUST reference only a currently mounted enabled option through aria-activedescendant. Removing the selected catalog item MUST select a remaining enabled option or clear selection when none remain, including empty-model catalogs and teardown. The reviewed local Bits UI patch enforces this primitive boundary without weakening the production story's axe checks.
+
 LC-UI-001 composer activity actions MUST include the exact visible status or
 failed preview and additional-conversation count in their accessible names.
 Workspace and media acceptance retain channel counts and finite entry visibility.

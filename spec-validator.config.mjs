@@ -51,6 +51,10 @@ export default defineConfig(tableRequirements(), {
       ],
       rules: [
         {
+          pattern: "^patches/",
+          chapters: ["spec/src/spec-governance.md", "spec/src/components.md"],
+        },
+        {
           pattern: "^\\.github/workflows/[^/]+\\.ya?ml$",
           chapters: ["spec/src/spec-governance.md"],
         },
@@ -86,6 +90,7 @@ export default defineConfig(tableRequirements(), {
         },
       ],
       protected: [
+        "^patches/",
         "^\\.github/workflows/[^/]+\\.ya?ml$",
         "^(?:package\\.json$|pnpm-(?:lock\\.yaml$|workspace\\.yaml$)|src/|dev/|deploy/|scripts/|docs/|\\.storybook/|vite(?:\\.community)?\\.config\\.ts$|tsconfig|AGENTS\\.md$|README\\.md$|spec-validator\\.config\\.mjs$)",
       ],

@@ -1,3 +1,5 @@
+LC-SPEC-004 records the exact third-party patch as installation policy under patches/, not a copied Community component or a replacement first-party implementation. Published manifests continue to resolve registry packages; independently installed consumers require their own qualified installation policy or a released dependency fix.
+
 LC-SPEC-004 dependency workflow identity remains a bounded repository script, separate from protocol, materialization and component runtime. It reads workflow filenames only and rejects a legacy duplicate before application qualification.
 
 LC-ARCH-028 final catalog readiness keeps composer activity presentation in its
