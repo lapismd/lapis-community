@@ -1,3 +1,9 @@
+LC-UI-001 accessible action names MUST retain the complete visible permission
+decision, navigation caption, identity monogram and filter heading, including
+plural headings. State/action descriptions MAY precede or follow that label.
+The discussion composer identity popover has its own bounded presentation owner.
+Filter controls MUST retain stable filter-value identity.
+
 For LC-UI-040, identity-scoped query-client rotation MUST cancel and clear the
 previous cache without remounting the application or interrupting an owned
 queued authenticated mutation. Disposal MUST unmount every retained client

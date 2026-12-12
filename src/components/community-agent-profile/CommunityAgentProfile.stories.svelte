@@ -1,4 +1,5 @@
 <script module lang="ts">
+  import * as profileControls from "./profile-story-controls.js";
   import { playProfileEditor } from "./profile-editor-story.js";
   import { profileActionFeedback } from "../../testing/profile-action-feedback.js";
   import { defineMeta } from "@storybook/addon-svelte-csf";
@@ -41,7 +42,7 @@
       const row = within(info).getByText(label, { exact: true }).closest("li");
       await expect(row?.querySelector('svg[aria-hidden="true"]')).toBeVisible();
     }
-    const activity = canvas.getByRole("button", { name: "Activity log" });
+    const activity = profileControls.activityButton(canvas);
     await expect(
       within(activity).getByText("View", { exact: true }),
     ).toBeVisible();
@@ -52,9 +53,7 @@
     await expect(
       canvas.queryByText("Online", { exact: true }),
     ).not.toBeInTheDocument();
-    await userEvent.click(
-      canvas.getByRole("button", { name: /^View steve's profile(?:: .*)?$/u }),
-    );
+    await userEvent.click(profileControls.ownerButton(canvas, "steve"));
     await expect(canvas.getByText("Opened steve's profile")).toBeVisible();
   }}>{#snippet template()}<Harness screen="profile" />{/snippet}</Story
 >
@@ -372,10 +371,10 @@
       canvas.getByRole("button", { name: "Unfollow", exact: true }),
     ).toHaveAttribute("aria-pressed", "true");
     await userEvent.click(
-      canvas.getByRole("button", { name: "Copy Research's public key" }),
+      canvas.getByRole("button", { name: /^Public key\b/u }),
     );
     await expect(canvas.getByText("Public key copied")).toBeVisible();
-    await userEvent.click(canvas.getByRole("button", { name: "Activity log" }));
+    await userEvent.click(profileControls.activityButton(canvas));
     await expect(
       canvas.getByText("Here are the project updates."),
     ).toBeVisible();

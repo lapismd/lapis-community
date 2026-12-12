@@ -1,7 +1,6 @@
 <script lang="ts">
   import type { ComposerStatus } from "@lapismd/design-core/ai/chat";
   import { Button } from "@lapismd/design-core/shadcn/button";
-  import * as Popover from "@lapismd/design-core/shadcn/popover";
   import * as Tooltip from "@lapismd/design-core/shadcn/tooltip";
   import Maximize2Icon from "@lucide/svelte/icons/maximize-2";
   import MinusIcon from "@lucide/svelte/icons/minus";
@@ -11,7 +10,7 @@
   import { tick } from "svelte";
 
   import CommunityChatComposer from "../community-chat-composer/CommunityChatComposer.svelte";
-  import CommunityMemberAvatar from "../community-member-avatar/CommunityMemberAvatar.svelte";
+  import DiscussionComposerIdentity from "./DiscussionComposerIdentity.svelte";
   import type { CommunityComposerDraftStore } from "../community-chat-composer/model.js";
   import { useCommunityApplicationComposer } from "../community-application/composer-context.js";
   import {
@@ -357,43 +356,11 @@
 
 {#snippet identityAction()}
   {#if signedInPubkey !== ""}
-    <Popover.Root>
-      <Popover.Trigger>
-        {#snippet child({ props })}
-          <Button
-            {...props}
-            type="button"
-            variant="ghost"
-            size="sm"
-            class="discussion-composer__identity"
-            aria-label={`Open profile for ${signedInName}`}
-          >
-            <CommunityMemberAvatar
-              member={signedInAvatarMember}
-              size="xsmall"
-              decorative
-            />
-            <span>{signedInName}</span>
-          </Button>
-        {/snippet}
-      </Popover.Trigger>
-      <Popover.Content align="start" class="discussion-composer__profile">
-        <div class="discussion-composer__profile-heading">
-          <CommunityMemberAvatar
-            member={signedInAvatarMember}
-            size="large"
-            decorative
-          />
-          <div>
-            <Popover.Title><h3>{signedInName}</h3></Popover.Title>
-            <p>{shortKey(signedInPubkey)}</p>
-          </div>
-        </div>
-        <Popover.Description>
-          {signedInProfile?.about ?? "Nostr community profile"}
-        </Popover.Description>
-      </Popover.Content>
-    </Popover.Root>
+    <DiscussionComposerIdentity
+      member={signedInAvatarMember}
+      about={signedInProfile?.about}
+      shortPublicKey={shortKey(signedInPubkey)}
+    />
   {/if}
 {/snippet}
 
@@ -815,35 +782,5 @@
     border-color: var(--border);
     color: var(--foreground);
     background: color-mix(in srgb, var(--foreground) 3%, transparent);
-  }
-
-  :global(.discussion-composer__identity) {
-    max-width: min(100%, 20rem);
-    justify-content: flex-start;
-    padding-inline-start: 0.3rem;
-    color: var(--foreground);
-  }
-
-  :global(.discussion-composer__profile) {
-    display: grid;
-    gap: 0.75rem;
-    width: min(20rem, calc(100vw - 1rem));
-  }
-
-  .discussion-composer__profile-heading {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-  }
-
-  .discussion-composer__profile-heading h3 {
-    margin: 0;
-    font-size: var(--community-text-body);
-  }
-
-  p {
-    margin: 0;
-    color: var(--muted-foreground);
-    font-size: var(--community-text-secondary);
   }
 </style>

@@ -225,7 +225,7 @@
       <button
         class="history-back"
         style={`--timeline-return-position: ${timelinePosition(returnIndex, total) / 100}`}
-        aria-label="Return to your last-read position"
+        aria-label="Back to your last-read position"
         title="Return to your last-read position"
         disabled={busy}
         onpointerdown={(event) => event.stopPropagation()}
@@ -265,7 +265,7 @@
       <button
         class="history-back history-back--docked"
         style={`--timeline-position: ${timelinePosition(displayIndex, total) / 100}`}
-        aria-label="Return to your last-read position"
+        aria-label="Back to your last-read position"
         title="Return to your last-read position"
         disabled={busy}
         onpointerdown={(event) => event.stopPropagation()}

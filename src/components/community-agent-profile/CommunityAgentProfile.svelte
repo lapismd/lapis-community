@@ -445,7 +445,6 @@
         <Button
           class="agent-profile__activity-link"
           variant="outline"
-          aria-label="Activity log"
           onclick={onActivity}
           ><ActivityIcon aria-hidden="true" /><span>Activity log</span>
           <span class="agent-profile__view">View</span><ChevronRightIcon
@@ -464,7 +463,7 @@
             <Button
               class="agent-profile__info-row agent-profile__info-link"
               variant="ghost"
-              aria-label={`Copy ${agent.name}'s public key`}
+              title={`Copy ${agent.name}'s public key`}
               onclick={() => action(onCopy)}
               ><FingerprintIcon aria-hidden="true" />
               <span class="agent-profile__info-value"
@@ -487,7 +486,7 @@
               <Button
                 class="agent-profile__info-row agent-profile__info-link"
                 variant="ghost"
-                aria-label={ownerName
+                title={ownerName
                   ? `View ${ownerName}'s profile`
                   : "View your profile"}
                 onclick={() => onOpenOwner?.(agent.ownerPubkey)}

@@ -115,7 +115,7 @@
     await expect(resultViewport.scrollTop).toBe(64);
 
     await userEvent.click(
-      canvas.getByRole("button", { name: "Collapse Category filters" }),
+      canvas.getByRole("button", { name: "Collapse Categories" }),
     );
     await expect(
       canvas.getByRole("button", { name: "Expand Category filters" }),

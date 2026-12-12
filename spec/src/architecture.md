@@ -1045,3 +1045,9 @@ LC-ARCH-028 query-client rotation has a bounded owner in
 `scoped-project-query-clients`; conversation avatar presentation and timeline
 date formatting have separate owners. Application, conversation, story and
 timeline hotspot budgets MUST ratchet down after extraction.
+
+LC-ARCH-028 discussion-composer identity presentation MUST have a bounded owner
+and lower the composer hotspot budget when extracted.
+
+The profile-story-controls query owner lowers the two profile catalog budgets
+while retaining their visible-action and owner-navigation assertions.

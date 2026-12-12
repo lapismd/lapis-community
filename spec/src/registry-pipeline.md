@@ -1,3 +1,8 @@
+LC-UI-001 source and packaged-consumer acceptance MUST query complete visible
+identity labels and retain viewport, theme, geometry and interaction assertions.
+The label repair retains permission decisions, filter plurality and back action
+semantics; no axe rule or assertion is waived.
+
 LC-UI-040 qualification MUST cover scoped cache isolation, aborted and late
 reads, idempotent disposal, and queued authenticated discussion publication
 without remounting the application. LC-UI-001 retains complete visible-label

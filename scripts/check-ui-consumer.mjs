@@ -175,7 +175,7 @@ try {
         activeScenario = `${width}-${height}-${theme}: ${label}`;
         const mention = page
           .getByRole("region", { name: label })
-          .getByRole("button", { name: "Avery", exact: true });
+          .getByRole("button", { name: "View profile: AV Avery", exact: true });
         const avatar = mention.locator(
           '[data-ui-component="community-member-avatar"]',
         );

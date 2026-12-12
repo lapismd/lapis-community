@@ -2268,15 +2268,15 @@
       "forbiddenImportCount": 0
     },
     "src/components/community-agent-profile/CommunityAgentProfile.stories.svelte": {
-      "countedLines": 555,
-      "physicalLines": 565,
+      "countedLines": 554,
+      "physicalLines": 564,
       "forbiddenImportCount": 0,
       "kind": "legacy",
       "justification": "Existing file above the new-file counted-line limit; do not grow"
     },
     "src/components/community-agent-profile/CommunityAgentProfile.svelte": {
-      "countedLines": 1451,
-      "physicalLines": 1469,
+      "countedLines": 1450,
+      "physicalLines": 1468,
       "forbiddenImportCount": 0,
       "kind": "legacy",
       "justification": "Existing file above the new-file counted-line limit; do not grow"
@@ -2523,8 +2523,8 @@
       "forbiddenImportCount": 0
     },
     "src/components/community-application/CommunityAgentsApplication.stories.svelte": {
-      "countedLines": 349,
-      "physicalLines": 354,
+      "countedLines": 348,
+      "physicalLines": 353,
       "forbiddenImportCount": 0
     },
     "src/components/community-application/CommunityAgentsApplicationStoryHarness.svelte": {
@@ -5587,8 +5587,8 @@
       "forbiddenImportCount": 0
     },
     "src/components/discussion-composer/DiscussionComposer.svelte": {
-      "countedLines": 792,
-      "physicalLines": 849,
+      "countedLines": 734,
+      "physicalLines": 786,
       "forbiddenImportCount": 0,
       "kind": "legacy",
       "justification": "Existing file above the new-file counted-line limit; do not grow"
@@ -7169,6 +7169,16 @@
     "src/testing/pulse-reaction-story.ts": {
       "countedLines": 10,
       "physicalLines": 11,
+      "forbiddenImportCount": 0
+    },
+    "src/components/community-agent-profile/profile-story-controls.ts": {
+      "countedLines": 7,
+      "physicalLines": 10,
+      "forbiddenImportCount": 0
+    },
+    "src/components/discussion-composer/DiscussionComposerIdentity.svelte": {
+      "countedLines": 76,
+      "physicalLines": 82,
       "forbiddenImportCount": 0
     }
   }
