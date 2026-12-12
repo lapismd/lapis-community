@@ -1,3 +1,7 @@
+LC-UI-001 registry discussion acceptance MUST use complete public profile
+labels and assert menu visibility after finite opening without changing publish,
+author-action or profile navigation outcomes.
+
 LC-UI-001 registry detail acceptance MUST identify the exact release title
 within its named changelog article while retaining media geometry, installation
 callbacks, release navigation, and finite popup visibility assertions.

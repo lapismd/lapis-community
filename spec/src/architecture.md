@@ -1,3 +1,7 @@
+LC-ARCH-028 runtime field naming stays in its bounded component owner. Catalog
+contracts retain bounded owners and refresh only affected path budgets; no
+oversized hotspot grows during public-role and readiness repairs.
+
 LC-ARCH-028 transcript replay fixtures retain the typed session event boundary
 and explicit EOSE. Story assertions use public parts and complete names within
 existing bounded owners; changed path budgets MUST not grow hotspots.

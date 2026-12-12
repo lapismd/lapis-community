@@ -1,4 +1,5 @@
 <script module lang="ts">
+  import { expectStoryVisible } from "../story-visibility.js";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { expect, userEvent, waitFor, within } from "storybook/test";
 
@@ -36,7 +37,7 @@
 
 <Story
   name="Loaded discussion and publish"
-  play={async ({ canvas }) => {
+  play={async ({ canvas, canvasElement }) => {
     const runtime = await canvas.findByTestId(
       "registry-community-runtime",
       {},
@@ -82,17 +83,19 @@
     await userEvent.click(
       await canvas.findByRole(
         "button",
-        { name: "Open profile for Publisher" },
+        { name: "Open profile for Publisher: PU Publisher" },
         { timeout: 15_000 },
       ),
     );
-    await expect(
-      await within(document.body).findByText("Nostr community profile"),
-    ).toBeVisible();
+    await expectStoryVisible(
+      await within(canvasElement.ownerDocument.body).findByText(
+        "Nostr community profile",
+      ),
+    );
     await userEvent.click(
       await canvas.findByRole(
         "button",
-        { name: "Open profile for Publisher" },
+        { name: "Open profile for Publisher: PU Publisher" },
         { timeout: 15_000 },
       ),
     );
@@ -139,9 +142,9 @@
     moreActions.focus();
     await waitFor(() => expect(moreActions).toBeVisible());
     await userEvent.click(moreActions);
-    await expect(
+    await expectStoryVisible(
       await page.findByRole("menuitem", { name: "Edit message" }),
-    ).toBeVisible();
+    );
     await expect(
       page.getByRole("menuitem", { name: "Report message" }),
     ).toBeVisible();

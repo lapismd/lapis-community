@@ -1,4 +1,5 @@
 <script module lang="ts">
+  import { expectStoryVisible } from "../story-visibility.js";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { expect, fn, userEvent, within } from "storybook/test";
 
@@ -29,9 +30,9 @@
   play={async ({ args, canvasElement }) => {
     const overlay = within(canvasElement.ownerDocument.body);
     const dialog = await overlay.findByRole("dialog", { name: "Set a status" });
-    await expect(
+    await expectStoryVisible(
       within(dialog).getByText("Let others know what you're up to."),
-    ).toBeVisible();
+    );
     await expect(
       within(dialog).getByLabelText("What's your status?"),
     ).toHaveValue("Working remotely");

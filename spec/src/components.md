@@ -1,3 +1,8 @@
+LC-UI-001 runtime edit actions MUST include their visible field value in the
+accessible name, including disabled cached snapshots. Catalog contracts retain
+exact public roles, complete avatar names and public reasoning/call parts. Popup
+entry MUST complete within existing finite readiness bounds before assertions.
+
 LC-UI-001 transcript acceptance MUST query the public call-name part rather
 than duplicate retained detail titles, include complete visible tool/avatar
 labels (including grouped call target/count), and retain exact popup assertions

@@ -2258,8 +2258,8 @@
       "forbiddenImportCount": 0
     },
     "src/components/community-agent-processing-control/CommunityAgentProcessingControl.stories.svelte": {
-      "countedLines": 309,
-      "physicalLines": 317,
+      "countedLines": 310,
+      "physicalLines": 318,
       "forbiddenImportCount": 0
     },
     "src/components/community-agent-processing-control/CommunityAgentProcessingControl.svelte": {
@@ -2312,8 +2312,8 @@
       "forbiddenImportCount": 0
     },
     "src/components/community-agent-thread-context/CommunityAgentThreadContext.stories.svelte": {
-      "countedLines": 221,
-      "physicalLines": 223,
+      "countedLines": 231,
+      "physicalLines": 233,
       "forbiddenImportCount": 0
     },
     "src/components/community-agent-thread-context/CommunityAgentThreadContext.svelte": {
@@ -3954,8 +3954,8 @@
       "forbiddenImportCount": 0
     },
     "src/components/community-member-command/CommunityMemberCommand.stories.svelte": {
-      "countedLines": 381,
-      "physicalLines": 400,
+      "countedLines": 382,
+      "physicalLines": 401,
       "forbiddenImportCount": 0
     },
     "src/components/community-member-command/CommunityMemberCommand.svelte": {
@@ -4475,8 +4475,8 @@
       "forbiddenImportCount": 0
     },
     "src/components/community-projects/CommunityProjectsAgentContext.stories.svelte": {
-      "countedLines": 118,
-      "physicalLines": 119,
+      "countedLines": 121,
+      "physicalLines": 122,
       "forbiddenImportCount": 0
     },
     "src/components/community-projects/CommunityProjectsAgentContextDisclosure.svelte": {
@@ -5307,8 +5307,8 @@
       "forbiddenImportCount": 0
     },
     "src/components/community-status-dialog/CommunityStatusDialog.stories.svelte": {
-      "countedLines": 71,
-      "physicalLines": 77,
+      "countedLines": 72,
+      "physicalLines": 78,
       "forbiddenImportCount": 0
     },
     "src/components/community-status-dialog/CommunityStatusDialog.svelte": {
@@ -5787,8 +5787,8 @@
       "forbiddenImportCount": 0
     },
     "src/components/registry-community/RegistryCommunity.stories.svelte": {
-      "countedLines": 396,
-      "physicalLines": 408,
+      "countedLines": 399,
+      "physicalLines": 411,
       "forbiddenImportCount": 0
     },
     "src/components/registry-community/RegistryCommunity.svelte": {
