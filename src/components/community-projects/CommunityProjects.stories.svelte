@@ -9,6 +9,8 @@
     within,
   } from "storybook/test";
 
+  import { expectManagedGitHubConnectionError } from "./project-github-manager-story.js";
+  import { expectStoryVisible } from "../story-visibility.js";
   import CommunityProjectsStoryHarness from "./CommunityProjectsStoryHarness.svelte";
   import {
     buildRepositoryActivity,
@@ -694,7 +696,7 @@ index 3333333..4444444 100644
     await userEvent.clear(name);
     await userEvent.type(name, "Community Workspace");
     await userEvent.click(
-      within(dialog).getByRole("button", { name: "Project list" }),
+      within(dialog).getByRole("combobox", { name: "Project list" }),
     );
     await userEvent.click(
       await overlay.findByRole("option", { name: "Unlisted" }),
@@ -837,14 +839,7 @@ index 3333333..4444444 100644
     const dialog = await overlay.findByRole("dialog", {
       name: "GitHub App connections",
     });
-    await expect(
-      within(dialog).getByText("github_installation_unavailable"),
-    ).toBeVisible();
-    await expect(within(dialog).getByText("error")).toBeVisible();
-    await expect(dialog).not.toHaveTextContent("credential_ref");
-    await expect(
-      within(dialog).getByRole("button", { name: "Add connection" }),
-    ).toBeVisible();
+    await expectManagedGitHubConnectionError(dialog);
     const revalidate = within(dialog).getAllByRole("button", {
       name: "Revalidate",
     });
@@ -857,9 +852,9 @@ index 3333333..4444444 100644
         name: "Replace configuration",
       })[1]!,
     );
-    await expect(
+    await expectStoryVisible(
       within(dialog).getByText(/relay never returns App IDs/u),
-    ).toBeVisible();
+    );
     await expect(within(dialog).getByLabelText("GitHub App ID")).toHaveValue(
       "",
     );
@@ -1234,7 +1229,7 @@ index 3333333..4444444 100644
       name: "Filter changed files",
     });
     await userEvent.type(filter, "readme");
-    const readmeFile = canvas.getByRole("button", { name: "README.md" });
+    const readmeFile = canvas.getByRole("button", { name: "README.md +1" });
     await userEvent.click(readmeFile);
     await userEvent.click(readmeFile);
     const readmeSection = canvas
@@ -1321,7 +1316,7 @@ index 3333333..4444444 100644
     const closeDialog = body.getByRole("alertdialog", {
       name: "Close pull request?",
     });
-    await expect(closeDialog).toBeVisible();
+    await expectStoryVisible(closeDialog);
     await userEvent.click(
       within(closeDialog).getByRole("button", { name: "Close pull request" }),
     );
@@ -1503,7 +1498,7 @@ index 3333333..4444444 100644
     await expect(browser.querySelector("time")).not.toBeNull();
     await expect(
       canvas.getByRole("button", {
-        name: `Copy full commit ID: ${"d".repeat(40)}`,
+        name: `Copy full commit ID: dddddddd…dddd; ${"d".repeat(40)}`,
       }),
     ).toBeVisible();
     await userEvent.click(
@@ -1550,7 +1545,9 @@ index 3333333..4444444 100644
     ).toBeVisible();
     const fileTree = canvas.getByLabelText("Repository file tree");
     await userEvent.click(
-      within(fileTree).getByRole("button", { name: "README.md" }),
+      within(fileTree).getByRole("button", {
+        name: "README.md Repository file",
+      }),
     );
     await expect(onSelectPath).toHaveBeenCalledWith("README.md");
     await expect(canvas.getByLabelText("Repository file tree")).toBeVisible();
@@ -1850,14 +1847,14 @@ index 3333333..4444444 100644
     });
     await userEvent.type(filter, "readme");
     await expect(
-      canvas.getByRole("button", { name: "README.md" }),
+      canvas.getByRole("button", { name: "README.md +1" }),
     ).toBeVisible();
     await expect(
       canvasElement.querySelector('[data-diff-file-path="src/projects.ts"]'),
     ).toBeNull();
     await userEvent.clear(filter);
     await userEvent.click(
-      canvas.getByRole("button", { name: "src/projects.ts" }),
+      canvas.getByRole("button", { name: "src/projects.ts +3 -1" }),
     );
     const selectedFile = canvasElement.querySelector(
       '[data-diff-file-path="src/projects.ts"]',

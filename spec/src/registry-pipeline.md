@@ -1,3 +1,6 @@
+LC-UI-049 catalog qualification MUST retain selected-row viewport geometry
+and bounded materialization alongside public file labels and finite popup entry.
+
 LC-UI-001 catalog acceptance retains complete release-person and avatar
 identity names, exact popup assertions and the public retained log-content
 contract. Full catalog and relay qualification remain separate required gates.

@@ -4434,8 +4434,8 @@
       "forbiddenImportCount": 0
     },
     "src/components/community-projects/CommunityProjects.stories.svelte": {
-      "countedLines": 1998,
-      "physicalLines": 2045,
+      "countedLines": 1995,
+      "physicalLines": 2042,
       "forbiddenImportCount": 0,
       "kind": "legacy",
       "justification": "Existing file above the new-file counted-line limit; do not grow"
@@ -4735,8 +4735,8 @@
       "forbiddenImportCount": 0
     },
     "src/components/community-projects/CommunityProjectsRepositoryLogNavigation.stories.svelte": {
-      "countedLines": 215,
-      "physicalLines": 221,
+      "countedLines": 242,
+      "physicalLines": 248,
       "forbiddenImportCount": 0
     },
     "src/components/community-projects/CommunityProjectsRepositoryLogNavigationHarness.svelte": {
@@ -4895,8 +4895,8 @@
       "forbiddenImportCount": 0
     },
     "src/components/community-projects/CommunityProjectsVirtualRows.svelte": {
-      "countedLines": 217,
-      "physicalLines": 233,
+      "countedLines": 220,
+      "physicalLines": 236,
       "forbiddenImportCount": 0
     },
     "src/components/community-projects/create-dialogs.ts": {
@@ -7219,6 +7219,11 @@
     "src/components/community-avatar-picker/avatar-fallback.ts": {
       "countedLines": 11,
       "physicalLines": 11,
+      "forbiddenImportCount": 0
+    },
+    "src/components/community-projects/project-github-manager-story.ts": {
+      "countedLines": 12,
+      "physicalLines": 13,
       "forbiddenImportCount": 0
     }
   }

@@ -107,15 +107,15 @@
         ).borderRadius,
       ).toBe("50%");
     const copy = canvas.getByRole("button", {
-      name: `Copy full commit ID: ${sha}`,
+      name: `Copy full commit ID: ${sha.slice(0, 8)}…${sha.slice(-4)}; ${sha}`,
     });
     await expect(copy).toBeVisible();
     await expect(canvas.queryByText(sha.slice(0, 10))).toBeNull();
     const operation = canvas.getByRole("button", {
-      name: `Copy full operation ID: ${operationId}`,
+      name: `Copy full operation ID: ${operationId.slice(0, 8)}…${operationId.slice(-4)}; ${operationId}`,
     });
     const replica = canvas.getByRole("button", {
-      name: `Copy full replica ID: ${replicaId}`,
+      name: `Copy full replica ID: ${replicaId.slice(0, 8)}…${replicaId.slice(-4)}; ${replicaId}`,
     });
     await expect(operation).toBeVisible();
     await expect(replica).toBeVisible();

@@ -1,3 +1,6 @@
+LC-ARCH-028 virtual-scroll ownership and GitHub-manager error acceptance stay
+in bounded owners. Changed budgets refresh; the Projects story hotspot shrinks.
+
 LC-ARCH-028 avatar fallback initials MUST live in their bounded component
 owner with characterization cases; the picker hotspot budget MUST decrease.
 Only changed component/story budgets are refreshed.

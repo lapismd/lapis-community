@@ -1,3 +1,8 @@
+LC-UI-049 virtual rows MUST choose the nearest public ScrollArea viewport even
+before its library installs scroll overflow styles; generic CSS scroll owners
+remain supported. Deep-selected history MUST become visible with bounded DOM,
+and list semantics remain independent of the list-item tag name.
+
 LC-UI-001 Repository log message ID copy controls MUST retain their full copy
 target and include the visible abbreviated ID, including its ellipsis, in the
 accessible name. Clipboard content and failure/copy feedback remain unchanged.

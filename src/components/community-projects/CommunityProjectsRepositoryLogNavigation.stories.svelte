@@ -79,14 +79,27 @@
       name: "record merged lanes",
     });
     await waitFor(() =>
-      expect(selected.closest("li")).toHaveAttribute("aria-current", "true"),
+      expect(selected.closest('[role="listitem"]')).toHaveAttribute(
+        "aria-current",
+        "true",
+      ),
     );
     await expect(await canvas.findByText("dddddddd.md")).toBeVisible();
+    await expect(longHistory.length).toBeGreaterThan(40);
+    const viewport = selected.closest('[data-ui-part="scroll-area-viewport"]')!;
+    await waitFor(() => {
+      expect(selected.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+        viewport.getBoundingClientRect().top,
+      );
+      expect(selected.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+        viewport.getBoundingClientRect().bottom,
+      );
+    });
     await expect(
       canvas
         .getByRole("list", { name: "Revision graph" })
         .querySelectorAll("[data-revision-id]").length,
-    ).toBeGreaterThan(40);
+    ).toBeLessThan(40);
   }}
 >
   {#snippet template()}<Harness historyEvents={longHistory} />{/snippet}
@@ -105,7 +118,10 @@
       `#/projects/repository/30617:owner:probe/log/${merge}`,
     );
     await waitFor(() =>
-      expect(selected.closest("li")).toHaveAttribute("aria-current", "true"),
+      expect(selected.closest('[role="listitem"]')).toHaveAttribute(
+        "aria-current",
+        "true",
+      ),
     );
     await expect(await canvas.findByText("dddddddd.md")).toBeVisible();
     await expect(
@@ -121,7 +137,10 @@
       canvas.getByRole("button", { name: "Back", exact: true }),
     );
     await waitFor(() =>
-      expect(selected.closest("li")).toHaveAttribute("aria-current", "true"),
+      expect(selected.closest('[role="listitem"]')).toHaveAttribute(
+        "aria-current",
+        "true",
+      ),
     );
     await expect(await canvas.findByText("dddddddd.md")).toBeVisible();
     await userEvent.click(
@@ -129,13 +148,18 @@
     );
     const leftLink = canvas.getByRole("link", { name: "lane a", exact: true });
     await waitFor(() =>
-      expect(leftLink.closest("li")).toHaveAttribute("aria-current", "true"),
+      expect(leftLink.closest('[role="listitem"]')).toHaveAttribute(
+        "aria-current",
+        "true",
+      ),
     );
     await userEvent.click(leftLink);
     await expect(canvas.getByLabelText("Log address")).toHaveTextContent(
       /^#\/projects\/repository\/30617:owner:probe\/log$/,
     );
-    await expect(leftLink.closest("li")).not.toHaveAttribute("aria-current");
+    await expect(leftLink.closest('[role="listitem"]')).not.toHaveAttribute(
+      "aria-current",
+    );
   }}
 >
   {#snippet template()}<Harness deferHistory />{/snippet}
@@ -148,7 +172,10 @@
       name: "merge lane A and lane B",
     });
     await waitFor(() =>
-      expect(selected.closest("li")).toHaveAttribute("aria-current", "true"),
+      expect(selected.closest('[role="listitem"]')).toHaveAttribute(
+        "aria-current",
+        "true",
+      ),
     );
     await expect(await canvas.findByText("99999999.md")).toBeVisible();
     await expect(
@@ -185,11 +212,11 @@
       name: "Follow checkpoint",
       exact: true,
     });
-    const row = link.closest("li")!;
+    const row = link.closest('[role="listitem"]')!;
     await expect(row.querySelector("a button")).toBeNull();
     await userEvent.click(
       within(row).getByRole("button", {
-        name: `Copy full commit ID: ${left}`,
+        name: `Copy full commit ID: ${left}; ${left.slice(0, 8)}…${left.slice(-4)}`,
         exact: true,
       }),
     );
