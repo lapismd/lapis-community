@@ -1,5 +1,7 @@
 # Specification Governance
 
+For LC-SPEC-004, dependency candidate CI MUST have one canonical `dependency-checks.yml` entry point. The legacy singular workflow MUST NOT be merged beside it with the same check identity. A source-owned specification lane checks this boundary. Upstream accessibility and relay acceptance failures remain blocking; unchanged reruns do not constitute qualification. Superseded candidates retain exact source history and explicit deferred onboarding ownership.
+
 The read-only functional workflow covers PRs and main. The frozen cohort uses
 released Core 0.16 and Mira 0.2; security refreshes retain the full dependency
 audit and all package/browser gates. Functional validation builds public

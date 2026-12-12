@@ -1,3 +1,5 @@
+LC-SPEC-004 versioning onboarding retained from a superseded dependency candidate remains planned in DEFER-OPS-005. Its preserved source history does not authorize signed registry publication or generated PR writes; the one canonical dependency workflow and existing registry acceptance remain required.
+
 LC-UI-001 media-gallery acceptance MUST await the finite viewer opening before
 asserting exact visibility, theme switching, gallery bounds and focus restoration.
 

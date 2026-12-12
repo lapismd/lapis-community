@@ -93,6 +93,11 @@ export default defineConfig(tableRequirements(), {
   },
   check: {
     lanes: [
+      {
+        name: "dependency workflow identity",
+        command: "node",
+        args: ["scripts/check-dependency-workflow.mjs"],
+      },
       { name: "UI reuse", command: "node", args: ["scripts/check-ui.mjs"] },
       {
         name: "community chips",

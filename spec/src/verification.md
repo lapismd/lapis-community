@@ -1,5 +1,7 @@
 # Verification
 
+LC-SPEC-004 dependency workflow identity is checked by `scripts/check-dependency-workflow.mjs` and `scripts/dependency-workflow-identity.test.mjs`. The PR #2 retention disposition is recorded in `spec/records/2026-12-12-dependency-delivery-consolidation.md`; upstream and relay acceptance remain incomplete.
+
 CI repair qualification: the refreshed released dependency cohort clears 17
 audit advisories; check/types/Svelte (zero warnings), build/publint, all 1288 unit
 tests (two existing skips), and all six packaged-consumer viewport/theme cases

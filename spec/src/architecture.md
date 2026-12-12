@@ -1,3 +1,5 @@
+LC-SPEC-004 dependency workflow identity remains a bounded repository script, separate from protocol, materialization and component runtime. It reads workflow filenames only and rejects a legacy duplicate before application qualification.
+
 LC-ARCH-028 final catalog readiness keeps composer activity presentation in its
 existing bounded owner and reuses the avatar-control label owner. Exact path
 budgets record the status/count naming and finite popup assertions; all changed
