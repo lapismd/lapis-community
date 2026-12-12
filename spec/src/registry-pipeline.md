@@ -1,3 +1,7 @@
+LC-UI-038 identity acceptance MUST query complete independent avatar and
+mention names while retaining callbacks, geometry and dismissal. LC-ARCH-028
+records only affected path budgets and lowers extracted contract hotspots.
+
 LC-UI-001 source and packaged-consumer acceptance MUST query complete visible
 identity labels and retain viewport, theme, geometry and interaction assertions.
 The label repair retains permission decisions, filter plurality and back action

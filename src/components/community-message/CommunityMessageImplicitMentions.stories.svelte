@@ -133,7 +133,9 @@
         name: /^View Fizz's profile(?:: .*)?$/u,
       }),
     ).toBeNull();
-    await expect(canvas.getByRole("button", { name: "Fizz" })).toBeVisible();
+    await expect(
+      canvas.getByRole("button", { name: "View profile: FZ Fizz" }),
+    ).toBeVisible();
   }}
 />
 

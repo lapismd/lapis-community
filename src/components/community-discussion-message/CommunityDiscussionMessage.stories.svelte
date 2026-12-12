@@ -1,4 +1,5 @@
 <script module lang="ts">
+  import { expectStoryVisible } from "../story-visibility.js";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { expect, fn, userEvent, waitFor, within } from "storybook/test";
   import CommunityDiscussionMessage from "./CommunityDiscussionMessage.svelte";
@@ -50,9 +51,9 @@
       "Copy message link",
       "Delete message",
     ])
-      await expect(
+      await expectStoryVisible(
         await body.findByRole("menuitem", { name, exact: true }),
-      ).toBeVisible();
+      );
     await userEvent.click(
       body.getByRole("menuitem", { name: "Edit message", exact: true }),
     );

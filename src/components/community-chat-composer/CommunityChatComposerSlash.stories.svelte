@@ -96,13 +96,15 @@
   }}
   play={async ({ canvas, canvasElement }) => {
     await expect(
-      canvas.getByRole("button", { name: "Ben Stone" }),
+      canvas.getByRole("button", { name: "View profile: BS Ben Stone" }),
     ).toBeVisible();
     await userEvent.click(
       canvas.getByRole("button", { name: "Remove Ben Stone" }),
     );
     await waitFor(() => {
-      expect(canvas.queryByRole("button", { name: "Ben Stone" })).toBeNull();
+      expect(
+        canvas.queryByRole("button", { name: "View profile: BS Ben Stone" }),
+      ).toBeNull();
       expect(
         canvasElement.querySelector("[data-ui-part='composer-chip-dismiss']"),
       ).toBeNull();

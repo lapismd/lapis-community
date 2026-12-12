@@ -2,7 +2,6 @@
   import { Button } from "@lapismd/design-core/shadcn/button";
   import * as DropdownMenu from "@lapismd/design-core/shadcn/dropdown-menu";
   import * as Empty from "@lapismd/design-core/shadcn/empty";
-  import { Switch } from "@lapismd/design-core/shadcn/switch";
   import { ScrollArea } from "@lapismd/design-core/shadcn/scroll-area";
   import { AppShell } from "@lapismd/design-core/shell";
   import ChevronDownIcon from "@lucide/svelte/icons/chevron-down";
@@ -368,12 +367,6 @@
                 class="lc-community-inbox__unread-toggle"
               >
                 <span>Show unread only</span>
-                <Switch
-                  checked={showUnreadOnly}
-                  size="sm"
-                  aria-hidden="true"
-                  tabindex={-1}
-                />
               </DropdownMenu.CheckboxItem>
               <DropdownMenu.Separator />
               <DropdownMenu.Item onSelect={markAllRead}>

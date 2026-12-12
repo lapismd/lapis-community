@@ -1,3 +1,7 @@
+For LC-UI-040, linked-account signer readiness acceptance waits for connection
+and the document-owned reconnect toast within the governed startup budget;
+dismissal, authentication and navigation outcomes remain required.
+
 # Nostr Protocol and Trust
 
 For LC-ARCH-008, saved timeline positions are local presentation state. Updating a reading anchor MUST retain its owned presentation object and MUST NOT publish a Nostr event or invalidate the mounted application or conversation tree; drafts remain independently reactive.

@@ -2243,8 +2243,8 @@
       "forbiddenImportCount": 0
     },
     "src/components/community-agent-editor/editor-harness-catalog-story.ts": {
-      "countedLines": 119,
-      "physicalLines": 124,
+      "countedLines": 120,
+      "physicalLines": 125,
       "forbiddenImportCount": 0
     },
     "src/components/community-agent-editor/EditorApprovalPolicy.stories.svelte": {
@@ -2543,8 +2543,8 @@
       "forbiddenImportCount": 0
     },
     "src/components/community-application/CommunityApplication.stories.svelte": {
-      "countedLines": 4762,
-      "physicalLines": 4924,
+      "countedLines": 4735,
+      "physicalLines": 4897,
       "forbiddenImportCount": 0,
       "kind": "legacy",
       "justification": "Existing file above the new-file counted-line limit; do not grow"
@@ -3062,8 +3062,8 @@
       "forbiddenImportCount": 0
     },
     "src/components/community-chat-composer/CommunityChatComposer.stories.svelte": {
-      "countedLines": 590,
-      "physicalLines": 609,
+      "countedLines": 510,
+      "physicalLines": 528,
       "forbiddenImportCount": 0,
       "kind": "legacy",
       "justification": "Existing file above the new-file counted-line limit; do not grow"
@@ -3096,8 +3096,8 @@
       "forbiddenImportCount": 0
     },
     "src/components/community-chat-composer/CommunityChatComposerSlash.stories.svelte": {
-      "countedLines": 149,
-      "physicalLines": 156,
+      "countedLines": 151,
+      "physicalLines": 158,
       "forbiddenImportCount": 0
     },
     "src/components/community-chat-composer/CommunityChatComposerStoryHarness.svelte": {
@@ -3496,8 +3496,8 @@
       "forbiddenImportCount": 0
     },
     "src/components/community-composer-mention-button/CommunityComposerMentionButton.svelte": {
-      "countedLines": 155,
-      "physicalLines": 172,
+      "countedLines": 159,
+      "physicalLines": 176,
       "forbiddenImportCount": 0
     },
     "src/components/community-composer-mention-picker/CommunityComposerMentionPicker.stories.svelte": {
@@ -3526,8 +3526,8 @@
       "forbiddenImportCount": 0
     },
     "src/components/community-conversation/CommunityConversation.stories.svelte": {
-      "countedLines": 550,
-      "physicalLines": 566,
+      "countedLines": 539,
+      "physicalLines": 555,
       "forbiddenImportCount": 0,
       "kind": "legacy",
       "justification": "Existing file above the new-file counted-line limit; do not grow"
@@ -3640,8 +3640,8 @@
       "forbiddenImportCount": 0
     },
     "src/components/community-discussion-message/CommunityDiscussionMessage.stories.svelte": {
-      "countedLines": 93,
-      "physicalLines": 94,
+      "countedLines": 94,
+      "physicalLines": 95,
       "forbiddenImportCount": 0
     },
     "src/components/community-discussion-message/CommunityDiscussionMessage.svelte": {
@@ -3730,15 +3730,15 @@
       "forbiddenImportCount": 0
     },
     "src/components/community-inbox/CommunityInbox.svelte": {
-      "countedLines": 501,
-      "physicalLines": 525,
+      "countedLines": 494,
+      "physicalLines": 518,
       "forbiddenImportCount": 0,
       "kind": "legacy",
       "justification": "Existing file above the new-file counted-line limit; do not grow"
     },
     "src/components/community-inbox/CommunityInboxReadState.stories.svelte": {
-      "countedLines": 90,
-      "physicalLines": 93,
+      "countedLines": 102,
+      "physicalLines": 105,
       "forbiddenImportCount": 0
     },
     "src/components/community-inbox/CommunityInboxReadStateHarness.svelte": {
@@ -3834,8 +3834,8 @@
       "forbiddenImportCount": 0
     },
     "src/components/community-markdown-content/CommunityMarkdownContent.stories.svelte": {
-      "countedLines": 177,
-      "physicalLines": 184,
+      "countedLines": 180,
+      "physicalLines": 188,
       "forbiddenImportCount": 0
     },
     "src/components/community-markdown-content/CommunityMarkdownContent.svelte": {
@@ -4033,8 +4033,8 @@
       "forbiddenImportCount": 0
     },
     "src/components/community-message/CommunityMessageImplicitMentions.stories.svelte": {
-      "countedLines": 161,
-      "physicalLines": 168,
+      "countedLines": 163,
+      "physicalLines": 170,
       "forbiddenImportCount": 0
     },
     "src/components/community-message/CommunityMessageMeta.svelte": {
@@ -4142,8 +4142,8 @@
       "forbiddenImportCount": 0
     },
     "src/components/community-patterns/contracts.ts": {
-      "countedLines": 278,
-      "physicalLines": 278,
+      "countedLines": 203,
+      "physicalLines": 203,
       "forbiddenImportCount": 0
     },
     "src/components/community-patterns/Dialog.stories.svelte": {
@@ -5814,8 +5814,8 @@
       "justification": "Existing file above the new-file counted-line limit; do not grow"
     },
     "src/components/registry-directory/RegistryDirectory.stories.svelte": {
-      "countedLines": 146,
-      "physicalLines": 158,
+      "countedLines": 148,
+      "physicalLines": 160,
       "forbiddenImportCount": 0
     },
     "src/components/registry-directory/RegistryDirectory.svelte": {
@@ -7037,8 +7037,8 @@
       "forbiddenImportCount": 0
     },
     "src/testing/application-signin-story.ts": {
-      "countedLines": 41,
-      "physicalLines": 44,
+      "countedLines": 84,
+      "physicalLines": 88,
       "forbiddenImportCount": 0
     },
     "src/testing/community-test-runtime.ts": {
@@ -7179,6 +7179,26 @@
     "src/components/discussion-composer/DiscussionComposerIdentity.svelte": {
       "countedLines": 76,
       "physicalLines": 82,
+      "forbiddenImportCount": 0
+    },
+    "src/components/community-patterns/identity-contract.ts": {
+      "countedLines": 74,
+      "physicalLines": 75,
+      "forbiddenImportCount": 0
+    },
+    "src/components/community-chat-composer/composer-mention-contract.ts": {
+      "countedLines": 68,
+      "physicalLines": 69,
+      "forbiddenImportCount": 0
+    },
+    "src/components/community-conversation/conversation-activity-contract.ts": {
+      "countedLines": 21,
+      "physicalLines": 22,
+      "forbiddenImportCount": 0
+    },
+    "src/components/community-chat-composer/composer-layout-contract.ts": {
+      "countedLines": 37,
+      "physicalLines": 39,
       "forbiddenImportCount": 0
     }
   }

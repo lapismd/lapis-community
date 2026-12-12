@@ -1,3 +1,28 @@
+LC-UI-040 reconnect-toast acceptance MUST wait for the owned connected shell
+and its portaled toast within the existing 15-second startup budget. Dismissal
+checks MUST query the real document-owned toast through navigation.
+
+For LC-UI-038, composer layout acceptance MUST retain caret, scroll overflow
+and scrollbar assertions after their real render boundary. Link editors and
+forum menus retain visibility checks after finite entry.
+
+For LC-UI-047, Inbox unread-only menus MUST use the public checkbox-item
+indicator and one interactive owner, without nesting a Switch inside the item.
+Keyboard, filtering, selection and read-state assertions remain required.
+
+LC-UI-001 Inbox read-state acceptance MUST retain complete conversation row
+names and Registry card acceptance MUST retain the visible title and summary.
+Agent model picker and discussion menus retain finite-entry visibility checks.
+
+For LC-UI-001, addressed composer locks MUST include visible avatar initials
+in their dismissal action names. Mention acceptance retains exact callbacks and
+waits for finite preview entry before asserting visibility.
+
+For LC-UI-038, identity pattern acceptance MUST query the complete avatar or
+mention accessible name, including visible initials, while retaining profile,
+Message, Wave, geometry and dismissal assertions. Its focused contract has a
+bounded owner.
+
 LC-UI-001 accessible action names MUST retain the complete visible permission
 decision, navigation caption, identity monogram and filter heading, including
 plural headings. State/action descriptions MAY precede or follow that label.

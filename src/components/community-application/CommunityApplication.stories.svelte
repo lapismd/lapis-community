@@ -1,5 +1,8 @@
 <script module lang="ts">
-  import { linkedSignerNavigation } from "../../testing/application-signin-story.js";
+  import {
+    linkedSignerNavigation,
+    dismissedSignerToastNavigation,
+  } from "../../testing/application-signin-story.js";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { toast } from "svelte-sonner";
   import { tick } from "svelte";
@@ -2027,37 +2030,7 @@
 
 <Story
   name="Dismissed signer toast stays dismissed during navigation"
-  play={async ({ canvas, canvasElement }) => {
-    await waitFor(() =>
-      expect(canvas.getByText("Reconnect your Nostr signer")).toBeVisible(),
-    );
-    await userEvent.click(canvas.getByRole("button", { name: "Close toast" }));
-    await waitFor(() =>
-      expect(
-        canvas.queryByText("Reconnect your Nostr signer"),
-      ).not.toBeInTheDocument(),
-    );
-    await userEvent.click(canvas.getByRole("tab", { name: /^Agents/u }));
-    await userEvent.click(canvas.getByRole("tab", { name: "Everyone" }));
-    await expect(
-      canvas.queryByText("Reconnect your Nostr signer"),
-    ).not.toBeInTheDocument();
-    const profile = canvas.getByRole("button", {
-      name: /^Open profile menu for GitHub Member(?:: .*)?$/u,
-    });
-    await expect(profile).toHaveTextContent("Sign in");
-    await userEvent.click(profile);
-    const overlay = within(canvasElement.ownerDocument.body);
-    await userEvent.click(
-      overlay.getByRole("menuitem", { name: "Sign in", exact: true }),
-    );
-    const dialog = await overlay.findByRole("dialog", {
-      name: "Sign in to Community",
-    });
-    await expectStoryVisible(
-      within(dialog).getByRole("button", { name: /Browser extension/u }),
-    );
-  }}
+  play={dismissedSignerToastNavigation}
 >
   {#snippet template()}
     <CommunityApplicationStoryHarness

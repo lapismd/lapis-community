@@ -50,7 +50,9 @@
     await userEvent.type(search, "graph");
     await expect(canvas.getByText("1 result")).toBeVisible();
     await expect(
-      canvas.getByRole("link", { name: "Open Graph View" }),
+      canvas.getByRole("link", {
+        name: /^Graph View Explore the connections between notes in an interactive graph\./u,
+      }),
     ).toBeVisible();
 
     await userEvent.clear(search);
@@ -118,7 +120,7 @@
       canvas.getByRole("button", { name: "Collapse Categories" }),
     );
     await expect(
-      canvas.getByRole("button", { name: "Expand Category filters" }),
+      canvas.getByRole("button", { name: "Expand Categories" }),
     ).toHaveAttribute("aria-expanded", "false");
 
     const sortTrigger = canvas.getByRole("combobox", { name: "Sort plugins" });

@@ -1,3 +1,9 @@
+LC-ARCH-028 signer-toast navigation acceptance lives in its bounded testing
+owner and lowers the application-story hotspot budget.
+
+LC-ARCH-028 identity, composer mention and conversation activity acceptance
+MUST live in bounded owners; their shared contract and catalog hotspots shrink.
+
 For LC-UI-001, settings media uploads live in focused owners: Community image
 
 LC-ARCH-028 keeps accessible Inbox conversation rows and popup readiness in
