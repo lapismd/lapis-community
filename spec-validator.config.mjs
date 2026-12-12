@@ -37,6 +37,7 @@ export default defineConfig(tableRequirements(), {
     }),
     book: true,
     specFirst: {
+      dependencyUpdates: true,
       mode: "mapped",
       canonicalPattern:
         "^spec/src/(?:architecture|nostr-protocol|components|registry-pipeline|spec-governance|agents|deferred-work)\\.md$",

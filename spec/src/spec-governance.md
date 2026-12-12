@@ -1,5 +1,10 @@
 # Specification Governance
 
+LC-SPEC-002 existing dependency version values and recognized lock refreshes
+MAY omit canonical edits for every author. Additions/removals of dependency
+edges, scripts, exports, implementation and unreadable evidence remain protected.
+The exemption changes only spec-first evidence; all functional gates remain.
+
 Published UI dependency refreshes update the portable manifest and committed
 lockfile together while retaining the existing package-ownership boundary.
 Local packed-package validation of a sibling Design Core source fix MAY refresh

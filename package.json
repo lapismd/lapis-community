@@ -165,7 +165,7 @@
     "svelte": "^5.0.0"
   },
   "devDependencies": {
-    "@lapismd/spec-validator": "0.1.0",
+    "@lapismd/spec-validator": "^0.2.2",
     "@sovit.xyz/keytr": "0.8.0",
     "@storybook/addon-a11y": "10.5.7",
     "@storybook/addon-docs": "10.5.7",
