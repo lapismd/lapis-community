@@ -1,3 +1,8 @@
+LC-ARCH-028 final catalog readiness keeps composer activity presentation in its
+existing bounded owner and reuses the avatar-control label owner. Exact path
+budgets record the status/count naming and finite popup assertions; all changed
+production and story owners remain below their respective 300/400-line limits.
+
 LC-ARCH-028 managed-agent creation and avatar-editor acceptance MUST have
 bounded catalog owners; extracted directory/profile story hotspots MUST shrink.
 Only affected path budgets refresh.

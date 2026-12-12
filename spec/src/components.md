@@ -1,3 +1,11 @@
+LC-UI-001 composer activity actions MUST include the exact visible status or
+failed preview and additional-conversation count in their accessible names.
+Workspace and media acceptance retain channel counts and finite entry visibility.
+
+LC-UI-001 final catalog acceptance MUST retain complete grouped-tool and
+profile control names, public call-name parts, semantic revision list items and
+exact alert visibility after finite dialog entry.
+
 LC-UI-001 release evidence copy actions MUST include both the visible shortened
 identifier, including its ellipsis, and the exact full copy target in their
 accessible name. Resource identity, clipboard payload and verification stay strict.

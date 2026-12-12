@@ -1,3 +1,6 @@
+LC-UI-001 media-gallery acceptance MUST await the finite viewer opening before
+asserting exact visibility, theme switching, gallery bounds and focus restoration.
+
 LC-UI-001 release-edit acceptance MUST retain status icons and option colors
 using complete control labels. Callback-draft inspection stays in its bounded
 contract owner and source catalog hotspots MUST shrink.

@@ -68,7 +68,9 @@
   }}
   play={async ({ canvas, canvasElement }) => {
     await userEvent.click(
-      canvas.getByRole("button", { name: "Show details for Edited file" }),
+      canvas.getByRole("button", {
+        name: "Show details for Edited file +1 −1",
+      }),
     );
     const fileDiff = canvasElement.querySelector<HTMLElement>(
       '[data-ui-component="file-diff"][data-diff-file-path="fixture.ts"]',
@@ -172,7 +174,7 @@
   play={async ({ canvas }) => {
     await expect(
       canvas.getByRole("button", {
-        name: "Expand Loaded a tool, read files, ran commands",
+        name: "Expand Loaded a tool, read files, ran commands Ran jj --no-pager st 3 tool calls",
       }),
     ).toBeVisible();
   }}

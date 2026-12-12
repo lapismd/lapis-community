@@ -1,4 +1,5 @@
 <script module lang="ts">
+  import { expectStoryVisible } from "../story-visibility.js";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import {
     expect,
@@ -36,7 +37,7 @@
       id: "lapis",
       name: "Lapis Community",
       relayUrl: "wss://relay.example",
-      rooms: [{ id: "general", groupId: "general", name: "general", kind: "channel" }],
+      rooms: [{ id: "general", groupId: "general", name: "general 1", kind: "channel" }],
     }],
     source: createNip29CommunitySource({
       relayFactory: createWebSocketCommunityRelayFactory(),
@@ -114,7 +115,9 @@
         name: /^(?:Search everything ⌘K|Search community(?: ⌘K)?)$/u,
       }),
     ).toBeVisible();
-    await expect(canvas.getByRole("button", { name: "general" })).toBeVisible();
+    await expect(
+      canvas.getByRole("button", { name: "general 1" }),
+    ).toBeVisible();
     await expect(
       await within(inboxList).findByText(
         "Hello from a member",
@@ -160,9 +163,9 @@
     });
 
     await userEvent.click(inboxOptions);
-    await expect(
+    await expectStoryVisible(
       overlay.getByRole("menuitemcheckbox", { name: "Show unread only" }),
-    ).toBeVisible();
+    );
     await expect(
       overlay.getByRole("menuitem", { name: "Mark all as read" }),
     ).toBeVisible();
@@ -322,7 +325,7 @@
     );
     if (frame.dataset.communityBackend === "live") return;
 
-    await userEvent.click(canvas.getByRole("button", { name: "support" }));
+    await userEvent.click(canvas.getByRole("button", { name: "support 2" }));
     const forumTopics = await canvas.findByRole("region", {
       name: "support topics",
     });

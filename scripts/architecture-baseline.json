@@ -1816,8 +1816,8 @@
       "forbiddenImportCount": 0
     },
     "src/components/community-agent-activity/CommunityAgentTranscriptRichTools.stories.svelte": {
-      "countedLines": 173,
-      "physicalLines": 179,
+      "countedLines": 175,
+      "physicalLines": 181,
       "forbiddenImportCount": 0
     },
     "src/components/community-agent-activity/CommunityAgentTranscriptThinking.svelte": {
@@ -2016,13 +2016,13 @@
       "forbiddenImportCount": 0
     },
     "src/components/community-agent-composer-activity/CommunityAgentComposerActivity.svelte": {
-      "countedLines": 197,
-      "physicalLines": 199,
+      "countedLines": 212,
+      "physicalLines": 214,
       "forbiddenImportCount": 0
     },
     "src/components/community-agent-composer-activity/composer-activity-story.ts": {
-      "countedLines": 75,
-      "physicalLines": 80,
+      "countedLines": 81,
+      "physicalLines": 86,
       "forbiddenImportCount": 0
     },
     "src/components/community-agent-composer-activity/context.ts": {
@@ -4448,8 +4448,8 @@
       "justification": "Projects composition root; extract named surfaces before adding behaviour"
     },
     "src/components/community-projects/CommunityProjectsActivityContext.stories.svelte": {
-      "countedLines": 207,
-      "physicalLines": 211,
+      "countedLines": 210,
+      "physicalLines": 214,
       "forbiddenImportCount": 0
     },
     "src/components/community-projects/CommunityProjectsActivityFeed.stories.svelte": {
@@ -4665,8 +4665,8 @@
       "forbiddenImportCount": 0
     },
     "src/components/community-projects/CommunityProjectsRepositoryDialog.stories.svelte": {
-      "countedLines": 83,
-      "physicalLines": 87,
+      "countedLines": 84,
+      "physicalLines": 88,
       "forbiddenImportCount": 0
     },
     "src/components/community-projects/CommunityProjectsRepositoryDialog.svelte": {
@@ -5514,8 +5514,8 @@
       "forbiddenImportCount": 0
     },
     "src/components/community-workspace/CommunityWorkspace.stories.svelte": {
-      "countedLines": 347,
-      "physicalLines": 368,
+      "countedLines": 350,
+      "physicalLines": 371,
       "forbiddenImportCount": 0
     },
     "src/components/community-workspace/CommunityWorkspaceForumIndex.svelte": {
@@ -5846,8 +5846,8 @@
       "forbiddenImportCount": 0
     },
     "src/components/registry-media-gallery/RegistryMediaGallery.stories.svelte": {
-      "countedLines": 88,
-      "physicalLines": 92,
+      "countedLines": 89,
+      "physicalLines": 93,
       "forbiddenImportCount": 0
     },
     "src/components/registry-media-gallery/RegistryMediaGallery.svelte": {
