@@ -54,3 +54,15 @@
     );
   }}
 />
+
+<Story
+  name="Linked timestamp"
+  args={{ href: "#post-1", ariaLabel: "Link to post 1" }}
+  play={async ({ canvas }) => {
+    const link = canvas.getByRole("link", {
+      name: "Link to post 1: 1 hour ago",
+    });
+    await expect(link).toHaveTextContent("1 hour ago");
+    await expect(link).toHaveAttribute("href", "#post-1");
+  }}
+/>

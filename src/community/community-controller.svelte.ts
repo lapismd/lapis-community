@@ -975,7 +975,7 @@ export function createCommunityController(
       )
         return;
       if (current.draft === next.draft) {
-        current.position = next.position;
+        Object.assign(current, next);
         return;
       }
       timelinePresentations.set(key, next);

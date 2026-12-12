@@ -1,6 +1,7 @@
 <script module lang="ts">
+  import { expectStoryVisible } from "../story-visibility.js";
   import { defineMeta } from "@storybook/addon-svelte-csf";
-  import { expect, userEvent, within } from "storybook/test";
+  import { expect, userEvent, within, waitFor } from "storybook/test";
 
   import { registryStoryDetail } from "../registry-browser/story-fixtures.js";
   import RegistryMediaViewer from "./RegistryMediaViewer.svelte";
@@ -35,7 +36,11 @@
     const dialog = page.getByRole("dialog", {
       name: /AI Assistant media viewer/u,
     });
-    await expect(dialog).toBeVisible();
+    await expectStoryVisible(dialog);
+    await waitFor(() => {
+      const frame = dialog.getBoundingClientRect();
+      expect([Math.round(frame.top), Math.round(frame.left)]).toEqual([0, 0]);
+    });
     const frame = dialog.getBoundingClientRect(),
       viewport = canvasElement.ownerDocument.defaultView!,
       style = getComputedStyle(dialog);
@@ -46,7 +51,10 @@
     ]);
     expect(frame.width >= viewport.innerWidth - 1).toBe(true);
     expect(frame.height >= viewport.innerHeight - 1).toBe(true);
-    await expect(page.getByRole("radio", { name: "Split" })).toHaveAttribute("aria-checked", "true");
+    await expect(page.getByRole("radio", { name: "Split" })).toHaveAttribute(
+      "aria-checked",
+      "true",
+    );
     await userEvent.click(page.getByRole("radio", { name: "Light" }));
     await expect(dialog).toHaveAttribute("data-media-mode", "light");
     await userEvent.click(page.getByRole("radio", { name: "Dark" }));

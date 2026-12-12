@@ -132,7 +132,7 @@
       canvas.getByRole("button", { name: "Submit review" }),
     ).toBeVisible();
     await expect(
-      canvas.getByRole("button", {
+      canvas.getByRole("combobox", {
         name: "Request review from a maintainer or path owner",
       }),
     ).toBeVisible();
@@ -171,7 +171,7 @@
   }}
   play={async ({ canvas }) => {
     await expect(
-      canvas.getByRole("button", {
+      canvas.getByRole("combobox", {
         name: "Request review from a maintainer or path owner",
       }),
     ).toBeVisible();

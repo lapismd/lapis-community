@@ -115,7 +115,7 @@
     await expect(
       canvas.getByText(/may ask you to confirm twice/u),
     ).toBeVisible();
-    const gateway = canvas.getByRole("button", { name: "Passkey gateway" });
+    const gateway = canvas.getByRole("combobox", { name: "Passkey gateway" });
     await waitFor(() =>
       expect(getComputedStyle(gateway).pointerEvents).not.toBe("none"),
     );

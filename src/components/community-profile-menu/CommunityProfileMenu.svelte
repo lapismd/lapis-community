@@ -10,11 +10,16 @@
   import UsersIcon from "@lucide/svelte/icons/users";
 
   import type { CommunityConnectionStatus } from "../../community/index.js";
+  import { communityProfileMenuLabel } from "./trigger-label.js";
   import CommunityMemberAvatar from "../community-member-avatar/CommunityMemberAvatar.svelte";
   import type {
     CommunityMemberModel,
     CommunityPresence,
   } from "../community-workspace/model.js";
+  import {
+    communityPresenceLabel,
+    communityConnectionLabel,
+  } from "./status-label.js";
   import type { CommunityProfileMenuAction } from "./model.js";
 
   let {
@@ -75,22 +80,8 @@
           member.presence ??
           "offline"),
   );
-  const presenceLabel = $derived(
-    presence === "online"
-      ? "Online"
-      : presence === "away"
-        ? "Away"
-        : presence === "unknown"
-          ? "Presence unavailable"
-          : "Offline",
-  );
-  const connectionLabel = $derived(
-    connectionStatus === "connecting"
-      ? "Connecting to relay…"
-      : connectionStatus === "error" || connectionStatus === "offline"
-        ? "Reconnecting to relay…"
-        : "",
-  );
+  const presenceLabel = $derived(communityPresenceLabel(presence));
+  const connectionLabel = $derived(communityConnectionLabel(connectionStatus));
   let menuOpen = $state(false);
   let tooltipOpen = $state(false);
 
@@ -146,7 +137,13 @@
                     type="button"
                     variant="ghost"
                     class="community-profile-menu__trigger"
-                    aria-label={`Open profile menu for ${member.name}`}
+                    aria-label={communityProfileMenuLabel({
+                      member,
+                      communityName,
+                      compact,
+                      authenticated,
+                      accountRemembered,
+                    })}
                   >
                     <CommunityMemberAvatar {member} showPresence decorative />
                     {#if !compact}

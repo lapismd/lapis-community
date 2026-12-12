@@ -3,7 +3,9 @@
   import AlertIcon from "@lucide/svelte/icons/circle-alert";
   import { Button } from "@lapismd/design-core/shadcn/button";
   import ActivityRunStatus from "./ActivityRunStatus.svelte";
+  import { activityRunLabel } from "../community-agent-activity/activity-run-label.js";
   import * as Popover from "@lapismd/design-core/shadcn/popover";
+  import { communityAvatarControlLabel } from "../community-member-avatar/control-label.js";
   import CommunityMemberAvatar from "../community-member-avatar/CommunityMemberAvatar.svelte";
   import CommunityChip from "../community-chip/CommunityChip.svelte";
   import { activityContextLabel } from "../../community/agent-activity-context.js";
@@ -38,7 +40,19 @@
     composerActivity(model ?? owner?.model(), context, now),
   );
   const first = $derived(entries[0]);
+  const firstMember = $derived({
+    id: first?.agentPubkey ?? "",
+    name: first?.name ?? "",
+    handle: first?.agentPubkey ?? "",
+    initials: first?.name.slice(0, 2) ?? "",
+    ...(first?.avatarUrl ? { avatarUrl: first.avatarUrl } : {}),
+  });
   const available = $derived(Boolean(model ?? owner?.model()));
+  const visibleSummary = $derived(
+    first?.state === "failed"
+      ? `${first.name}: ${first.preview}`
+      : activityRunLabel(first?.state, first?.preview),
+  );
   function select(entry: NonNullable<typeof first>) {
     open = false;
     (onOpen ?? owner?.open)?.(entry.agentPubkey, entry.context);
@@ -58,13 +72,7 @@
     {#if first}
       {#snippet summary()}
         <CommunityMemberAvatar
-          member={{
-            id: first.agentPubkey,
-            name: first.name,
-            handle: first.agentPubkey,
-            initials: first.name.slice(0, 2),
-            ...(first.avatarUrl ? { avatarUrl: first.avatarUrl } : {}),
-          }}
+          member={firstMember}
           size="xsmall"
           shape="rounded"
           decorative
@@ -89,7 +97,11 @@
             variant="ghost"
             size="sm"
             class="agent-composer-activity__button"
-            aria-label={`View ${first.name} activity`}
+            aria-label={communityAvatarControlLabel(
+              firstMember,
+              `View ${first.name} activity`,
+              visibleSummary,
+            )}
             onclick={() => select(first)}>{@render summary()}</Button
           >
         {:else}<div class="agent-composer-activity__button">
@@ -99,8 +111,11 @@
         <Popover.Root bind:open>
           <Popover.Trigger
             class="agent-composer-activity__button"
-            aria-label="View working agents"
-            >{@render summary()}</Popover.Trigger
+            aria-label={communityAvatarControlLabel(
+              firstMember,
+              "View working agents",
+              `${visibleSummary} +${entries.length - 1}`,
+            )}>{@render summary()}</Popover.Trigger
           >
           <Popover.Content side="top" align="start">
             <div class="agent-composer-activity__entries">

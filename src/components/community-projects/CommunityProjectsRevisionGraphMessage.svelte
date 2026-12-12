@@ -86,7 +86,7 @@
         class="community-revision-graph-message__id"
         class:community-revision-graph-message__id--change={part.type ===
           "change"}
-        aria-label="Copy full {label}: {part.value}"
+        aria-label="Copy full {label}: {part.value}; {shorten(part.value)}"
         title="Copy full {label}"
         data-copied={state === "copied" || undefined}
         data-copy-failed={state === "failed" || undefined}

@@ -1,4 +1,5 @@
 <script module lang="ts">
+  import { expectStoryVisible } from "../story-visibility.js";
   import { expect, fn, userEvent, waitFor, within } from "storybook/test";
   import { defineMeta } from "@storybook/addon-svelte-csf";
 
@@ -31,11 +32,15 @@
   play={async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Add reaction" }));
-    await expect(
-      within(document.body).getByRole("heading", { name: "Emoji" }),
-    ).toBeVisible();
+    await expectStoryVisible(
+      within(canvasElement.ownerDocument.body).getByRole("heading", {
+        name: "Emoji",
+      }),
+    );
     await userEvent.click(
-      within(document.body).getByRole("button", { name: "React 👍" }),
+      within(canvasElement.ownerDocument.body).getByRole("button", {
+        name: "React 👍",
+      }),
     );
     await expect(args.onSelect).toHaveBeenCalledWith("👍");
   }}
@@ -54,7 +59,7 @@
     await userEvent.click(
       canvas.getByRole("button", { name: "Add GitHub reaction" }),
     );
-    const page = within(document.body);
+    const page = within(canvasElement.ownerDocument.body);
     await expect(
       page.getAllByRole("button", { name: /^React /u }),
     ).toHaveLength(8);

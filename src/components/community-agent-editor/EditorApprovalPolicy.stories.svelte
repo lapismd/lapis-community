@@ -28,7 +28,7 @@
   args={{ onSaveRuntime: fn(async () => storyAgentRuntime) }}
   play={async ({ canvasElement, args }) => {
     const body = within(canvasElement.ownerDocument.body);
-    const policy = body.getByRole("button", { name: "Permissions" });
+    const policy = body.getByRole("combobox", { name: "Permissions" });
     await expect(policy).toHaveTextContent("Allow all");
     await userEvent.click(policy);
     await userEvent.click(
@@ -57,7 +57,7 @@
   play={async ({ canvasElement }) => {
     const body = within(canvasElement.ownerDocument.body);
     await expect(
-      body.getByRole("button", { name: "Permissions" }),
+      body.getByRole("combobox", { name: "Permissions" }),
     ).toHaveTextContent("Ask");
   }}
 >
@@ -81,7 +81,7 @@
   args={{ onSaveRuntime: fn(async () => storyLongCursorRuntime) }}
   play={async ({ canvasElement, args }) => {
     const body = within(canvasElement.ownerDocument.body);
-    const permissions = body.getByRole("button", { name: "Permissions" });
+    const permissions = body.getByRole("combobox", { name: "Permissions" });
     await userEvent.click(permissions);
     await userEvent.click(
       body.getByRole("option", { name: "Ask", exact: true }),

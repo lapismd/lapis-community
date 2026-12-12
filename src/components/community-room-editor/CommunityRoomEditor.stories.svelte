@@ -1,4 +1,5 @@
 <script module lang="ts">
+  import { expectStoryVisible } from "../story-visibility.js";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { expect, fn, userEvent, within } from "storybook/test";
   import CommunityRoomEditor from "./CommunityRoomEditor.svelte";
@@ -74,9 +75,7 @@
     await userEvent.click(
       overlay.getByRole("button", { name: "Save changes" }),
     );
-    await expect(
-      overlay.getByText("Relay denied metadata update"),
-    ).toBeVisible();
+    await expectStoryVisible(overlay.getByText("Relay denied metadata update"));
     await expect(overlay.getByLabelText("Name")).toHaveValue("reviewers");
     await expect(
       overlay.getByRole("radio", { name: /Writers and administrators/ }),

@@ -1,4 +1,5 @@
 <script module lang="ts">
+  import { expectStoryVisible } from "../story-visibility.js";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { expect, within, userEvent, fn, waitFor } from "storybook/test";
   import CommunityAgentEditorDialog from "./CommunityAgentEditorDialog.svelte";
@@ -61,7 +62,7 @@
     const viewport = within(field)
       .getByRole("listbox")
       .closest<HTMLElement>('[data-ui-part="scroll-area-viewport"]')!;
-    await expect(command).toBeVisible();
+    await expectStoryVisible(command);
     await expect(getComputedStyle(command).margin).toBe("0px");
     await expect(getComputedStyle(command).padding).toBe("0px");
     await expect(
@@ -85,9 +86,9 @@
       "user 12",
     );
     await userEvent.keyboard("{ArrowDown}{Enter}");
-    await expect(
+    await expectStoryVisible(
       within(field).getByRole("button", { name: "Remove Community user 12" }),
-    ).toBeVisible();
+    );
   }}
   >{#snippet template(args)}<CommunityAgentEditorDialog
       {...args}
@@ -100,12 +101,12 @@
   play={async ({ canvasElement }) => {
     const body = within(canvasElement.ownerDocument.body);
     const dialog = body.getByRole("dialog", { name: "Edit agent" });
-    await expect(
+    await expectStoryVisible(
       within(dialog).getByRole("tab", { name: "Use harness defaults" }),
-    ).toBeVisible();
-    await expect(within(dialog).getByText("Harness")).toBeVisible();
-    await expect(within(dialog).getByText("Codex")).toBeVisible();
-    await expect(within(dialog).getByText("GPT-6")).toBeVisible();
+    );
+    await expectStoryVisible(within(dialog).getByText("Harness"));
+    await expectStoryVisible(within(dialog).getByText("Codex"));
+    await expectStoryVisible(within(dialog).getByText("GPT-6"));
   }}
   >{#snippet template()}<CommunityAgentEditorDialog
       bind:open
@@ -167,15 +168,15 @@
     const dialog = within(body.getByRole("dialog", { name: "Edit agent" }));
     await userEvent.click(dialog.getByRole("option", { name: /Ada/ }));
     await userEvent.click(dialog.getByRole("button", { name: "Save changes" }));
-    await expect(
+    await expectStoryVisible(
       await dialog.findByText("Relay rejected this update"),
-    ).toBeVisible();
-    await expect(
+    );
+    await expectStoryVisible(
       dialog.getByRole("button", { name: "Remove Ada Chen" }),
-    ).toBeVisible();
-    await expect(
+    );
+    await expectStoryVisible(
       dialog.getByRole("button", { name: "Remove ffffffffffff" }),
-    ).toBeVisible();
+    );
     args.onSaveAgent.mockImplementation(async () => {});
     await userEvent.click(dialog.getByRole("button", { name: "Save changes" }));
     await expect(args.onSaveAgent).toHaveBeenLastCalledWith(
@@ -195,9 +196,9 @@
     const body = within(canvasElement.ownerDocument.body);
     let dialog = within(body.getByRole("dialog", { name: "Edit agent" }));
     await userEvent.click(dialog.getByRole("option", { name: /Ada/ }));
-    await expect(
+    await expectStoryVisible(
       dialog.getByRole("button", { name: "Remove Ada Chen" }),
-    ).toBeVisible();
+    );
     await userEvent.click(
       dialog.getByRole("button", { name: "Cancel", exact: true }),
     );

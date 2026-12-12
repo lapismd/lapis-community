@@ -1,4 +1,5 @@
 <script module lang="ts">
+  import { expectStoryVisible } from "../story-visibility.js";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 
@@ -7,6 +8,7 @@
     communityStoryMessages,
     communityStoryNavigation,
   } from "../community-workspace/story-fixtures.js";
+  import { conversationActivityContract } from "./conversation-activity-contract.js";
   import CommunityConversation from "./CommunityConversation.svelte";
   import HistoryFixture from "./CommunityConversationHistoryFixture.svelte";
 
@@ -151,20 +153,7 @@
     onAddReaction: fn(),
     onCopyMessage: fn(),
   }}
-  play={async ({ canvas }) => {
-    await expect(canvas.getAllByText("You")).toHaveLength(3);
-    await expect(canvas.getByText("created this channel")).toBeVisible();
-    await expect(
-      canvas.getByRole("button", { name: "Ben Stone" }),
-    ).toBeVisible();
-    await expect(canvas.getByRole("button", { name: "You" })).toBeVisible();
-    await expect(
-      canvas.queryByRole("button", { name: "Reply in thread" }),
-    ).not.toBeInTheDocument();
-    await expect(
-      canvas.queryByRole("button", { name: "More message actions" }),
-    ).not.toBeInTheDocument();
-  }}
+  play={conversationActivityContract}
 >
   {#snippet template(args)}
     <div
@@ -342,15 +331,15 @@
     });
     await waitFor(() => expect(moreActions).toBeVisible());
     await userEvent.click(moreActions);
-    await expect(
+    await expectStoryVisible(
       await page.findByRole("menuitem", { name: "Edit message" }),
-    ).toBeVisible();
-    await expect(
+    );
+    await expectStoryVisible(
       page.getByRole("menuitem", { name: "Report message" }),
-    ).toBeVisible();
-    await expect(
+    );
+    await expectStoryVisible(
       page.getByRole("menuitem", { name: "Delete message" }),
-    ).toBeVisible();
+    );
   }}
 >
   {#snippet template(args)}

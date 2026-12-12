@@ -1,4 +1,5 @@
 <script module lang="ts">
+  import { expectCompactConfirmation } from "./registry-confirmation-story-contract.js";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { expect, userEvent, waitFor, within } from "storybook/test";
 
@@ -204,7 +205,7 @@
       canvas.getByText("Checking the registry relay for updates."),
     ).toBeVisible();
     await userEvent.click(
-      canvas.getAllByRole("link", { name: "Open AI Assistant" })[0]!,
+      canvas.getAllByRole("link", { name: /^AI Assistant(?:\s|$)/u })[0]!,
     );
     await expect(
       await canvas.findByRole("heading", { name: "AI Assistant", level: 1 }),
@@ -248,7 +249,7 @@
       await canvas.findByRole("heading", { name: "Make Lapis Notes yours." }),
     ).toBeVisible();
     await userEvent.click(
-      canvas.getAllByRole("link", { name: "Open AI Assistant" })[0]!,
+      canvas.getAllByRole("link", { name: /^AI Assistant(?:\s|$)/u })[0]!,
     );
     await expect(
       await canvas.findByRole("heading", { name: "AI Assistant", level: 1 }),
@@ -319,7 +320,7 @@
     });
     await userEvent.type(search, "AI");
     await userEvent.click(
-      canvas.getByRole("link", { name: "Open AI Assistant" }),
+      canvas.getByRole("link", { name: /^AI Assistant(?:\s|$)/u }),
     );
     await expect(
       await canvas.findByRole("heading", { name: "AI Assistant", level: 1 }),
@@ -329,7 +330,7 @@
       await canvas.findByRole("textbox", { name: "Search registry plugins" }),
     ).toHaveValue("AI");
     await userEvent.click(
-      canvas.getByRole("link", { name: "Open AI Assistant" }),
+      canvas.getByRole("link", { name: /^AI Assistant(?:\s|$)/u }),
     );
     await expect(
       await canvas.findByRole("heading", { name: "AI Assistant", level: 1 }),
@@ -343,7 +344,7 @@
       canvas.getByRole("button", { name: /Desktop/u, pressed: true }),
     ).toBeVisible();
     await userEvent.click(
-      canvas.getByRole("link", { name: "Open AI Assistant" }),
+      canvas.getByRole("link", { name: /^AI Assistant(?:\s|$)/u }),
     );
     await expect(
       await canvas.findByRole("heading", { name: "AI Assistant", level: 1 }),
@@ -409,11 +410,7 @@
     const dialog = page.getByRole("alertdialog", {
       name: "Install historical release?",
     });
-    await expect(dialog).toBeVisible();
-    await expect(dialog.getBoundingClientRect().width).toBeLessThanOrEqual(448);
-    await expect(dialog.getBoundingClientRect().width).toBeLessThan(
-      canvasElement.ownerDocument.documentElement.clientWidth,
-    );
+    await expectCompactConfirmation(dialog, canvasElement.ownerDocument);
     await expect(
       page.getByText(/current trusted release is 1\.4\.0/u),
     ).toBeVisible();
@@ -482,16 +479,10 @@
       await canvas.findByRole("button", { name: "Reset trust history" }),
     );
     const page = within(canvasElement.ownerDocument.body);
-    await expect(
-      page.getByRole("alertdialog", { name: "Reset Registry trust history?" }),
-    ).toBeVisible();
     const dialog = page.getByRole("alertdialog", {
       name: "Reset Registry trust history?",
     });
-    await expect(dialog.getBoundingClientRect().width).toBeLessThanOrEqual(448);
-    await expect(dialog.getBoundingClientRect().width).toBeLessThan(
-      canvasElement.ownerDocument.documentElement.clientWidth,
-    );
+    await expectCompactConfirmation(dialog, canvasElement.ownerDocument);
     const destructiveProbe = canvasElement.ownerDocument.createElement("span");
     destructiveProbe.style.color = "var(--destructive)";
     canvasElement.ownerDocument.body.append(destructiveProbe);

@@ -1,4 +1,5 @@
 <script module lang="ts">
+  import { expectStoryVisible } from "../story-visibility.js";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { expect, userEvent, within, waitFor } from "storybook/test";
   import CommunityTranscriptCommentMessage from "./CommunityTranscriptCommentMessage.svelte";
@@ -55,9 +56,9 @@
       within(message).getByRole("button", { name: "More message actions" }),
     );
     const body = within(canvasElement.ownerDocument.body);
-    await expect(
+    await expectStoryVisible(
       await body.findByRole("menuitem", { name: "Edit message" }),
-    ).toBeVisible();
+    );
     await expect(
       body.getByRole("menuitem", { name: "Delete message" }),
     ).toBeVisible();

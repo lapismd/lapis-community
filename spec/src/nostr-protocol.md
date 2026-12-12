@@ -1,6 +1,14 @@
+LC-UI-040 transcript session fixtures MUST emit typed events and end-of-stored-
+events before subsequent live delivery, matching the production replay boundary.
+Real batching and signature verification MUST remain unchanged.
+
+For LC-UI-040, linked-account signer readiness acceptance waits for connection
+and the document-owned reconnect toast within the governed startup budget;
+dismissal, authentication and navigation outcomes remain required.
+
 # Nostr Protocol and Trust
 
-For LC-ARCH-008, saved timeline positions are local presentation state. Updating a reading anchor MUST NOT publish a Nostr event or invalidate the mounted application or conversation tree; drafts remain independently reactive.
+For LC-ARCH-008, saved timeline positions are local presentation state. Updating a reading anchor MUST retain its owned presentation object and MUST NOT publish a Nostr event or invalidate the mounted application or conversation tree; drafts remain independently reactive.
 
 For LC-UI-036, selecting a review activity card resolves `review:`, `review-update:`, and `review-comment:` ids back to the pull request that already owns those events.
 
@@ -821,3 +829,7 @@ SHA-256, expiration, and relay host. A conflict response from retained active
 references MUST remain visible and retryable. Manager authorization and
 retention policy remain relay decisions; Community MUST NOT publish reports,
 rewrite lifecycle evidence, or bypass an HTTP `403` or `409`.
+
+LC-UI-001 signer-transition acceptance MUST use the connected application
+root and real mobile navigation toggle or desktop landmark. LC-UI-040 scoped
+presentation-cache rotation MUST preserve controller-owned authenticated writes.

@@ -37,6 +37,7 @@ export default defineConfig(tableRequirements(), {
     }),
     book: true,
     specFirst: {
+      dependencyUpdates: true,
       mode: "mapped",
       canonicalPattern:
         "^spec/src/(?:architecture|nostr-protocol|components|registry-pipeline|spec-governance|agents|deferred-work)\\.md$",
@@ -50,7 +51,11 @@ export default defineConfig(tableRequirements(), {
       ],
       rules: [
         {
-          pattern: "^\\.github/workflows/publish-spec-pages\\.yml$",
+          pattern: "^patches/",
+          chapters: ["spec/src/spec-governance.md", "spec/src/components.md"],
+        },
+        {
+          pattern: "^\\.github/workflows/[^/]+\\.ya?ml$",
           chapters: ["spec/src/spec-governance.md"],
         },
         {
@@ -85,13 +90,19 @@ export default defineConfig(tableRequirements(), {
         },
       ],
       protected: [
-        "^\\.github/workflows/publish-spec-pages\\.yml$",
+        "^patches/",
+        "^\\.github/workflows/[^/]+\\.ya?ml$",
         "^(?:package\\.json$|pnpm-(?:lock\\.yaml$|workspace\\.yaml$)|src/|dev/|deploy/|scripts/|docs/|\\.storybook/|vite(?:\\.community)?\\.config\\.ts$|tsconfig|AGENTS\\.md$|README\\.md$|spec-validator\\.config\\.mjs$)",
       ],
     },
   },
   check: {
     lanes: [
+      {
+        name: "dependency workflow identity",
+        command: "node",
+        args: ["scripts/check-dependency-workflow.mjs"],
+      },
       { name: "UI reuse", command: "node", args: ["scripts/check-ui.mjs"] },
       {
         name: "community chips",

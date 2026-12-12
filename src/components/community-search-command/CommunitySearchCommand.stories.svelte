@@ -1,4 +1,5 @@
 <script module lang="ts">
+  import { expectStoryVisible } from "../story-visibility.js";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { expect, fn, userEvent, within } from "storybook/test";
   import CommunitySearchCommand from "./CommunitySearchCommand.svelte";
@@ -121,7 +122,7 @@
     await expect(
       overlay.queryByRole("option", { name: /^\{/u }),
     ).not.toBeInTheDocument();
-    await expect(overlay.getByText("Recent activity")).toBeVisible();
+    await expectStoryVisible(overlay.getByText("Recent activity"));
     const recentGeneral = overlay.getByRole("option", {
       name: /^lapis-general/u,
     });
@@ -274,9 +275,9 @@
   }}
   play={async ({ canvasElement }) => {
     const overlay = within(canvasElement.ownerDocument.body);
-    await expect(
+    await expectStoryVisible(
       overlay.getByRole("option", { name: /Search in Lapis Community/u }),
-    ).toBeVisible();
+    );
     await userEvent.click(
       overlay.getByRole("option", { name: /Search in Lapis Community/u }),
     );

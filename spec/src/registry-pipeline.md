@@ -1,3 +1,62 @@
+LC-SPEC-004 dependency workflow identity regression cases MUST run in the repository Vitest unit lane alongside registry tooling tests; standalone Node test execution does not establish that lane's acceptance.
+
+LC-SPEC-004 versioning onboarding retained from a superseded dependency candidate remains planned in DEFER-OPS-005. Its preserved source history does not authorize signed registry publication or generated PR writes; the one canonical dependency workflow and existing registry acceptance remain required.
+
+LC-UI-001 media-gallery acceptance MUST await the finite viewer opening before
+asserting exact visibility, theme switching, gallery bounds and focus restoration.
+
+LC-UI-001 release-edit acceptance MUST retain status icons and option colors
+using complete control labels. Callback-draft inspection stays in its bounded
+contract owner and source catalog hotspots MUST shrink.
+
+LC-UI-001 registry discussion acceptance MUST use complete public profile
+labels and assert menu visibility after finite opening without changing publish,
+author-action or profile navigation outcomes.
+
+LC-UI-001 registry detail acceptance MUST identify the exact release title
+within its named changelog article while retaining media geometry, installation
+callbacks, release navigation, and finite popup visibility assertions.
+
+LC-UI-049 catalog qualification MUST retain selected-row viewport geometry
+and bounded materialization alongside public file labels and finite popup entry.
+
+LC-UI-001 catalog acceptance retains complete release-person and avatar
+identity names, exact popup assertions and the public retained log-content
+contract. Full catalog and relay qualification remain separate required gates.
+
+LC-UI-001 Registry confirmations retain compact width and viewport bounds after
+finite entry. Media acceptance retains exact final fullscreen geometry and
+complete accessible profile labels. LC-ARCH-028 lowers extracted story budgets.
+
+LC-UI-038 dialog geometry and LC-UI-001 asynchronous room-error acceptance
+retain exact assertions after their public render boundary; no deadline grows.
+
+LC-UI-038 identity acceptance MUST query complete independent avatar and
+mention names while retaining callbacks, geometry and dismissal. LC-ARCH-028
+records only affected path budgets and lowers extracted contract hotspots.
+
+LC-UI-001 source and packaged-consumer acceptance MUST query complete visible
+identity labels and retain viewport, theme, geometry and interaction assertions.
+The label repair retains permission decisions, filter plurality and back action
+semantics; no axe rule or assertion is waived.
+
+LC-UI-040 qualification MUST cover scoped cache isolation, aborted and late
+reads, idempotent disposal, and queued authenticated discussion publication
+without remounting the application. LC-UI-001 retains complete visible-label
+axe checks and real desktop/mobile navigation topology. LC-ARCH-028 records
+only affected path budgets and lowers extracted hotspots.
+
+Community functional CI MUST run read-only on PRs and main, audit the frozen
+registry graph, build public exports before self-importing checks, and retain
+quality, unit, packaged-consumer, complete Storybook interaction/accessibility
+and static-build validation. PRs also enforce the explicit spec-first range.
+LC-UI-001 validation MUST retain visible-label accessibility checks and finite
+popup-transition assertions; extracted component hotspots lower their budgets.
+Startup/cache acceptance MUST retain skeleton, synchronization and connection
+assertions against live roots; Pulse acceptance retains visible reaction counts.
+LC-UI-036 acceptance MUST cover aggregate review diffs, project admission and
+review-owner cache isolation before full application Storybook qualification.
+
 For LC-UI-035, the CommunityRelativeTime time-ago label regression records only
 the component, formatter, unit test, and focused Storybook budgets in
 `scripts/architecture-baseline.json`; registry materialization and publication

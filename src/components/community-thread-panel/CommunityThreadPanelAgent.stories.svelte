@@ -65,13 +65,13 @@
   }}
   play={async ({ canvas }) => {
     const author = canvas.getByRole("button", {
-      name: "View Nyra's profile",
+      name: /^View Nyra's profile(?:: .*)?$/u,
     });
     await expect(author).toHaveAttribute("data-shape", "rounded");
     await expect(
       author.querySelector('[data-ui-part="emoji"]'),
     ).toHaveTextContent("🧭");
-    const mention = canvas.getByRole("button", { name: "Nyra" });
+    const mention = canvas.getByRole("button", { name: "View profile: Nyra" });
     const mentionAvatar = mention.querySelector(
       '[data-ui-component="community-member-avatar"]',
     );

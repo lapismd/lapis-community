@@ -146,7 +146,7 @@
     await expect(
       canvas.getByRole("region", { name: "Selected inbox thread" }),
     ).toBeVisible();
-    await userEvent.click(canvas.getByRole("button", { name: /^support:/u }));
+    await userEvent.click(canvas.getByRole("button", { name: / support /u }));
     await waitFor(() =>
       expect(
         canvas.getByRole("textbox", { name: "Markdown editor" }),
@@ -192,7 +192,7 @@
       expect(
         canvasElement.querySelectorAll('[data-ui-part="inbox-conversation"]'),
       ).toHaveLength(1);
-      const selected = canvas.getByRole("button", { name: /^support:/u });
+      const selected = canvas.getByRole("button", { name: / support /u });
       expect(selected).toHaveAttribute("aria-pressed", "true");
       expect(selected).not.toHaveAttribute("data-unread");
     });

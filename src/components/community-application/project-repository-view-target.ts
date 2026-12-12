@@ -10,5 +10,6 @@ export function projectRepositoryViewQueryTarget(
     path: input.selectedPath,
     commitSha: input.selectedCommitSha,
     pullRequestId: input.pullRequestId,
+    pullRequestRepository: input.pullRequestRepositoryCoordinate,
   };
 }

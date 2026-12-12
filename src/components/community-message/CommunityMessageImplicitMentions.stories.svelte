@@ -53,7 +53,9 @@
       canvas.queryByRole("group", { name: "Tagged Fizz" }),
     ).toBeNull();
     await expect(
-      within(replies).getByRole("button", { name: "View Fizz's profile" }),
+      within(replies).getByRole("button", {
+        name: /^View Fizz's profile(?:: .*)?$/u,
+      }),
     ).toBeVisible();
     await expect(message.textContent).not.toMatch(/@Fizz/u);
     const timestamp = metadata!.querySelector(
@@ -93,7 +95,9 @@
       canvas.queryByRole("group", { name: "Reply participants" }),
     ).toBeNull();
     await expect(
-      within(tagged).getByRole("button", { name: "View Fizz's profile" }),
+      within(tagged).getByRole("button", {
+        name: /^View Fizz's profile(?:: .*)?$/u,
+      }),
     ).toBeVisible();
     const timestamp = metadata!.querySelector(
       '[data-ui-component="ai-chat-message-metadata"]',
@@ -125,9 +129,13 @@
   play={async ({ canvas }) => {
     const replies = canvas.getByRole("group", { name: "Reply participants" });
     await expect(
-      within(replies).queryByRole("button", { name: "View Fizz's profile" }),
+      within(replies).queryByRole("button", {
+        name: /^View Fizz's profile(?:: .*)?$/u,
+      }),
     ).toBeNull();
-    await expect(canvas.getByRole("button", { name: "Fizz" })).toBeVisible();
+    await expect(
+      canvas.getByRole("button", { name: "View profile: FZ Fizz" }),
+    ).toBeVisible();
   }}
 />
 
@@ -151,7 +159,9 @@
   play={async ({ canvas }) => {
     const replies = canvas.getByRole("group", { name: "Reply participants" });
     await expect(
-      within(replies).getAllByRole("button", { name: "View Fizz's profile" }),
+      within(replies).getAllByRole("button", {
+        name: /^View Fizz's profile(?:: .*)?$/u,
+      }),
     ).toHaveLength(1);
     await expect(
       canvas.queryByRole("group", { name: "Tagged Fizz" }),

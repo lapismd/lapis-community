@@ -1,3 +1,4 @@
+import type { RegistryReleaseEditDraft } from "./model.js";
 import { expect, userEvent, within } from "storybook/test";
 
 import {
@@ -104,7 +105,9 @@ async function expectStatusPickerChrome(host: HTMLElement): Promise<void> {
     host.querySelector<HTMLElement>('[data-field-path="plugin.status"]'),
     "Expected status field",
   );
-  const trigger = within(statusField).getByRole("button", { name: "Status" });
+  const trigger = within(statusField).getByRole("button", {
+    name: "Status: Pending",
+  });
   await expect(
     must(trigger.querySelector("svg"), "Expected status trigger icon"),
   ).toBeVisible();
@@ -138,4 +141,12 @@ async function expectStatusPickerChrome(host: HTMLElement): Promise<void> {
   }
   await expect(optionStyles.size).toBeGreaterThanOrEqual(4);
   await userEvent.click(trigger);
+}
+
+export function lastSavedDraft(saveDraft: {
+  mock: { calls: unknown[][] };
+}): RegistryReleaseEditDraft {
+  const lastCall = saveDraft.mock.calls.at(-1);
+  if (!lastCall) throw new Error("Expected save callback to be called");
+  return lastCall[0] as RegistryReleaseEditDraft;
 }

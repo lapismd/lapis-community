@@ -1,4 +1,5 @@
 <script module lang="ts">
+  import { expectStoryVisible } from "../story-visibility.js";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { expect, userEvent, waitFor, within } from "storybook/test";
 
@@ -45,9 +46,9 @@
     );
     await userEvent.click(trigger);
     const overlay = within(canvasElement.ownerDocument.body);
-    await expect(
+    await expectStoryVisible(
       overlay.getByRole("dialog", { name: "AI Assistant media viewer" }),
-    ).toBeVisible();
+    );
     await expect(overlay.getByRole("radio", { name: "Dark" })).toHaveAttribute(
       "aria-checked",
       "true",

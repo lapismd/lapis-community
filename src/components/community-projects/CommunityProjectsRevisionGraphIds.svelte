@@ -59,7 +59,7 @@
     type="button"
     class="community-revision-graph-ids__button"
     class:community-revision-graph-ids__button--change={tone === "change"}
-    aria-label="Copy full {label}: {value}"
+    aria-label="Copy full {label}: {shorten(value)}; {value}"
     title="Copy full {label}"
     data-copied={state === "copied" || undefined}
     data-copy-failed={state === "failed" || undefined}

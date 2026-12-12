@@ -1,3 +1,4 @@
+import { expectStoryVisible } from "../story-visibility.js";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 
 export async function openEditorCustomize(
@@ -18,9 +19,9 @@ export async function playEmptyModelCatalog({
   const body = within(canvasElement.ownerDocument.body);
   const dialog = body.getByRole("dialog", { name: "Edit agent" });
   const scoped = await openEditorCustomize(dialog);
-  await expect(
+  await expectStoryVisible(
     scoped.getByRole("combobox", { name: "Search models" }),
-  ).toBeVisible();
+  );
   await userEvent.click(scoped.getByRole("tab", { name: "Cursor" }));
   await expect(
     scoped.getAllByRole("option", { name: /Loading models/ }).length,
@@ -42,9 +43,9 @@ export async function playRefreshEmptyCatalog({
   await expect(within(dialog).getByLabelText("Agent name")).toBeEnabled();
   await waitFor(() => expect(args.onLoadRuntime.mock.calls).toHaveLength(1));
   const scoped = await openEditorCustomize(dialog);
-  await expect(
+  await expectStoryVisible(
     scoped.getByRole("combobox", { name: "Search models" }),
-  ).toBeVisible();
+  );
   await expect(
     scoped.getAllByRole("option", { name: /Loading models/ }).length,
   ).toBeGreaterThan(0);
@@ -61,9 +62,9 @@ export async function playRefreshSelectedHarnessCatalog({
   const dialog = body.getByRole("dialog", { name: "Edit agent" });
   const scoped = await openEditorCustomize(dialog);
   await waitFor(() => expect(args.onLoadRuntime.mock.calls).toHaveLength(1));
-  await expect(
+  await expectStoryVisible(
     scoped.getByRole("combobox", { name: "Search models" }),
-  ).toBeVisible();
+  );
   await userEvent.click(scoped.getByRole("tab", { name: "Cursor" }));
   await expect(
     scoped.getAllByRole("option", { name: /Loading models/ }).length,

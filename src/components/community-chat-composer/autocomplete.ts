@@ -1,4 +1,4 @@
-import data from "@emoji-mart/data";
+import data from "@emoji-mart/data" with { type: "json" };
 import { init, SearchIndex } from "emoji-mart";
 
 import type { CommunityCustomEmoji } from "../../community/index.js";

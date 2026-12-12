@@ -1,5 +1,6 @@
 <script module lang="ts">
   import consumerSource from "../community-patterns/examples/AgentDiscussionExample.svelte?raw";
+  import { expectStoryVisible } from "../story-visibility.js";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { expect, userEvent } from "storybook/test";
   import CommunityAgentThreadContext from "./CommunityAgentThreadContext.svelte";
@@ -159,11 +160,16 @@
 <Story
   name="Completed thinking and tools beside the original request"
   play={async ({ canvas, canvasElement }) => {
-    const thinking = await canvas.findByRole("button", { name: /Thinking/ });
+    const thinking = await canvas.findByRole("button", {
+      name: "Thinking Inspecting the README before editing.",
+    });
     await userEvent.click(thinking);
-    await expect(
-      await canvas.findByText("Inspecting the README before editing."),
-    ).toBeVisible();
+    await expect(thinking).toHaveAttribute("aria-expanded", "true");
+    await expectStoryVisible(
+      await canvas.findByText("Inspecting the README before editing.", {
+        selector: '[data-ui-part="reasoning-content-inner"]',
+      }),
+    );
     expect(canvasElement.querySelector('[data-streaming="true"]')).toBeNull();
     await expect(canvas.queryByText(response.content)).not.toBeInTheDocument();
     await expect(
@@ -190,7 +196,11 @@
 <Story
   name="Live owner activity beside its exact request"
   play={async ({ canvas, canvasElement }) => {
-    await expect(canvas.getByText("Read workspace file")).toBeVisible();
+    await expect(
+      canvas.getByText("Read workspace file", {
+        selector: '[data-ui-part="call-name"]',
+      }),
+    ).toBeVisible();
     await expect(
       canvas.getByText("Working through the private owner transcript."),
     ).toBeVisible();

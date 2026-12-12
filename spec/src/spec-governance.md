@@ -1,4 +1,19 @@
+LC-SPEC-004 permits the user-authorized, source-controlled pnpm patch for exact Bits UI 2.20.2 Command selection cleanup. The patch MUST preserve accessibility assertions, use guarded after-tick scheduling during destruction, and clear or replace a removed selection from live state. Frozen installation MUST bind the exact registry package and patch hash. Changing Bits UI or the patch requires focused cold regression and complete catalog qualification; an upstream release is a possible patch-removal path, not a prerequisite for this repository's acceptance.
+
 # Specification Governance
+
+For LC-SPEC-004, dependency candidate CI MUST have one canonical `dependency-checks.yml` entry point. The legacy singular workflow MUST NOT be merged beside it with the same check identity. A source-owned specification lane checks this boundary. Upstream accessibility and relay acceptance failures remain blocking; unchanged reruns do not constitute qualification. Superseded candidates retain exact source history and explicit deferred onboarding ownership.
+
+The read-only functional workflow covers PRs and main. The frozen cohort uses
+released Core 0.16 and Mira 0.2; security refreshes retain the full dependency
+audit and all package/browser gates. Functional validation builds public
+exports before checks that self-import the package.
+
+Existing dependency version updates and lockfile refreshes MAY omit canonical
+edits for every author on PRs and main. Complete before/after content determines
+the exemption; implementation, scripts, identities and dependency scope changes
+retain mapped requirements. Functional, audit, packaging and release gates remain
+required. Manifests and lockfiles own current versions.
 
 Published UI dependency refreshes update the portable manifest and committed
 lockfile together while retaining the existing package-ownership boundary.

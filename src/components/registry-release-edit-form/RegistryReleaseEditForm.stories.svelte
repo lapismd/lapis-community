@@ -1,8 +1,8 @@
 <script module lang="ts">
+  import { expectStoryVisible } from "../story-visibility.js";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 
-  import type { RegistryReleaseEditDraft } from "./model.js";
   import {
     editBannerMediaSha,
     expectMediaTabChrome,
@@ -14,6 +14,7 @@
     registryStoryResolvedDetail,
   } from "../registry-browser/story-fixtures.js";
   import {
+    lastSavedDraft,
     expectDetailsControlChrome,
     expectPreviewCardChrome,
     expectPreviewModeToggle,
@@ -38,13 +39,6 @@
   const manifestSha256 = "2".repeat(64);
   const releaseEventId = "1".repeat(64);
   const editedBannerSha256 = "c".repeat(64);
-
-  function lastSavedDraft(): RegistryReleaseEditDraft {
-    const calls = saveDraft.mock.calls;
-    const lastCall = calls.at(-1);
-    if (!lastCall) throw new Error("Expected save callback to be called");
-    return lastCall[0] as RegistryReleaseEditDraft;
-  }
 
   const { Story } = defineMeta({
     title: "Community/Registry/Release Edit Form",
@@ -142,9 +136,9 @@
     const editTabList = canvas.getByRole("tablist", {
       name: "Release edit areas",
     });
-    await expect(editTabList).toBeVisible();
-    await expect(canvas.getByRole("tab", { name: "Details" })).toBeVisible();
-    await expect(canvas.getByRole("tab", { name: "Highlights" })).toBeVisible();
+    await expectStoryVisible(editTabList);
+    await expectStoryVisible(canvas.getByRole("tab", { name: "Details" }));
+    await expectStoryVisible(canvas.getByRole("tab", { name: "Highlights" }));
     await expect(
       canvas.queryByRole("tab", { name: "Content" }),
     ).not.toBeInTheDocument();
@@ -159,9 +153,9 @@
     await expectDetailsControlChrome(canvasElement);
     expectScrollFrame(nameRow);
     await userEvent.click(await expectPreviewModeToggle(canvas));
-    await expect(
+    await expectStoryVisible(
       await canvas.findByRole("article", { name: "Bases Lab preview" }),
-    ).toBeVisible();
+    );
     const previewArticle = canvas.getByRole("article", {
       name: "Bases Lab preview",
     });
@@ -172,7 +166,7 @@
     await userEvent.click(
       canvas.getByRole("button", { name: "Edit release form" }),
     );
-    await expect(await canvas.findByLabelText("Plugin name")).toBeVisible();
+    await expectStoryVisible(await canvas.findByLabelText("Plugin name"));
     await userEvent.click(canvas.getByRole("tab", { name: "Highlights" }));
     await expect(
       canvas.queryByRole("button", { name: "Collapse Highlights" }),
@@ -192,11 +186,11 @@
     await expect(
       canvas.queryByRole("button", { name: "Collapse Release" }),
     ).not.toBeInTheDocument();
-    await expect(canvas.getByLabelText("Minimum app version")).toBeVisible();
+    await expectStoryVisible(canvas.getByLabelText("Minimum app version"));
     await expectReleaseDateTimeControls(canvasElement);
     await expectReleasePlatformTagChrome(canvasElement);
     const changelogTitle = canvas.getByLabelText("Changelog title");
-    await expect(changelogTitle).toBeVisible();
+    await expectStoryVisible(changelogTitle);
     await userEvent.clear(changelogTitle);
     await userEvent.type(changelogTitle, "Sharper review workflow");
     const changelogRow = must(
@@ -218,21 +212,21 @@
     await userEvent.click(
       canvas.getByRole("button", { name: "Delete Logo Split image" }),
     );
-    await expect(
+    await expectStoryVisible(
       await canvas.findByRole("button", { name: "Add logo image" }),
-    ).toBeVisible();
+    );
     await userEvent.click(
       canvas.getByRole("button", { name: "Add logo image" }),
     );
-    await expect(await canvas.findByLabelText("Logo alt text")).toBeVisible();
+    await expectStoryVisible(await canvas.findByLabelText("Logo alt text"));
     await userEvent.click(canvas.getByRole("tab", { name: "Banner" }));
     await userEvent.click(canvas.getByRole("tab", { name: /Light/u }));
     await userEvent.click(
       canvas.getByRole("button", { name: "Delete Banner Light image" }),
     );
-    await expect(
+    await expectStoryVisible(
       await canvas.findByRole("button", { name: "Add Light image" }),
-    ).toBeVisible();
+    );
     await userEvent.click(
       canvas.getByRole("button", { name: "Add Light image" }),
     );
@@ -249,7 +243,7 @@
     );
 
     await userEvent.click(addScreenshot);
-    await expect(await canvas.findByText("3 screenshots")).toBeVisible();
+    await expectStoryVisible(await canvas.findByText("3 screenshots"));
     await expect(
       canvasElement.querySelectorAll(
         '[data-ui-part="registry-release-gallery-card"]',
@@ -269,9 +263,9 @@
     await userEvent.click(
       canvas.getByRole("button", { name: "Delete Screenshot 3 Light image" }),
     );
-    await expect(
+    await expectStoryVisible(
       await canvas.findByRole("button", { name: "Add Light image" }),
-    ).toBeVisible();
+    );
     await userEvent.click(
       canvas.getByRole("button", { name: "Add Light image" }),
     );
@@ -288,14 +282,14 @@
     await userEvent.click(
       canvas.getByRole("button", { name: "Delete screenshot 1" }),
     );
-    await expect(await canvas.findByText("2 screenshots")).toBeVisible();
+    await expectStoryVisible(await canvas.findByText("2 screenshots"));
 
     await userEvent.click(canvas.getByRole("tab", { name: "Evidence" }));
     await expectEvidenceTab(canvas, releaseEventId, manifestSha256);
 
     await userEvent.click(canvas.getByRole("button", { name: "Save draft" }));
     await waitFor(() => expect(saveDraft).toHaveBeenCalledTimes(1));
-    const saved = lastSavedDraft();
+    const saved = lastSavedDraft(saveDraft);
     await expect(saved.plugin.name).toBe("Bases Lab");
     await expect(saved.plugin.description).toContain("for teams");
     await expect(
@@ -337,6 +331,6 @@
 
     await userEvent.click(canvas.getByRole("button", { name: "Cancel" }));
     await waitFor(() => expect(cancelEdit).toHaveBeenCalledTimes(1));
-    await expect(canvasElement).toBeVisible();
+    await expectStoryVisible(canvasElement);
   }}
 />

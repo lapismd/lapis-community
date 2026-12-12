@@ -57,7 +57,7 @@
     ).not.toBeNull();
     await expect(
       canvas
-        .getByRole("button", { name: "Fizz" })
+        .getByRole("button", { name: "View profile: FI Fizz" })
         .querySelector("[data-ui-component='community-member-avatar']"),
     ).not.toBeNull();
     await userEvent.click(editor);
@@ -127,13 +127,13 @@
     await waitFor(() => expect(editor).toHaveTextContent(/Nyra/));
     await expect(
       canvas
-        .getByRole("button", { name: "Nyra" })
+        .getByRole("button", { name: "View profile: NY Nyra" })
         .querySelector("[data-ui-component='community-member-avatar']"),
     ).not.toBeNull();
     await waitFor(() => {
       expect(composerMentionLockButton(canvas)).toBeVisible();
       expect(composerMentionLockButton(canvas)).toHaveAccessibleName(
-        "Don't automatically mention Nyra in this thread",
+        "Don't automatically mention Nyra in this thread: NY",
       );
     });
   }}

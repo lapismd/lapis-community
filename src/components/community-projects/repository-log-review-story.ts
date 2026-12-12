@@ -1,10 +1,11 @@
+import { expectStoryVisible } from "../story-visibility.js";
 import { expect, userEvent, within } from "storybook/test";
 
 export async function expectLogCreateReviewDialog(dialog: HTMLElement) {
   const page = within(dialog.ownerDocument.body);
-  await expect(
+  await expectStoryVisible(
     within(dialog).getByRole("heading", { name: "Create review" }),
-  ).toBeVisible();
+  );
   await expect(
     within(dialog).getByRole("combobox", { name: "Base branch" }),
   ).toBeVisible();
@@ -12,7 +13,7 @@ export async function expectLogCreateReviewDialog(dialog: HTMLElement) {
     within(dialog).getByRole("combobox", { name: "Base branch" }),
   );
   await expect(page.queryByRole("tab", { name: "Sync" })).toBeNull();
-  await expect(page.getByRole("option", { name: "main" })).toBeVisible();
+  await expectStoryVisible(page.getByRole("option", { name: "main" }));
   await userEvent.click(
     page.getByRole("button", { name: "Close branch switcher" }),
   );

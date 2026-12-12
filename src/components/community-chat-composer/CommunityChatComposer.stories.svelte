@@ -1,4 +1,6 @@
 <script module lang="ts">
+  import { composerLayoutContract } from "./composer-layout-contract.js";
+  import { expectStoryVisible } from "../story-visibility.js";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import {
     expect,
@@ -9,6 +11,7 @@
     within,
   } from "storybook/test";
 
+  import { composerMentionContract } from "./composer-mention-contract.js";
   import CommunityChatComposer from "./CommunityChatComposer.svelte";
   import CommunityChatComposerStoryHarness from "./CommunityChatComposerStoryHarness.svelte";
   import type {
@@ -157,9 +160,7 @@
     await userEvent.click(
       within(selectionToolbar).getByRole("button", { name: "Link selection" }),
     );
-    await expect(
-      page.getByRole("heading", { name: "Add a link" }),
-    ).toBeVisible();
+    await expectStoryVisible(page.getByRole("heading", { name: "Add a link" }));
     await expect(page.getByLabelText("Text")).toHaveValue("Turn");
     await userEvent.click(page.getByRole("button", { name: "Cancel" }));
     await waitFor(() =>
@@ -176,35 +177,7 @@
     ...commonArgs,
     value: "one\ntwo\nthree\nfour\nfive\nsix\nseven",
   }}
-  play={async ({ canvas, canvasElement }) => {
-    const editor = canvas.getByRole("textbox", { name: "Markdown editor" });
-    const scrollArea = canvasElement.querySelector<HTMLElement>(
-      ".community-chat-composer__editor-scroll-area",
-    );
-    const viewport = scrollArea?.querySelector<HTMLElement>(
-      ':scope > [data-ui-part="scroll-area-viewport"]',
-    );
-    await expect(scrollArea).toHaveAttribute(
-      "data-ui-component",
-      "scroll-area",
-    );
-    await expect(viewport).not.toBeNull();
-    await expect(viewport!.scrollHeight).toBe(viewport!.clientHeight);
-
-    await userEvent.click(editor);
-    const cursor = canvasElement.querySelector<HTMLElement>(".cm-cursor");
-    await expect(cursor).not.toBeNull();
-    await expect(
-      Number.parseFloat(getComputedStyle(cursor!).borderInlineStartWidth),
-    ).toBeGreaterThanOrEqual(1.9);
-    await userEvent.keyboard("{End}{Shift>}{Enter}{/Shift}eight");
-    await waitFor(() =>
-      expect(viewport!.scrollHeight).toBeGreaterThan(viewport!.clientHeight),
-    );
-    await expect(
-      scrollArea?.querySelector('[data-ui-part="scroll-area-scrollbar"]'),
-    ).not.toBeNull();
-  }}
+  play={composerLayoutContract}
 />
 
 <Story
@@ -246,61 +219,7 @@
     value:
       "**Release notes** are ready for @Ben Stone in #plugin-development.\n\n> The signed event remains the source of truth.\n\n`pnpm local:smoke` :shipit:",
   }}
-  play={async ({ canvas, canvasElement, args }) => {
-    const page = within(canvasElement.ownerDocument.body);
-    await expect(
-      canvas.getByRole("button", { name: "Formatting options" }),
-    ).toHaveAttribute("aria-pressed", "true");
-    await expect(
-      canvas.getByRole("button", { name: "Hide formatting" }),
-    ).toBeVisible();
-    await expect(
-      canvas.getByRole("button", { name: "Code block" }),
-    ).toBeVisible();
-    await expect(canvas.getByText("Release notes")).toBeVisible();
-    await expect(canvas.getByRole("img", { name: ":shipit:" })).toBeVisible();
-    const mention = canvas.getByRole("button", { name: "Ben Stone" });
-    await expect(
-      mention.querySelector('[data-ui-component="community-member-avatar"]'),
-    ).not.toBeNull();
-    const mentionAvatar = mention.querySelector<HTMLElement>(
-      '[data-ui-component="community-member-avatar"]',
-    )!;
-    await expect(
-      Math.abs(
-        mention.getBoundingClientRect().top +
-          mention.getBoundingClientRect().height / 2 -
-          (mentionAvatar.getBoundingClientRect().top +
-            mentionAvatar.getBoundingClientRect().height / 2),
-      ),
-    ).toBeLessThan(1);
-    const initials = mentionAvatar.querySelector<HTMLElement>(
-      '[data-ui-part="image"] > span',
-    )!;
-    expect(initials.getBoundingClientRect().width).toBeLessThan(
-      mentionAvatar.getBoundingClientRect().width,
-    );
-    expect(initials.getBoundingClientRect().height).toBeLessThan(
-      mentionAvatar.getBoundingClientRect().height,
-    );
-    await userEvent.hover(mention);
-    await expect(
-      await page.findByRole("group", { name: "Ben Stone contact preview" }),
-    ).toBeVisible();
-    await userEvent.click(
-      page.getByRole("button", { name: "Message Ben Stone" }),
-    );
-    await expect(args.onMessageMember).toHaveBeenCalledWith(
-      communityComposerStoryMembers[1],
-    );
-    await userEvent.hover(mention);
-    await userEvent.click(
-      page.getByRole("button", { name: "Wave to Ben Stone" }),
-    );
-    await expect(args.onWaveMember).toHaveBeenCalledWith(
-      communityComposerStoryMembers[1],
-    );
-  }}
+  play={composerMentionContract}
 />
 
 <Story
@@ -589,7 +508,7 @@
       expect(editor).toHaveTextContent("Draft restored locally for"),
     );
     await expect(
-      canvas.getByRole("button", { name: "Mara Chen" }),
+      canvas.getByRole("button", { name: "View profile: MC Mara Chen" }),
     ).toBeVisible();
     await expect(editor).toHaveTextContent("in #plugin-development");
   }}

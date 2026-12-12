@@ -39,7 +39,7 @@ export async function expectSelectedInboxConversationLoading(
   canvas: ReturnType<typeof within>,
 ): Promise<void> {
   await userEvent.click(
-    canvas.getByRole("button", { name: /^Thread in #support:/u }),
+    canvas.getByRole("button", { name: / Thread in #support /u }),
   );
   await expect(
     canvas.queryByText(/What can we help you build/u),

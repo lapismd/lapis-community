@@ -1,3 +1,125 @@
+For LC-UI-044, model Command inputs MUST reference only a currently mounted enabled option through aria-activedescendant. Removing the selected catalog item MUST select a remaining enabled option or clear selection when none remain, including empty-model catalogs and teardown. The reviewed local Bits UI patch enforces this primitive boundary without weakening the production story's axe checks.
+
+LC-UI-001 composer activity actions MUST include the exact visible status or
+failed preview and additional-conversation count in their accessible names.
+Workspace and media acceptance retain channel counts and finite entry visibility.
+
+LC-UI-001 final catalog acceptance MUST retain complete grouped-tool and
+profile control names, public call-name parts, semantic revision list items and
+exact alert visibility after finite dialog entry.
+
+LC-UI-001 release evidence copy actions MUST include both the visible shortened
+identifier, including its ellipsis, and the exact full copy target in their
+accessible name. Resource identity, clipboard payload and verification stay strict.
+
+LC-UI-001 editor, account, profile and discussion acceptance MUST retain exact
+visible-state and geometry assertions after finite popup entry, query current
+public filter roles and full copy labels, and use the owned story document.
+Mobile toolbar fixtures MUST expose their own narrow application root.
+
+LC-UI-001 runtime edit actions MUST include their visible field value in the
+accessible name, including disabled cached snapshots. Catalog contracts retain
+exact public roles, complete avatar names and public reasoning/call parts. Popup
+entry MUST complete within existing finite readiness bounds before assertions.
+
+LC-UI-001 transcript acceptance MUST query the public call-name part rather
+than duplicate retained detail titles, include complete visible tool/avatar
+labels (including grouped call target/count), and retain exact popup assertions
+after finite entry. Named changelog articles require the exact release title. Entity routing
+MUST query current navigation controls with their documented count suffixes.
+
+LC-UI-049 virtual rows MUST choose the nearest public ScrollArea viewport even
+before its library installs scroll overflow styles; generic CSS scroll owners
+remain supported. Deep-selected history MUST become visible with bounded DOM,
+and list semantics remain independent of the list-item tag name.
+
+LC-UI-001 Repository log message ID copy controls MUST retain their full copy
+target and include the visible abbreviated ID, including its ellipsis, in the
+accessible name. Clipboard content and failure/copy feedback remain unchanged.
+
+LC-UI-001 Release People and avatar-picker actions MUST include all visible
+identity text, including monograms, role and handle, in their accessible names.
+Story queries retain complete conversation and profile names. LC-UI-049 Log
+collapse acceptance MUST follow Design Core's retained single content instance:
+assert hidden/inert content and the identical visible node after re-expansion.
+Popup checks retain exact assertions after their finite entry boundary.
+
+LC-UI-001 Agents toolbar actions MUST retain trailing alignment within the
+extracted toolbar owner. Mobile agent fixtures MUST expose their named shell
+bounds. Menu, contact-preview, confirmation and media-viewer acceptance MUST
+retain visible-state assertions after finite entry without extending deadlines.
+
+LC-UI-038 dialog acceptance MUST measure final opening geometry before
+scroll/footer checks while retaining the exact 32px close target, 16px icon and
+focus restoration. LC-UI-001 room-editor failure acceptance MUST await the
+visible asynchronous relay error without changing its message or field checks.
+
+LC-UI-040 reconnect-toast acceptance MUST wait for the owned connected shell
+and its portaled toast within the existing 15-second startup budget. Dismissal
+checks MUST query the real document-owned toast through navigation.
+
+For LC-UI-038, composer layout acceptance MUST retain caret, scroll overflow
+and scrollbar assertions after their real render boundary. Link editors and
+forum menus retain visibility checks after finite entry.
+
+For LC-UI-047, Inbox unread-only menus MUST use the public checkbox-item
+indicator and one interactive owner, without nesting a Switch inside the item.
+Keyboard, filtering, selection and read-state assertions remain required.
+
+LC-UI-001 Inbox read-state acceptance MUST retain complete conversation row
+names and Registry card acceptance MUST retain the visible title and summary.
+Agent model picker and discussion menus retain finite-entry visibility checks.
+
+For LC-UI-001, addressed composer locks MUST include visible avatar initials
+in their dismissal action names. Mention acceptance retains exact callbacks and
+waits for finite preview entry before asserting visibility.
+
+For LC-UI-038, identity pattern acceptance MUST query the complete avatar or
+mention accessible name, including visible initials, while retaining profile,
+Message, Wave, geometry and dismissal assertions. Its focused contract has a
+bounded owner.
+
+LC-UI-001 accessible action names MUST retain the complete visible permission
+decision, navigation caption, identity monogram and filter heading, including
+plural headings. State/action descriptions MAY precede or follow that label.
+The discussion composer identity popover has its own bounded presentation owner.
+Filter controls MUST retain stable filter-value identity.
+
+For LC-UI-040, identity-scoped query-client rotation MUST cancel and clear the
+previous cache without remounting the application or interrupting an owned
+queued authenticated mutation. Disposal MUST unmount every retained client
+exactly once and reject later acquisitions.
+
+For LC-UI-001, linked date controls and avatar actions MUST include the complete
+visible date or monogram in their accessible names. Authentication acceptance
+MUST assert the real mobile toolbar navigation toggle or desktop navigation
+landmark after acquiring the connected application root.
+
+LC-UI-001 popup acceptance MUST retain its visibility assertions while waiting
+for the public finite opening transition to finish.
+
+For LC-UI-036, aggregate Reviews MUST load a selected review's relay diff from
+its own catalog repository without requiring or inventing a repository browsing
+route. Project scope and review repository ownership MUST remain admission and
+cache boundaries; absent or out-of-scope selections MUST NOT issue diff reads.
+
+For LC-UI-001, control names MUST contain the complete visible label in display
+order, including fallback avatar initials, unread counts, search shortcuts and
+profile status. Registry-card links MUST derive their names from their visible
+content rather than replacing it with a shorter action label. Connected-shell
+story readiness MUST reacquire the current application root after shell changes.
+Changed stories remain visual-pending.
+LC-UI-001 includes the visible relay reconnect text and Pulse reaction count.
+Startup and cached-refresh acceptance MUST query the current owned application
+root at each state boundary and assert loading skeletons on a connected node.
+
+Autocomplete data MUST use an explicit JSON module attribute so the same owned
+composer data loads in Node validation and browser builds.
+Packaged dialog geometry acceptance MUST wait for the owning dialog opening
+animation to finish before comparing fixed-footer positions. It MUST retain
+the exact scrolling, viewport-bound and focus-restoration assertions across
+all six viewport/theme combinations.
+
 For LC-UI-036, repository Log MUST leave its loading skeleton when replayed
 history contains multiple native parents that collapse to the same visible
 change or reach the same ancestor through omitted empty commits. The graph

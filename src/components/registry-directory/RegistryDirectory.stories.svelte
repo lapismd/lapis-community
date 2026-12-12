@@ -50,7 +50,9 @@
     await userEvent.type(search, "graph");
     await expect(canvas.getByText("1 result")).toBeVisible();
     await expect(
-      canvas.getByRole("link", { name: "Open Graph View" }),
+      canvas.getByRole("link", {
+        name: /^Graph View Explore the connections between notes in an interactive graph\./u,
+      }),
     ).toBeVisible();
 
     await userEvent.clear(search);
@@ -77,7 +79,9 @@
       "aria-pressed",
       "true",
     );
-    const listCard = canvas.getByRole("link", { name: "Open AI Assistant" });
+    const listCard = canvas.getByRole("link", {
+      name: /^AI Assistant(?:\s|$)/u,
+    });
     await expect(getComputedStyle(listCard).borderRadius).not.toBe("0px");
     await expect(getComputedStyle(listCard).backgroundColor).not.toBe(
       "rgba(0, 0, 0, 0)",
@@ -113,10 +117,10 @@
     await expect(resultViewport.scrollTop).toBe(64);
 
     await userEvent.click(
-      canvas.getByRole("button", { name: "Collapse Category filters" }),
+      canvas.getByRole("button", { name: "Collapse Categories" }),
     );
     await expect(
-      canvas.getByRole("button", { name: "Expand Category filters" }),
+      canvas.getByRole("button", { name: "Expand Categories" }),
     ).toHaveAttribute("aria-expanded", "false");
 
     const sortTrigger = canvas.getByRole("combobox", { name: "Sort plugins" });

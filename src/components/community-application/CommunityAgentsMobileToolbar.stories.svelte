@@ -44,11 +44,14 @@
     const mobileShell = await canvas.findByRole("group", {
       name: "Mobile application shell",
     });
-    const application = mobileShell.closest<HTMLElement>(
-      '[data-ui-component="community-app-shell"]',
-    );
-    if (!application)
-      throw new Error("Expected the Community application shell");
+    const application = await waitFor(() => {
+      const application = mobileShell.querySelector<HTMLElement>(
+        '[data-ui-component="community-app-shell"]',
+      );
+      if (!application)
+        throw new Error("Expected the Community application shell");
+      return application;
+    });
     await expectMobileShell(application);
     const toolbars = directToolbars(application);
     await waitFor(() =>
@@ -71,5 +74,5 @@
     ).toHaveAccessibleName("Refresh agents");
   }}
 >
-  {#snippet template()}<Harness showControls={false} />{/snippet}
+  {#snippet template()}<Harness narrow showControls={false} />{/snippet}
 </Story>
