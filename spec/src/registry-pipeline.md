@@ -1,3 +1,5 @@
+LC-SPEC-004 dependency workflow identity regression cases MUST run in the repository Vitest unit lane alongside registry tooling tests; standalone Node test execution does not establish that lane's acceptance.
+
 LC-SPEC-004 versioning onboarding retained from a superseded dependency candidate remains planned in DEFER-OPS-005. Its preserved source history does not authorize signed registry publication or generated PR writes; the one canonical dependency workflow and existing registry acceptance remain required.
 
 LC-UI-001 media-gallery acceptance MUST await the finite viewer opening before
