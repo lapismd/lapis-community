@@ -1,3 +1,16 @@
+The shared ephemeral Docker relay contract MUST run its independent test files
+serially; the concurrency assertions inside each protocol case and all original
+deadlines remain required.
+
+For LC-UI-037 and LC-SPEC-004, live relay acceptance MUST follow the lean
+NIP-29 relay’s advertised capabilities after the user-approved retirement
+alignment. Agent observability, runtime snapshots and managed-agent provisioning
+MUST NOT be inferred from legacy protocol documents. The live contract MUST
+assert unavailable capabilities and reject managed provisioning without a
+publication. The complete legacy owner-isolation and encrypted-activity
+assertions MUST remain in a separate explicit loopback-only compatibility lane;
+that lane cannot qualify the current relay.
+
 LC-SPEC-004 permits the user-authorized, source-controlled pnpm patch for exact Bits UI 2.20.2 Command selection cleanup. The patch MUST preserve accessibility assertions, use guarded after-tick scheduling during destruction, and clear or replace a removed selection from live state. Frozen installation MUST bind the exact registry package and patch hash. Changing Bits UI or the patch requires focused cold regression and complete catalog qualification; an upstream release is a possible patch-removal path, not a prerequisite for this repository's acceptance.
 
 # Specification Governance

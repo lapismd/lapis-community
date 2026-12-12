@@ -196,6 +196,7 @@ case "${command}" in
     seed_relay
     COMMUNITY_RELAY_URL=${COMMUNITY_RELAY_URL} pnpm --dir "${repo_root}" exec vitest run \
       --project unit \
+      --maxWorkers=1 \
       src/testing/relay-contract.test.ts \
       src/testing/relay-contract.docker.test.ts
     ;;

@@ -1,3 +1,5 @@
+LC-ARCH-028 current and legacy agent relay contracts MUST have separate bounded testing owners. The current helper budget shrinks after preserving the complete legacy body; the explicit compatibility config remains outside default unit collection.
+
 LC-SPEC-004 records the exact third-party patch as installation policy under patches/, not a copied Community component or a replacement first-party implementation. Published manifests continue to resolve registry packages; independently installed consumers require their own qualified installation policy or a released dependency fix.
 
 LC-SPEC-004 dependency workflow identity remains a bounded repository script, separate from protocol, materialization and component runtime. It reads workflow filenames only and rejects a legacy duplicate before application qualification.

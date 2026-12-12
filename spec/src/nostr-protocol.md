@@ -1,3 +1,12 @@
+For LC-UI-037 and LC-SPEC-004, live relay acceptance MUST follow the lean
+NIP-29 relay’s advertised capabilities after the user-approved retirement
+alignment. Agent observability, runtime snapshots and managed-agent provisioning
+MUST NOT be inferred from legacy protocol documents. The live contract MUST
+assert unavailable capabilities and reject managed provisioning without a
+publication. The complete legacy owner-isolation and encrypted-activity
+assertions MUST remain in a separate explicit loopback-only compatibility lane;
+that lane cannot qualify the current relay.
+
 LC-UI-040 transcript session fixtures MUST emit typed events and end-of-stored-
 events before subsequent live delivery, matching the production replay boundary.
 Real batching and signature verification MUST remain unchanged.

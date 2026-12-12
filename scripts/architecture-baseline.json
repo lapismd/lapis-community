@@ -7017,8 +7017,8 @@
       "justification": "Existing file above the new-file counted-line limit; do not grow"
     },
     "src/testing/agent-contract.docker.ts": {
-      "countedLines": 251,
-      "physicalLines": 253,
+      "countedLines": 71,
+      "physicalLines": 74,
       "forbiddenImportCount": 0
     },
     "src/testing/agent-conversation-fixture.ts": {

@@ -51,6 +51,14 @@ export default defineConfig(tableRequirements(), {
       ],
       rules: [
         {
+          pattern:
+            "^(?:vitest\\.legacy-agent\\.config\\.ts$|tests/legacy-agent-observability\\.test\\.ts$)",
+          chapters: [
+            "spec/src/spec-governance.md",
+            "spec/src/nostr-protocol.md",
+          ],
+        },
+        {
           pattern: "^patches/",
           chapters: ["spec/src/spec-governance.md", "spec/src/components.md"],
         },
@@ -90,6 +98,7 @@ export default defineConfig(tableRequirements(), {
         },
       ],
       protected: [
+        "^(?:vitest\\.legacy-agent\\.config\\.ts$|tests/legacy-agent-observability\\.test\\.ts$)",
         "^patches/",
         "^\\.github/workflows/[^/]+\\.ya?ml$",
         "^(?:package\\.json$|pnpm-(?:lock\\.yaml$|workspace\\.yaml$)|src/|dev/|deploy/|scripts/|docs/|\\.storybook/|vite(?:\\.community)?\\.config\\.ts$|tsconfig|AGENTS\\.md$|README\\.md$|spec-validator\\.config\\.mjs$)",

@@ -1,3 +1,5 @@
+LC-SPEC-004 current relay qualification MUST assert retired capabilities are unavailable; opt-in legacy observability collection cannot substitute for current Docker acceptance. Legacy URL admission rejects missing, remote, non-WebSocket and credential-bearing targets before collection.
+
 LC-SPEC-004 dependency workflow identity regression cases MUST run in the repository Vitest unit lane alongside registry tooling tests; standalone Node test execution does not establish that lane's acceptance.
 
 LC-SPEC-004 versioning onboarding retained from a superseded dependency candidate remains planned in DEFER-OPS-005. Its preserved source history does not authorize signed registry publication or generated PR writes; the one canonical dependency workflow and existing registry acceptance remain required.
