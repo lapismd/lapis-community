@@ -2114,7 +2114,7 @@
     await expect(
       await within(confirmation).findByRole("alert"),
     ).not.toHaveTextContent("RelayAuthClient");
-    await expect(confirmation).toBeVisible();
+    await waitFor(() => expect(confirmation).toBeVisible());
     await userEvent.click(
       within(confirmation).getByRole("button", { name: "Disconnect access" }),
     );

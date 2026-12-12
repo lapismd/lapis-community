@@ -1,3 +1,7 @@
+LC-UI-001 catalog acceptance retains complete release-person and avatar
+identity names, exact popup assertions and the public retained log-content
+contract. Full catalog and relay qualification remain separate required gates.
+
 LC-UI-001 Registry confirmations retain compact width and viewport bounds after
 finite entry. Media acceptance retains exact final fullscreen geometry and
 complete accessible profile labels. LC-ARCH-028 lowers extracted story budgets.

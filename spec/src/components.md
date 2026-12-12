@@ -1,3 +1,14 @@
+LC-UI-001 Repository log message ID copy controls MUST retain their full copy
+target and include the visible abbreviated ID, including its ellipsis, in the
+accessible name. Clipboard content and failure/copy feedback remain unchanged.
+
+LC-UI-001 Release People and avatar-picker actions MUST include all visible
+identity text, including monograms, role and handle, in their accessible names.
+Story queries retain complete conversation and profile names. LC-UI-049 Log
+collapse acceptance MUST follow Design Core's retained single content instance:
+assert hidden/inert content and the identical visible node after re-expansion.
+Popup checks retain exact assertions after their finite entry boundary.
+
 LC-UI-001 Agents toolbar actions MUST retain trailing alignment within the
 extracted toolbar owner. Mobile agent fixtures MUST expose their named shell
 bounds. Menu, contact-preview, confirmation and media-viewer acceptance MUST

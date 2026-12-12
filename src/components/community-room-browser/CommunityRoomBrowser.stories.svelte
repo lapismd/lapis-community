@@ -1,4 +1,5 @@
 <script module lang="ts">
+  import { expectStoryVisible } from "../story-visibility.js";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { expect, fn, userEvent, within } from "storybook/test";
   import CommunityRoomBrowser from "./CommunityRoomBrowser.svelte";
@@ -47,11 +48,11 @@
     const search = overlay.getByLabelText("Search rooms");
     const searchGroup = search.closest('[data-ui-part="input-group"]');
     await expect(searchGroup).not.toBeNull();
-    await expect(
+    await expectStoryVisible(
       within(searchGroup as HTMLElement).getByRole("button", {
         name: "Sort rooms by A to Z",
       }),
-    ).toBeVisible();
+    );
     await expect(
       overlay.getByRole("tab", { name: "All rooms" }),
     ).toHaveAttribute("data-state", "active");

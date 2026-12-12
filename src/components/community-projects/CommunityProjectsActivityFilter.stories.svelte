@@ -1,4 +1,5 @@
 <script module lang="ts">
+  import { expectStoryVisible } from "../story-visibility.js";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { expect, fn, userEvent, within } from "storybook/test";
 
@@ -33,9 +34,9 @@
     await expect(trigger).toHaveAttribute("aria-pressed", "false");
     await expect(trigger).toHaveAttribute("data-variant", "ghost");
     await userEvent.click(trigger);
-    await expect(
+    await expectStoryVisible(
       page.getByRole("heading", { name: "Filter activity" }),
-    ).toBeVisible();
+    );
     await expect(page.getByText("Kind 1621 work items")).toBeVisible();
     const tasks = page.getByRole("option", { name: /Tasks Kind 1621/u });
     const reviews = page.getByRole("option", { name: /Reviews Kind 1618/u });
@@ -45,9 +46,9 @@
     ).not.toBeNull();
     await userEvent.click(tasks);
     await expect(args.onChange).toHaveBeenCalledWith(["task"]);
-    await expect(
+    await expectStoryVisible(
       page.getByRole("heading", { name: "Filter activity" }),
-    ).toBeVisible();
+    );
     await expect(tasks).toHaveAttribute("data-checked", "");
     await userEvent.click(reviews);
     await expect(args.onChange).toHaveBeenCalledWith(["task", "review"]);

@@ -1,4 +1,5 @@
 <script module lang="ts">
+  import { expectStoryVisible } from "../story-visibility.js";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { expect, fn, userEvent, within } from "storybook/test";
 
@@ -73,11 +74,13 @@
       "I tested with roughly 8,000 notes. Index warm-up dominates, then responses stay comfortably interactive.",
     );
     await userEvent.click(
-      canvas.getByRole("button", { name: "Open profile for Ada Lovelace" }),
+      canvas.getByRole("button", {
+        name: "Open profile for Ada Lovelace: AL Ada Lovelace",
+      }),
     );
-    await expect(
+    await expectStoryVisible(
       within(document.body).getByRole("heading", { name: "Ada Lovelace" }),
-    ).toBeVisible();
+    );
   }}
 />
 

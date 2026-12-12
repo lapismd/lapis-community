@@ -1,3 +1,7 @@
+LC-ARCH-028 avatar fallback initials MUST live in their bounded component
+owner with characterization cases; the picker hotspot budget MUST decrease.
+Only changed component/story budgets are refreshed.
+
 LC-ARCH-028 Registry confirmation and release-disclosure story contracts have
 bounded owners; existing story hotspots MUST shrink rather than gain imports.
 

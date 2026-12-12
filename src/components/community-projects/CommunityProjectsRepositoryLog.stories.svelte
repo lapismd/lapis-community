@@ -186,11 +186,17 @@
     await userEvent.click(
       canvas.getByRole("button", { name: "Collapse Agent context column" }),
     );
-    expect(
-      canvas.queryByText("Merged both lanes and published the checkpoint."),
-    ).not.toBeInTheDocument();
+    const retainedContext = canvas.getByText(
+      "Merged both lanes and published the checkpoint.",
+    );
+    await expect(retainedContext).not.toBeVisible();
+    await expect(
+      retainedContext.closest('[data-ui-part="column-content"]'),
+    ).toHaveAttribute("inert");
     await userEvent.click(
-      canvas.getByRole("button", { name: "Expand Agent context column" }),
+      canvas.getByRole("button", {
+        name: "Expand Agent context column: Agent context 3",
+      }),
     );
     const promptEmphasis = canvas.getByText("merge the lanes");
     await expect(promptEmphasis).toBeVisible();
@@ -199,6 +205,9 @@
     await expect(
       canvas.getByText("Merged both lanes and published the checkpoint."),
     ).toBeVisible();
+    expect(
+      canvas.getByText("Merged both lanes and published the checkpoint."),
+    ).toBe(retainedContext);
     await expect(canvas.getByText("Incomplete")).toBeVisible();
     await expect(canvas.queryByText("secret tool arguments")).toBeNull();
     const changedFiles = await canvas.findByRole("region", {
@@ -230,9 +239,12 @@
       canvas.getByRole("group", { name: "File listing view mode" }),
     ).toBeVisible();
     await expect(await canvas.findByText("lanes.md")).toBeVisible();
-    await userEvent.click(canvas.getByRole("button", { name: "lanes.md" }), {
-      pointerEventsCheck: 0,
-    });
+    await userEvent.click(
+      canvas.getByRole("button", { name: "lanes.md +3 -1" }),
+      {
+        pointerEventsCheck: 0,
+      },
+    );
     await expect(
       canvas.getByRole("region", { name: "Column canvas" }),
     ).toBeVisible();
@@ -315,7 +327,9 @@
       canvas.getAllByRole("button", { name: /Copy full operation ID/ }).length,
     ).toBeGreaterThan(0);
     await expect(
-      canvas.getByRole("button", { name: `Copy full commit ID: ${merge}` }),
+      canvas.getByRole("button", {
+        name: `Copy full commit ID: ${merge}; ${merge.slice(0, 8)}…${merge.slice(-4)}`,
+      }),
     ).toBeVisible();
     const operationRow = operationGraph.querySelector<HTMLElement>(
       `[data-revision-id="${operation}"]`,

@@ -2955,13 +2955,13 @@
       "forbiddenImportCount": 0
     },
     "src/components/community-avatar-picker/CommunityAvatarPicker.stories.svelte": {
-      "countedLines": 26,
-      "physicalLines": 29,
+      "countedLines": 35,
+      "physicalLines": 38,
       "forbiddenImportCount": 0
     },
     "src/components/community-avatar-picker/CommunityAvatarPicker.svelte": {
-      "countedLines": 390,
-      "physicalLines": 395,
+      "countedLines": 382,
+      "physicalLines": 386,
       "forbiddenImportCount": 0,
       "kind": "legacy",
       "justification": "Existing file above the new-file counted-line limit; do not grow"
@@ -3747,8 +3747,8 @@
       "forbiddenImportCount": 0
     },
     "src/components/community-inbox/CommunityInboxResponsiveness.stories.svelte": {
-      "countedLines": 112,
-      "physicalLines": 117,
+      "countedLines": 122,
+      "physicalLines": 127,
       "forbiddenImportCount": 0
     },
     "src/components/community-inbox/CommunityInboxResponsivenessHarness.svelte": {
@@ -4465,8 +4465,8 @@
       "justification": "Existing file above the new-file counted-line limit; do not grow"
     },
     "src/components/community-projects/CommunityProjectsActivityFilter.stories.svelte": {
-      "countedLines": 71,
-      "physicalLines": 75,
+      "countedLines": 72,
+      "physicalLines": 76,
       "forbiddenImportCount": 0
     },
     "src/components/community-projects/CommunityProjectsActivityFilter.svelte": {
@@ -4690,8 +4690,8 @@
       "forbiddenImportCount": 0
     },
     "src/components/community-projects/CommunityProjectsRepositoryLog.stories.svelte": {
-      "countedLines": 343,
-      "physicalLines": 348,
+      "countedLines": 357,
+      "physicalLines": 362,
       "forbiddenImportCount": 0
     },
     "src/components/community-projects/CommunityProjectsRepositoryLog.svelte": {
@@ -4960,8 +4960,8 @@
       "forbiddenImportCount": 0
     },
     "src/components/community-projects/repository-log-review-story.ts": {
-      "countedLines": 38,
-      "physicalLines": 39,
+      "countedLines": 39,
+      "physicalLines": 40,
       "forbiddenImportCount": 0
     },
     "src/components/community-projects/repository-log-story-fixtures.ts": {
@@ -5089,13 +5089,13 @@
       "forbiddenImportCount": 0
     },
     "src/components/community-release-people/CommunityReleasePeople.stories.svelte": {
-      "countedLines": 119,
-      "physicalLines": 129,
+      "countedLines": 121,
+      "physicalLines": 131,
       "forbiddenImportCount": 0
     },
     "src/components/community-release-people/CommunityReleasePeople.svelte": {
-      "countedLines": 213,
-      "physicalLines": 239,
+      "countedLines": 218,
+      "physicalLines": 244,
       "forbiddenImportCount": 0
     },
     "src/components/community-release-people/model.test.ts": {
@@ -5181,8 +5181,8 @@
       "forbiddenImportCount": 0
     },
     "src/components/community-repository-branch-command/CommunityRepositoryBranchCommandTarget.stories.svelte": {
-      "countedLines": 60,
-      "physicalLines": 64,
+      "countedLines": 61,
+      "physicalLines": 65,
       "forbiddenImportCount": 0
     },
     "src/components/community-review-reference/commit-description.svelte.ts": {
@@ -5206,8 +5206,8 @@
       "forbiddenImportCount": 0
     },
     "src/components/community-room-browser/CommunityRoomBrowser.stories.svelte": {
-      "countedLines": 106,
-      "physicalLines": 107,
+      "countedLines": 107,
+      "physicalLines": 108,
       "forbiddenImportCount": 0
     },
     "src/components/community-room-browser/CommunityRoomBrowser.svelte": {
@@ -5582,8 +5582,8 @@
       "forbiddenImportCount": 0
     },
     "src/components/discussion-composer/DiscussionComposer.stories.svelte": {
-      "countedLines": 200,
-      "physicalLines": 207,
+      "countedLines": 203,
+      "physicalLines": 210,
       "forbiddenImportCount": 0
     },
     "src/components/discussion-composer/DiscussionComposer.svelte": {
@@ -7209,6 +7209,16 @@
     "src/components/registry-release-disclosure/release-disclosure-story-contracts.ts": {
       "countedLines": 31,
       "physicalLines": 33,
+      "forbiddenImportCount": 0
+    },
+    "src/components/community-avatar-picker/avatar-fallback.test.ts": {
+      "countedLines": 12,
+      "physicalLines": 13,
+      "forbiddenImportCount": 0
+    },
+    "src/components/community-avatar-picker/avatar-fallback.ts": {
+      "countedLines": 11,
+      "physicalLines": 11,
       "forbiddenImportCount": 0
     }
   }
