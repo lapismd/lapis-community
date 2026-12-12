@@ -1,3 +1,7 @@
+LC-UI-001 release-edit acceptance MUST retain status icons and option colors
+using complete control labels. Callback-draft inspection stays in its bounded
+contract owner and source catalog hotspots MUST shrink.
+
 LC-UI-001 registry discussion acceptance MUST use complete public profile
 labels and assert menu visibility after finite opening without changing publish,
 author-action or profile navigation outcomes.

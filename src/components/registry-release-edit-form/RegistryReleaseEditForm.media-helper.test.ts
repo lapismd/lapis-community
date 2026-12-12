@@ -1,3 +1,4 @@
+import { expectStoryVisible } from "../story-visibility.js";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 
 import { expectShaSplitButton } from "./RegistryReleaseEditForm.sha-helper.test.js";
@@ -86,15 +87,15 @@ export async function expectMediaTabChrome(
 }
 
 export async function openBannerMediaLightbox(canvas: Canvas): Promise<void> {
-  await userEvent.click(
-    canvas.getByRole("button", {
-      name: "Open Banner Light image preview",
-    }),
-  );
-  const mediaDialog = await within(document.body).findByRole("dialog", {
+  const trigger = canvas.getByRole("button", {
+    name: "Open Banner Light image preview",
+  });
+  const page = within(trigger.ownerDocument.body);
+  await userEvent.click(trigger);
+  const mediaDialog = await page.findByRole("dialog", {
     name: "Banner media viewer",
   });
-  await expect(mediaDialog).toBeVisible();
+  await expectStoryVisible(mediaDialog);
   await userEvent.click(
     within(mediaDialog).getByRole("button", {
       name: "Close media viewer",
@@ -102,7 +103,7 @@ export async function openBannerMediaLightbox(canvas: Canvas): Promise<void> {
   );
   await waitFor(() =>
     expect(
-      within(document.body).queryByRole("dialog", {
+      page.queryByRole("dialog", {
         name: "Banner media viewer",
       }),
     ).not.toBeInTheDocument(),
@@ -111,7 +112,9 @@ export async function openBannerMediaLightbox(canvas: Canvas): Promise<void> {
   await waitFor(() => {
     expect(screenshotsTab).not.toBeDisabled();
     expect(getComputedStyle(screenshotsTab).pointerEvents).not.toBe("none");
-    expect(getComputedStyle(document.body).pointerEvents).not.toBe("none");
+    expect(getComputedStyle(trigger.ownerDocument.body).pointerEvents).not.toBe(
+      "none",
+    );
   });
   await userEvent.click(screenshotsTab);
 }

@@ -1,3 +1,12 @@
+LC-UI-001 release evidence copy actions MUST include both the visible shortened
+identifier, including its ellipsis, and the exact full copy target in their
+accessible name. Resource identity, clipboard payload and verification stay strict.
+
+LC-UI-001 editor, account, profile and discussion acceptance MUST retain exact
+visible-state and geometry assertions after finite popup entry, query current
+public filter roles and full copy labels, and use the owned story document.
+Mobile toolbar fixtures MUST expose their own narrow application root.
+
 LC-UI-001 runtime edit actions MUST include their visible field value in the
 accessible name, including disabled cached snapshots. Catalog contracts retain
 exact public roles, complete avatar names and public reasoning/call parts. Popup

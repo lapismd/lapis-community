@@ -58,7 +58,7 @@
           {...props}
           type="button"
           class="registry-release-evidence-copy"
-          aria-label="Copy full {label}: {value}"
+          aria-label="Copy full {label}: {shortenId(value)}; {value}"
           data-copied={copied ? "" : undefined}
           data-copy-failed={failed ? "" : undefined}
           onclick={() => void copyValue()}

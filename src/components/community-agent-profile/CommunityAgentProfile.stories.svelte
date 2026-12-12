@@ -1,4 +1,6 @@
 <script module lang="ts">
+  import { playAvatarEditor } from "./profile-avatar-editor-story.js";
+  import { expectStoryVisible } from "../story-visibility.js";
   import * as profileControls from "./profile-story-controls.js";
   import { playProfileEditor } from "./profile-editor-story.js";
   import { profileActionFeedback } from "../../testing/profile-action-feedback.js";
@@ -62,29 +64,8 @@
   >{#snippet template()}<Harness screen="profile" />{/snippet}</Story
 >
 
-<Story
-  name="Avatar edit affordance"
-  play={async ({ canvas, canvasElement }) => {
-    const editAgent = canvas.getByRole("button", {
-      name: "Edit Research",
-      exact: true,
-    });
-    await expect(
-      canvas.queryByText("Edit agent", { exact: true }),
-    ).not.toBeInTheDocument();
-    await expect(
-      canvas.getByRole("img", { name: "Research, Online" }),
-    ).toHaveAttribute("data-shape", "rounded");
-    const overlay = editAgent.querySelector(".agent-profile__name-edit-icon");
-    await expect(overlay).toBeInTheDocument();
-    await userEvent.click(editAgent);
-    const body = within(canvasElement.ownerDocument.body);
-    const dialog = body.getByRole("dialog", { name: "Edit agent" });
-    await expect(dialog).toBeVisible();
-    await userEvent.click(
-      within(dialog).getByRole("button", { name: "Cancel" }),
-    );
-  }}>{#snippet template()}<Harness screen="profile" />{/snippet}</Story
+<Story name="Avatar edit affordance" play={playAvatarEditor}
+  >{#snippet template()}<Harness screen="profile" />{/snippet}</Story
 >
 
 <Story
@@ -107,10 +88,11 @@
   name="Runtime defaults"
   play={async ({ canvas, canvasElement }) => {
     await userEvent.click(canvas.getByRole("tab", { name: "Runtime" }));
-    await expect(canvas.getByText("local-workspace")).toBeVisible();
-    const copyBootstrap = canvas.getByRole("button", {
-      name: `Copy full bootstrap revision: ${storyBootstrapRevision}`,
-    });
+    await expectStoryVisible(canvas.getByText("local-workspace"));
+    const copyBootstrap = profileControls.bootstrapCopyButton(
+      canvas,
+      storyBootstrapRevision,
+    );
     await expect(copyBootstrap).toHaveTextContent("a5b62844…7e18");
     await expect(
       canvas.queryByText(storyBootstrapRevision),
@@ -141,9 +123,9 @@
         Reflect.deleteProperty(globalThis.navigator, "clipboard");
       }
     }
-    await expect(
+    await expectStoryVisible(
       canvas.getByRole("button", { name: "Refresh runtime details" }),
-    ).toBeVisible();
+    );
     await expect(
       getComputedStyle(
         canvas.getByText(
@@ -154,50 +136,50 @@
     const runtimeDefaults = canvasElement.querySelector(
       `[data-ui-part="runtime-defaults"]`,
     );
-    await expect(runtimeDefaults).toBeVisible();
-    await expect(canvas.getByText("Agent configuration")).toBeVisible();
-    await expect(canvas.getByText("Workers (shared)")).toBeVisible();
-    await expect(canvas.getByText("Worker RAM (shared)")).toBeVisible();
-    await expect(canvas.getByText("8.0 MiB")).toBeVisible();
-    await expect(canvas.getByText("Partial sample")).toBeVisible();
-    await expect(canvas.getByText("Saved memory candidates")).toBeVisible();
-    await expect(canvas.getByText("Agent harness")).toBeVisible();
-    await expect(canvas.getByText("Model")).toBeVisible();
-    await expect(canvas.getByText("Thinking")).toBeVisible();
+    await expectStoryVisible(runtimeDefaults);
+    await expectStoryVisible(canvas.getByText("Agent configuration"));
+    await expectStoryVisible(canvas.getByText("Workers (shared)"));
+    await expectStoryVisible(canvas.getByText("Worker RAM (shared)"));
+    await expectStoryVisible(canvas.getByText("8.0 MiB"));
+    await expectStoryVisible(canvas.getByText("Partial sample"));
+    await expectStoryVisible(canvas.getByText("Saved memory candidates"));
+    await expectStoryVisible(canvas.getByText("Agent harness"));
+    await expectStoryVisible(canvas.getByText("Model"));
+    await expectStoryVisible(canvas.getByText("Thinking"));
     const tools = canvasElement.querySelector(`[data-ui-part="runtime-tools"]`);
-    await expect(tools).toBeVisible();
+    await expectStoryVisible(tools);
     await expect(getComputedStyle(tools!).borderTopWidth).toBe("1px");
     await expect(
       canvas.queryByText("Edit agent", { exact: true }),
     ).not.toBeInTheDocument();
     const body = within(canvasElement.ownerDocument.body);
-    await userEvent.click(canvas.getByRole("button", { name: "Edit model" }));
+    await userEvent.click(profileControls.runtimeModelButton(canvas, "GPT-6"));
     const dialog = body.getByRole("dialog", { name: "Edit agent" });
-    await expect(
+    await expectStoryVisible(
       within(dialog).getByText("AI configuration", { exact: true }),
-    ).toBeVisible();
-    await expect(
+    );
+    await expectStoryVisible(
       within(dialog).getByRole("tab", { name: "Use harness defaults" }),
-    ).toBeVisible();
-    await expect(within(dialog).getByText("Harness")).toBeVisible();
-    await expect(within(dialog).getByText("Codex")).toBeVisible();
-    await expect(within(dialog).getByText("GPT-6")).toBeVisible();
+    );
+    await expectStoryVisible(within(dialog).getByText("Harness"));
+    await expectStoryVisible(within(dialog).getByText("Codex"));
+    await expectStoryVisible(within(dialog).getByText("GPT-6"));
     await userEvent.click(
       within(dialog).getByRole("tab", { name: "Customize for this agent" }),
     );
-    await expect(
+    await expectStoryVisible(
       within(dialog).getByRole("combobox", { name: "Search models" }),
-    ).toBeVisible();
+    );
     await userEvent.click(
       within(dialog).getByRole("button", { name: "Save changes" }),
     );
-    await expect(canvas.getByText("Runtime defaults saved")).toBeVisible();
+    await expectStoryVisible(canvas.getByText("Runtime defaults saved"));
     const toolsTrigger = canvas.getByRole("button", { name: "Tools" });
     await waitFor(() =>
       expect(getComputedStyle(toolsTrigger).pointerEvents).not.toBe("none"),
     );
     await userEvent.click(toolsTrigger);
-    await expect(canvas.getByText("relay.issues.create")).toBeVisible();
+    await expectStoryVisible(canvas.getByText("relay.issues.create"));
   }}>{#snippet template()}<Harness screen="profile" />{/snippet}</Story
 >
 
@@ -205,62 +187,62 @@
   name="Memory review"
   play={async ({ canvas, canvasElement }) => {
     await userEvent.click(canvas.getByRole("tab", { name: "Memories" }));
-    await expect(
+    await expectStoryVisible(
       canvas.getByRole("button", { name: "Filter memories" }),
-    ).toBeVisible();
+    );
     await userEvent.click(
       canvas.getByRole("button", { name: "Filter memories" }),
     );
     await expect(
       canvas.queryByRole("button", { name: "Search" }),
     ).not.toBeInTheDocument();
-    await expect(
-      canvas.getByRole("button", { name: "Choose memory channel" }),
-    ).toBeVisible();
-    await expect(
-      canvas.getByRole("button", { name: "Choose memory status" }),
-    ).toBeVisible();
+    await expectStoryVisible(
+      canvas.getByRole("button", { name: "Choose memory channel: #general" }),
+    );
+    await expectStoryVisible(
+      canvas.getByRole("button", {
+        name: "Choose memory status: Needs review",
+      }),
+    );
     const body = within(canvasElement.ownerDocument.body);
     await expect(
-      canvas.queryByRole("combobox", { name: "Choose memory channel" }),
+      canvas.queryByRole("combobox", {
+        name: "Choose memory channel: #general",
+      }),
     ).not.toBeInTheDocument();
     await userEvent.click(
-      canvas.getByRole("button", { name: "Choose memory channel" }),
+      canvas.getByRole("button", { name: "Choose memory channel: #general" }),
     );
-    await expect(body.getByPlaceholderText("Search channels...")).toBeVisible();
-    await expect(
-      body
-        .getAllByText("#general")
-        .find((node) =>
-          node.classList.contains("ui-filter-command-picker__item-label"),
-        ),
-    ).toBeVisible();
+    await expectStoryVisible(body.getByPlaceholderText("Search channels..."));
+    await expectStoryVisible(
+      body.getByRole("option", { name: "#general Public channel" }),
+    );
     await userEvent.keyboard("{Escape}");
     await userEvent.click(
-      canvas.getByRole("button", { name: "Choose memory status" }),
+      canvas.getByRole("button", {
+        name: "Choose memory status: Needs review",
+      }),
     );
-    await expect(body.getByPlaceholderText("Search statuses...")).toBeVisible();
-    await expect(
-      body
-        .getAllByText("Needs review")
-        .find((node) =>
-          node.classList.contains("ui-filter-command-picker__item-label"),
-        ),
-    ).toBeVisible();
+    await expectStoryVisible(body.getByPlaceholderText("Search statuses..."));
+    await expectStoryVisible(
+      body.getByRole("option", {
+        name: "Needs review Awaiting owner decision",
+      }),
+    );
     await userEvent.keyboard("{Escape}");
     await userEvent.type(
       canvas.getByRole("searchbox", { name: "Search memories" }),
       "release",
     );
     await waitFor(() => {
-      expect(
+      expectStoryVisible(
         canvas.getByText("Summaries should lead with release blockers."),
-      ).toBeVisible();
+      );
     });
     const evidence = canvas.getByText("Evidence (1)").closest("summary");
-    await expect(evidence?.querySelector("svg")).toBeVisible();
+    await expectStoryVisible(evidence?.querySelector("svg"));
     await userEvent.click(canvas.getByText("Evidence (1)"));
-    await expect(canvas.getByText(/^aaaaaaaaaaaa/u)).toBeVisible();
+    await expectStoryVisible(canvas.getByText(/^aaaaaaaaaaaa/u));
     const reviewActions = canvas.getByRole("group", {
       name: "Review preference memory",
     });
@@ -268,7 +250,7 @@
     await userEvent.click(
       within(reviewActions).getByRole("button", { name: "Approve" }),
     );
-    await expect(canvas.getByText("Memory approved")).toBeVisible();
+    await expectStoryVisible(canvas.getByText("Memory approved"));
     await expect(
       canvas.queryByText("Summaries should lead with release blockers."),
     ).not.toBeInTheDocument();
@@ -292,11 +274,11 @@
       name: "Search channels",
     });
     await waitFor(() => expect(picker).toHaveFocus());
-    await expect(
+    await expectStoryVisible(
       dialog.querySelector(
         '[data-ui-component="command-view"][data-ui-part="root"]',
       ),
-    ).toBeVisible();
+    );
     await expect(
       within(dialog).getByRole("button", {
         name: "Add to channel",
@@ -304,15 +286,13 @@
       }),
     ).toBeDisabled();
     await userEvent.type(picker, "missing");
-    await expect(
-      within(dialog).getByText("No matching channels."),
-    ).toBeVisible();
+    await expectStoryVisible(within(dialog).getByText("No matching channels."));
     await userEvent.clear(picker);
     await userEvent.type(picker, "support");
     await userEvent.keyboard("{ArrowDown}{Enter}");
-    await expect(
+    await expectStoryVisible(
       within(dialog).getByText("Selected channel: #support"),
-    ).toBeVisible();
+    );
     await expect(
       within(dialog).getByRole("button", {
         name: "Add to channel",
@@ -322,9 +302,9 @@
     await userEvent.click(
       within(dialog).getByRole("button", { name: "Copy public key" }),
     );
-    await expect(
+    await expectStoryVisible(
       within(dialog).getByRole("button", { name: "Copied", exact: true }),
-    ).toBeVisible();
+    );
     const close = within(dialog).getByRole("button", {
       name: "Close add agent dialog",
     });
@@ -396,9 +376,9 @@
       "support",
     );
     await userEvent.keyboard("{ArrowDown}{Enter}");
-    await expect(
+    await expectStoryVisible(
       within(dialog).getByText("Selected channel: #support"),
-    ).toBeVisible();
+    );
     await userEvent.click(
       within(dialog).getByRole("button", {
         name: "Add to channel",
@@ -420,24 +400,22 @@
         getComputedStyle(canvasElement.ownerDocument.body).pointerEvents,
       ).not.toBe("none");
     });
-    await expect(
+    await expectStoryVisible(
       canvas.getByRole("button", { name: "Open #support", exact: true }),
-    ).toBeVisible();
+    );
     await userEvent.click(
       canvas.getByRole("button", { name: "Actions for support" }),
     );
-    await expect(
-      body.getByRole("menu").getBoundingClientRect().width,
-    ).toBeGreaterThanOrEqual(190);
+    await profileControls.expectChannelMenuWidth(body);
     await userEvent.click(
       body.getByRole("menuitem", { name: "Remove", exact: true }),
     );
     dialog = body.getByRole("alertdialog");
-    await expect(
+    await expectStoryVisible(
       within(dialog).getByRole("heading", {
         name: "Remove Research from support?",
       }),
-    ).toBeVisible();
+    );
     await userEvent.click(
       within(dialog).getByRole("button", { name: "Cancel" }),
     );
@@ -447,9 +425,9 @@
         getComputedStyle(canvasElement.ownerDocument.body).pointerEvents,
       ).not.toBe("none");
     });
-    await expect(
+    await expectStoryVisible(
       canvas.getByRole("button", { name: "Open #support", exact: true }),
-    ).toBeVisible();
+    );
     await userEvent.click(
       canvas.getByRole("button", { name: "Actions for support" }),
     );
@@ -545,13 +523,13 @@
       { name: "Add agent to channel" },
     );
     const room = within(dialog).getByRole("option", { name: /^support/u });
-    await expect(
+    await expectStoryVisible(
       room.querySelector('[data-ui-part="project-channel-icon"]'),
-    ).toBeVisible();
+    );
     await userEvent.click(room);
-    await expect(
+    await expectStoryVisible(
       within(dialog).getByText("Selected channel: #support"),
-    ).toBeVisible();
+    );
     await userEvent.click(
       within(dialog).getByRole("button", { name: "Close add agent dialog" }),
     );

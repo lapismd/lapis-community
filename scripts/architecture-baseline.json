@@ -1604,8 +1604,8 @@
       "forbiddenImportCount": 0
     },
     "src/components/community-account-settings/CommunityAccountSettings.stories.svelte": {
-      "countedLines": 313,
-      "physicalLines": 325,
+      "countedLines": 314,
+      "physicalLines": 326,
       "forbiddenImportCount": 0
     },
     "src/components/community-account-settings/CommunityAccountSettings.svelte": {
@@ -2201,8 +2201,8 @@
       "forbiddenImportCount": 0
     },
     "src/components/community-agent-editor/CommunityAgentEditorDialog.stories.svelte": {
-      "countedLines": 214,
-      "physicalLines": 221,
+      "countedLines": 215,
+      "physicalLines": 222,
       "forbiddenImportCount": 0
     },
     "src/components/community-agent-editor/CommunityAgentEditorDialog.svelte": {
@@ -2268,8 +2268,8 @@
       "forbiddenImportCount": 0
     },
     "src/components/community-agent-profile/CommunityAgentProfile.stories.svelte": {
-      "countedLines": 554,
-      "physicalLines": 564,
+      "countedLines": 532,
+      "physicalLines": 542,
       "forbiddenImportCount": 0,
       "kind": "legacy",
       "justification": "Existing file above the new-file counted-line limit; do not grow"
@@ -2302,8 +2302,8 @@
       "forbiddenImportCount": 0
     },
     "src/components/community-agent-profile/profile-editor-story.ts": {
-      "countedLines": 39,
-      "physicalLines": 40,
+      "countedLines": 40,
+      "physicalLines": 41,
       "forbiddenImportCount": 0
     },
     "src/components/community-agent-profile/RuntimeSnapshotStoryHarness.svelte": {
@@ -2352,8 +2352,8 @@
       "forbiddenImportCount": 0
     },
     "src/components/community-agents/CommunityAgents.stories.svelte": {
-      "countedLines": 655,
-      "physicalLines": 656,
+      "countedLines": 604,
+      "physicalLines": 605,
       "forbiddenImportCount": 0,
       "kind": "legacy",
       "justification": "Existing file above the new-file counted-line limit; do not grow"
@@ -2533,8 +2533,8 @@
       "forbiddenImportCount": 0
     },
     "src/components/community-application/CommunityAgentsMobileToolbar.stories.svelte": {
-      "countedLines": 70,
-      "physicalLines": 75,
+      "countedLines": 73,
+      "physicalLines": 78,
       "forbiddenImportCount": 0
     },
     "src/components/community-application/CommunityApplication.stories.helpers.ts": {
@@ -3650,8 +3650,8 @@
       "forbiddenImportCount": 0
     },
     "src/components/community-emoji-picker/CommunityEmojiPicker.stories.svelte": {
-      "countedLines": 95,
-      "physicalLines": 100,
+      "countedLines": 100,
+      "physicalLines": 105,
       "forbiddenImportCount": 0
     },
     "src/components/community-emoji-picker/CommunityEmojiPicker.svelte": {
@@ -4016,8 +4016,8 @@
       "forbiddenImportCount": 0
     },
     "src/components/community-message/CommunityMessage.stories.svelte": {
-      "countedLines": 276,
-      "physicalLines": 295,
+      "countedLines": 277,
+      "physicalLines": 296,
       "forbiddenImportCount": 0
     },
     "src/components/community-message/CommunityMessage.svelte": {
@@ -5079,8 +5079,8 @@
       "forbiddenImportCount": 0
     },
     "src/components/community-relay-settings/CommunityRelaySettings.stories.svelte": {
-      "countedLines": 112,
-      "physicalLines": 117,
+      "countedLines": 113,
+      "physicalLines": 118,
       "forbiddenImportCount": 0
     },
     "src/components/community-relay-settings/CommunityRelaySettings.svelte": {
@@ -5171,8 +5171,8 @@
       "forbiddenImportCount": 0
     },
     "src/components/community-repository-branch-command/CommunityRepositoryBranchCommand.stories.svelte": {
-      "countedLines": 122,
-      "physicalLines": 127,
+      "countedLines": 123,
+      "physicalLines": 128,
       "forbiddenImportCount": 0
     },
     "src/components/community-repository-branch-command/CommunityRepositoryBranchCommand.svelte": {
@@ -5621,8 +5621,8 @@
       "justification": "Existing file above the new-file counted-line limit; do not grow"
     },
     "src/components/discussion-post/DiscussionPost.stories.svelte": {
-      "countedLines": 106,
-      "physicalLines": 115,
+      "countedLines": 107,
+      "physicalLines": 116,
       "forbiddenImportCount": 0
     },
     "src/components/discussion-post/DiscussionPost.svelte": {
@@ -5982,13 +5982,13 @@
       "forbiddenImportCount": 0
     },
     "src/components/registry-release-edit-form/RegistryReleaseEditForm.control-helper.test.ts": {
-      "countedLines": 130,
-      "physicalLines": 141,
+      "countedLines": 140,
+      "physicalLines": 152,
       "forbiddenImportCount": 0
     },
     "src/components/registry-release-edit-form/RegistryReleaseEditForm.media-helper.test.ts": {
-      "countedLines": 156,
-      "physicalLines": 162,
+      "countedLines": 159,
+      "physicalLines": 165,
       "forbiddenImportCount": 0
     },
     "src/components/registry-release-edit-form/RegistryReleaseEditForm.sha-helper.test.ts": {
@@ -5997,13 +5997,13 @@
       "forbiddenImportCount": 0
     },
     "src/components/registry-release-edit-form/RegistryReleaseEditForm.stories-helper.test.ts": {
-      "countedLines": 419,
-      "physicalLines": 430,
+      "countedLines": 421,
+      "physicalLines": 432,
       "forbiddenImportCount": 0
     },
     "src/components/registry-release-edit-form/RegistryReleaseEditForm.stories.svelte": {
-      "countedLines": 331,
-      "physicalLines": 342,
+      "countedLines": 326,
+      "physicalLines": 336,
       "forbiddenImportCount": 0
     },
     "src/components/registry-release-edit-form/RegistryReleaseEditForm.svelte": {
@@ -7172,8 +7172,8 @@
       "forbiddenImportCount": 0
     },
     "src/components/community-agent-profile/profile-story-controls.ts": {
-      "countedLines": 7,
-      "physicalLines": 10,
+      "countedLines": 28,
+      "physicalLines": 32,
       "forbiddenImportCount": 0
     },
     "src/components/discussion-composer/DiscussionComposerIdentity.svelte": {
@@ -7224,6 +7224,16 @@
     "src/components/community-projects/project-github-manager-story.ts": {
       "countedLines": 12,
       "physicalLines": 13,
+      "forbiddenImportCount": 0
+    },
+    "src/components/community-agent-profile/profile-avatar-editor-story.ts": {
+      "countedLines": 27,
+      "physicalLines": 28,
+      "forbiddenImportCount": 0
+    },
+    "src/components/community-agents/agent-create-story.ts": {
+      "countedLines": 60,
+      "physicalLines": 61,
       "forbiddenImportCount": 0
     }
   }

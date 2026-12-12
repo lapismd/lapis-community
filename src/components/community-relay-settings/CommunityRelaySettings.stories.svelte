@@ -1,4 +1,5 @@
 <script module lang="ts">
+  import { expectStoryVisible } from "../story-visibility.js";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { expect, fn, userEvent, within } from "storybook/test";
 
@@ -58,9 +59,9 @@
   }}
   play={async ({ canvasElement, args }) => {
     const overlay = within(canvasElement.ownerDocument.body);
-    await expect(
+    await expectStoryVisible(
       overlay.getByText("Using a saved override.", { exact: false }),
-    ).toBeVisible();
+    );
     await userEvent.click(
       overlay.getByRole("button", { name: "Use app default" }),
     );

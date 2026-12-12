@@ -1,4 +1,5 @@
 <script module lang="ts">
+  import { expectStoryVisible } from "../story-visibility.js";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 
@@ -78,12 +79,12 @@
     await expect(messageCanvas.getByText("release is ready").tagName).toBe(
       "STRONG",
     );
-    await expect(
+    await expectStoryVisible(
       messageCanvas.getByRole("img", { name: ":lapis:" }),
-    ).toBeVisible();
-    await expect(
+    );
+    await expectStoryVisible(
       messageCanvas.getByRole("button", { name: "Reveal spoiler" }),
-    ).toBeVisible();
+    );
     await expect(getComputedStyle(avatar).cursor).toBe("pointer");
     await expect(
       messageCanvas.queryByRole("button", { name: "React with 👍" }),
@@ -96,7 +97,7 @@
     await expect(addReaction).not.toBeVisible();
 
     await userEvent.hover(message);
-    await waitFor(() => expect(addReaction).toBeVisible());
+    await waitFor(() => expectStoryVisible(addReaction));
     const actions = messageCanvas.getByRole("group", {
       name: "Actions for Ben Stone's message",
     });
@@ -112,7 +113,7 @@
     await userEvent.unhover(message);
     await userEvent.hover(reply);
     await new Promise((resolve) => setTimeout(resolve, 180));
-    await expect(addReaction).toBeVisible();
+    await expectStoryVisible(addReaction);
     await userEvent.click(reply);
     await expect(args.onReply).toHaveBeenCalledWith("message-release");
     await expect(args.onOpenThread).not.toHaveBeenCalled();
@@ -135,7 +136,7 @@
     const adaPreview = await page.findByRole("group", {
       name: "Ada Lovelace contact preview",
     });
-    await expect(adaPreview).toBeVisible();
+    await expectStoryVisible(adaPreview);
     await userEvent.unhover(ada);
     const replyCount = messageCanvas.getByRole("button", {
       name: "8 replies · last reply 4 minutes ago",
@@ -174,8 +175,8 @@
     });
     const menu = copyEvent.closest<HTMLElement>('[role="menu"]');
     await expect(menu).not.toBeNull();
-    await expect(menu!.getBoundingClientRect().width).toBeGreaterThanOrEqual(
-      216,
+    await waitFor(() =>
+      expect(menu!.getBoundingClientRect().width).toBeGreaterThanOrEqual(216),
     );
     await userEvent.click(copyEvent);
     await expect(args.onCopyEvent).toHaveBeenCalledWith("message-release");

@@ -1,4 +1,5 @@
 <script module lang="ts">
+  import { expectStoryVisible } from "../story-visibility.js";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 
@@ -49,7 +50,7 @@
       canvas.getByRole("combobox", { name: "Repository branch" }),
     );
     const title = page.getByRole("heading", { name: "Switch branches" });
-    await expect(title).toBeVisible();
+    await expectStoryVisible(title);
     await expect(
       Number.parseFloat(getComputedStyle(title).fontWeight),
     ).toBeGreaterThanOrEqual(700);
@@ -71,11 +72,11 @@
       "aria-selected",
       "true",
     );
-    await expect(page.getByRole("option", { name: "main" })).toBeVisible();
-    await expect(
+    await expectStoryVisible(page.getByRole("option", { name: "main" }));
+    await expectStoryVisible(
       page.getByRole("option", { name: "feature/files" }),
-    ).toBeVisible();
-    await expect(page.getByText("default")).toBeVisible();
+    );
+    await expectStoryVisible(page.getByText("default"));
     await expect(
       page.queryByRole("option", { name: "jj-sync/scope/replica" }),
     ).toBeNull();
@@ -84,14 +85,14 @@
       "aria-selected",
       "true",
     );
-    await expect(
+    await expectStoryVisible(
       page.getByRole("option", { name: "jj-sync/scope/replica" }),
-    ).toBeVisible();
+    );
     await userEvent.click(page.getByRole("tab", { name: "Branches" }));
     await userEvent.type(search, "feature");
-    await expect(
+    await expectStoryVisible(
       page.getByRole("option", { name: "feature/files" }),
-    ).toBeVisible();
+    );
     await expect(page.queryByRole("option", { name: "main" })).toBeNull();
     await userEvent.click(page.getByRole("option", { name: "feature/files" }));
     await expect(args.onSelectBranch).toHaveBeenCalledWith("feature/files");
@@ -119,9 +120,9 @@
       "aria-selected",
       "true",
     );
-    await expect(
+    await expectStoryVisible(
       page.getByRole("option", { name: "jj-sync/scope/replica" }),
-    ).toBeVisible();
+    );
     await expect(page.queryByRole("option", { name: "main" })).toBeNull();
   }}
 />

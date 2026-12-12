@@ -1,4 +1,5 @@
 <script module lang="ts">
+  import { expectStoryVisible } from "../story-visibility.js";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 
@@ -41,9 +42,9 @@
     const post = canvas.getByRole("article");
     const page = within(post.ownerDocument.body);
     await expect(getComputedStyle(post).borderRadius).not.toBe("0px");
-    await expect(
+    await expectStoryVisible(
       canvas.getByText(/The local inference path is working well/u),
-    ).toBeVisible();
+    );
     const existingReaction = canvas.getByRole("button", {
       name: "4 reactions with 👍",
     });
@@ -51,7 +52,7 @@
     await userEvent.click(existingReaction);
     await expect(args.onReact).toHaveBeenCalledWith(recentPost, "👍");
 
-    const timestamp = canvas.getByRole("link", { name: "Link to post 2" });
+    const timestamp = canvas.getByRole("link", { name: /^Link to post 2: /u });
     await expect(timestamp).toHaveTextContent(/minutes? ago/u);
     await expect(timestamp).toHaveAttribute(
       "title",
@@ -64,7 +65,7 @@
     const avatar = canvas.getByRole("button", {
       name: /^View Ben Stone's profile(?:: .*)?$/u,
     });
-    await expect(avatar).toBeVisible();
+    await expectStoryVisible(avatar);
 
     await userEvent.click(
       canvas.getByRole("button", { name: "React to post 2" }),
@@ -94,22 +95,22 @@
     const page = within(canvasElement.ownerDocument.body);
     const post = canvas.getByRole("article");
     const view = within(post);
-    await expect(view.getByText("(edited)")).toBeVisible();
+    await expectStoryVisible(view.getByText("(edited)"));
     const moreActions = view.getByRole("button", {
       name: "More actions for post 2",
     });
     moreActions.focus();
-    await waitFor(() => expect(moreActions).toBeVisible());
+    await waitFor(() => expectStoryVisible(moreActions));
 
     await userEvent.click(moreActions);
-    await expect(
+    await expectStoryVisible(
       await page.findByRole("menuitem", { name: "Edit message" }),
-    ).toBeVisible();
-    await expect(
+    );
+    await expectStoryVisible(
       page.getByRole("menuitem", { name: "Report message" }),
-    ).toBeVisible();
-    await expect(
+    );
+    await expectStoryVisible(
       page.getByRole("menuitem", { name: "Delete message" }),
-    ).toBeVisible();
+    );
   }}
 />

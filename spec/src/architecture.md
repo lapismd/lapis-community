@@ -1,3 +1,7 @@
+LC-ARCH-028 managed-agent creation and avatar-editor acceptance MUST have
+bounded catalog owners; extracted directory/profile story hotspots MUST shrink.
+Only affected path budgets refresh.
+
 LC-ARCH-028 runtime field naming stays in its bounded component owner. Catalog
 contracts retain bounded owners and refresh only affected path budgets; no
 oversized hotspot grows during public-role and readiness repairs.
