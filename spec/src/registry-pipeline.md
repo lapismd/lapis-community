@@ -1,3 +1,6 @@
+LC-UI-038 dialog geometry and LC-UI-001 asynchronous room-error acceptance
+retain exact assertions after their public render boundary; no deadline grows.
+
 LC-UI-038 identity acceptance MUST query complete independent avatar and
 mention names while retaining callbacks, geometry and dismissal. LC-ARCH-028
 records only affected path budgets and lowers extracted contract hotspots.

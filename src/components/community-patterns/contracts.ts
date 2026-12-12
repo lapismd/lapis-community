@@ -18,6 +18,13 @@ export const contracts = {
       trigger = body.getByRole("button", { name: "Edit record" });
     await userEvent.click(trigger);
     const dialog = body.getByRole("dialog", { name: "Edit record" });
+    const close = within(dialog).getByRole("button", { name: "Close" });
+    await waitFor(() => {
+      expect(close.getBoundingClientRect().width).toBe(32);
+      expect(close.querySelector("svg")!.getBoundingClientRect().width).toBe(
+        16,
+      );
+    });
     const scroll = dialog.querySelector<HTMLElement>(
       '[data-ui-part="scroll-area-viewport"]',
     )!;
@@ -29,9 +36,6 @@ export const contracts = {
     scroll.scrollTop = scroll.scrollHeight;
     await waitFor(() => expect(scroll.scrollTop).toBeGreaterThan(0));
     expect(footer.getBoundingClientRect().y).toBeCloseTo(y, 0);
-    const close = within(dialog).getByRole("button", { name: "Close" });
-    expect(close.getBoundingClientRect().width).toBe(32);
-    expect(close.querySelector("svg")!.getBoundingClientRect().width).toBe(16);
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(trigger).toHaveFocus());
   },

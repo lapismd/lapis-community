@@ -4142,8 +4142,8 @@
       "forbiddenImportCount": 0
     },
     "src/components/community-patterns/contracts.ts": {
-      "countedLines": 203,
-      "physicalLines": 203,
+      "countedLines": 207,
+      "physicalLines": 207,
       "forbiddenImportCount": 0
     },
     "src/components/community-patterns/Dialog.stories.svelte": {
@@ -5223,8 +5223,8 @@
       "forbiddenImportCount": 0
     },
     "src/components/community-room-editor/CommunityRoomEditor.stories.svelte": {
-      "countedLines": 87,
-      "physicalLines": 89,
+      "countedLines": 86,
+      "physicalLines": 88,
       "forbiddenImportCount": 0
     },
     "src/components/community-room-editor/CommunityRoomEditor.svelte": {

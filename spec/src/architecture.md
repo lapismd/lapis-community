@@ -1,3 +1,6 @@
+LC-ARCH-028 dialog and room-editor acceptance remain within their bounded
+contract and catalog owners; only those measured path budgets change.
+
 LC-ARCH-028 signer-toast navigation acceptance lives in its bounded testing
 owner and lowers the application-story hotspot budget.
 

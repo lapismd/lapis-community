@@ -1,3 +1,8 @@
+LC-UI-038 dialog acceptance MUST measure final opening geometry before
+scroll/footer checks while retaining the exact 32px close target, 16px icon and
+focus restoration. LC-UI-001 room-editor failure acceptance MUST await the
+visible asynchronous relay error without changing its message or field checks.
+
 LC-UI-040 reconnect-toast acceptance MUST wait for the owned connected shell
 and its portaled toast within the existing 15-second startup budget. Dismissal
 checks MUST query the real document-owned toast through navigation.
