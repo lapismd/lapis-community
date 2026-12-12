@@ -92,7 +92,7 @@
     const contactPreview = await within(
       canvasElement.ownerDocument.body,
     ).findByRole("group", { name: "Ada Lovelace contact preview" });
-    await expect(contactPreview).toBeVisible();
+    await waitFor(() => expect(contactPreview).toBeVisible());
     await expect(
       within(contactPreview).getByRole("button", {
         name: "Message Ada Lovelace",
@@ -105,7 +105,7 @@
     ).toBeVisible();
     await userEvent.click(
       within(contactPreview).getByRole("button", {
-        name: "Open Ada Lovelace's profile",
+        name: "Open profile: AL Ada Lovelace @ada",
       }),
     );
     await expect(args.onOpenProfile).toHaveBeenCalledWith(

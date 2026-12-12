@@ -1,4 +1,5 @@
 <script module lang="ts">
+  import { expectCompactConfirmation } from "./registry-confirmation-story-contract.js";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { expect, userEvent, waitFor, within } from "storybook/test";
 
@@ -409,11 +410,7 @@
     const dialog = page.getByRole("alertdialog", {
       name: "Install historical release?",
     });
-    await expect(dialog).toBeVisible();
-    await expect(dialog.getBoundingClientRect().width).toBeLessThanOrEqual(448);
-    await expect(dialog.getBoundingClientRect().width).toBeLessThan(
-      canvasElement.ownerDocument.documentElement.clientWidth,
-    );
+    await expectCompactConfirmation(dialog, canvasElement.ownerDocument);
     await expect(
       page.getByText(/current trusted release is 1\.4\.0/u),
     ).toBeVisible();
@@ -482,16 +479,10 @@
       await canvas.findByRole("button", { name: "Reset trust history" }),
     );
     const page = within(canvasElement.ownerDocument.body);
-    await expect(
-      page.getByRole("alertdialog", { name: "Reset Registry trust history?" }),
-    ).toBeVisible();
     const dialog = page.getByRole("alertdialog", {
       name: "Reset Registry trust history?",
     });
-    await expect(dialog.getBoundingClientRect().width).toBeLessThanOrEqual(448);
-    await expect(dialog.getBoundingClientRect().width).toBeLessThan(
-      canvasElement.ownerDocument.documentElement.clientWidth,
-    );
+    await expectCompactConfirmation(dialog, canvasElement.ownerDocument);
     const destructiveProbe = canvasElement.ownerDocument.createElement("span");
     destructiveProbe.style.color = "var(--destructive)";
     canvasElement.ownerDocument.body.append(destructiveProbe);

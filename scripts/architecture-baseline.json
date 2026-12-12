@@ -2523,13 +2523,13 @@
       "forbiddenImportCount": 0
     },
     "src/components/community-application/CommunityAgentsApplication.stories.svelte": {
-      "countedLines": 348,
-      "physicalLines": 353,
+      "countedLines": 349,
+      "physicalLines": 354,
       "forbiddenImportCount": 0
     },
     "src/components/community-application/CommunityAgentsApplicationStoryHarness.svelte": {
-      "countedLines": 277,
-      "physicalLines": 279,
+      "countedLines": 282,
+      "physicalLines": 284,
       "forbiddenImportCount": 0
     },
     "src/components/community-application/CommunityAgentsMobileToolbar.stories.svelte": {
@@ -2562,8 +2562,8 @@
       "forbiddenImportCount": 0
     },
     "src/components/community-application/CommunityApplicationAgentsToolbar.svelte": {
-      "countedLines": 74,
-      "physicalLines": 82,
+      "countedLines": 77,
+      "physicalLines": 86,
       "forbiddenImportCount": 0
     },
     "src/components/community-application/CommunityApplicationCacheStoryHarness.svelte": {
@@ -5656,7 +5656,7 @@
     },
     "src/components/forum-topic-list/ForumTopicList.stories.svelte": {
       "countedLines": 302,
-      "physicalLines": 314,
+      "physicalLines": 313,
       "forbiddenImportCount": 0
     },
     "src/components/forum-topic-list/ForumTopicList.svelte": {
@@ -5707,8 +5707,8 @@
       "forbiddenImportCount": 0
     },
     "src/components/registry-browser/RegistryBrowser.stories.svelte": {
-      "countedLines": 509,
-      "physicalLines": 524,
+      "countedLines": 500,
+      "physicalLines": 515,
       "forbiddenImportCount": 0,
       "kind": "legacy",
       "justification": "Existing file above the new-file counted-line limit; do not grow"
@@ -5856,8 +5856,8 @@
       "forbiddenImportCount": 0
     },
     "src/components/registry-media-viewer/RegistryMediaViewer.stories.svelte": {
-      "countedLines": 61,
-      "physicalLines": 64,
+      "countedLines": 69,
+      "physicalLines": 72,
       "forbiddenImportCount": 0
     },
     "src/components/registry-media-viewer/RegistryMediaViewer.svelte": {
@@ -5915,8 +5915,8 @@
       "justification": "Existing file above the new-file counted-line limit; do not grow"
     },
     "src/components/registry-release-disclosure/RegistryReleaseDisclosure.stories.svelte": {
-      "countedLines": 400,
-      "physicalLines": 419,
+      "countedLines": 375,
+      "physicalLines": 393,
       "forbiddenImportCount": 0
     },
     "src/components/registry-release-disclosure/RegistryReleaseDisclosure.svelte": {
@@ -7199,6 +7199,16 @@
     "src/components/community-chat-composer/composer-layout-contract.ts": {
       "countedLines": 37,
       "physicalLines": 39,
+      "forbiddenImportCount": 0
+    },
+    "src/components/registry-browser/registry-confirmation-story-contract.ts": {
+      "countedLines": 12,
+      "physicalLines": 14,
+      "forbiddenImportCount": 0
+    },
+    "src/components/registry-release-disclosure/release-disclosure-story-contracts.ts": {
+      "countedLines": 31,
+      "physicalLines": 33,
       "forbiddenImportCount": 0
     }
   }

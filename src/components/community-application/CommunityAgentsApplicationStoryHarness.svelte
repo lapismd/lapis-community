@@ -232,7 +232,12 @@
   }
 </script>
 
-<div class="agent-application-story" style:width={narrow ? "390px" : "100%"}>
+<div
+  class="agent-application-story"
+  role="group"
+  aria-label={narrow ? "Mobile application shell" : "Agent application shell"}
+  style:width={narrow ? "390px" : "100%"}
+>
   {#if error}<p role="alert">{error}</p>{/if}
   {#if controller}
     {#if showControls}

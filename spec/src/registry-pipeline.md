@@ -1,3 +1,7 @@
+LC-UI-001 Registry confirmations retain compact width and viewport bounds after
+finite entry. Media acceptance retains exact final fullscreen geometry and
+complete accessible profile labels. LC-ARCH-028 lowers extracted story budgets.
+
 LC-UI-038 dialog geometry and LC-UI-001 asynchronous room-error acceptance
 retain exact assertions after their public render boundary; no deadline grows.
 

@@ -1,3 +1,6 @@
+LC-ARCH-028 Registry confirmation and release-disclosure story contracts have
+bounded owners; existing story hotspots MUST shrink rather than gain imports.
+
 LC-ARCH-028 dialog and room-editor acceptance remain within their bounded
 contract and catalog owners; only those measured path budgets change.
 

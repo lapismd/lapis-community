@@ -1,4 +1,5 @@
 <script module lang="ts">
+  import { expectStoryVisible } from "../story-visibility.js";
   import * as profileControls from "../community-agent-profile/profile-story-controls.js";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { expect, userEvent, within, waitFor } from "storybook/test";
@@ -283,7 +284,7 @@
     await userEvent.click(
       await profile.findByRole("button", { name: "Start", exact: true }),
     );
-    await expect(body.getByText("Disabled", { exact: true })).toBeVisible();
+    await expectStoryVisible(body.getByText("Disabled", { exact: true }));
     await userEvent.click(body.getByRole("menuitem", { name: "Start agent" }));
     await expect(
       profile.getByRole("button", { name: "Starting…" }),

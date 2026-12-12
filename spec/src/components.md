@@ -1,3 +1,8 @@
+LC-UI-001 Agents toolbar actions MUST retain trailing alignment within the
+extracted toolbar owner. Mobile agent fixtures MUST expose their named shell
+bounds. Menu, contact-preview, confirmation and media-viewer acceptance MUST
+retain visible-state assertions after finite entry without extending deadlines.
+
 LC-UI-038 dialog acceptance MUST measure final opening geometry before
 scroll/footer checks while retaining the exact 32px close target, 16px icon and
 focus restoration. LC-UI-001 room-editor failure acceptance MUST await the

@@ -73,6 +73,10 @@
     gap: 0.5rem;
   }
 
+  .community-application__toolbar-actions {
+    margin-inline-start: auto;
+  }
+
   .community-application__toolbar-title {
     margin: 0;
     font-size: var(--community-text-section);
