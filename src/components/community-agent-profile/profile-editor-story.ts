@@ -1,3 +1,4 @@
+import { expectStoryVisible } from "../story-visibility.js";
 import { expect, userEvent, within } from "storybook/test";
 
 export async function playProfileEditor({
@@ -20,11 +21,11 @@ export async function playProfileEditor({
   await userEvent.click(editAgent);
   const body = within(canvasElement.ownerDocument.body);
   const dialog = body.getByRole("dialog", { name: "Edit agent" });
-  await expect(
+  await expectStoryVisible(
     within(dialog).getByText(
       "A configured controller applies changes before the agent's next idle turn.",
     ),
-  ).toBeVisible();
+  );
   await userEvent.clear(within(dialog).getByLabelText("Agent name"));
   await userEvent.type(
     within(dialog).getByLabelText("Agent name"),

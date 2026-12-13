@@ -347,7 +347,7 @@
       canvas.queryByRole("button", { name: "Browse channels" }),
     ).not.toBeInTheDocument();
     const profile = canvas.getByRole("button", {
-      name: "View Ada Lovelace's profile",
+      name: /^View Ada Lovelace's profile(?:: .*)?$/u,
     });
     await expect(
       profile.querySelector('[data-ui-component="community-member-avatar"]'),
@@ -368,7 +368,7 @@
   }}
   play={async ({ canvas }) => {
     const profile = canvas.getByRole("button", {
-      name: "View Ada Lovelace's profile",
+      name: /^View Ada Lovelace's profile(?:: .*)?$/u,
     });
     await expect(
       profile.querySelector('[data-ui-component="community-member-avatar"]'),

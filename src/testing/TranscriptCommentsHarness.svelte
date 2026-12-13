@@ -12,7 +12,10 @@
   import { richTranscriptToolFixture } from "./rich-transcript-tool-fixture.js";
   import { repositoryContextTurns } from "../components/community-projects/repository-context-transcript.js";
   import { buildRepositoryAgentContexts } from "../projects/repository-agent-context.js";
-  import type { ProjectForgeSession } from "../projects/data-source.js";
+  import type {
+    ProjectForgeSession,
+    ProjectForgeSourceEvent,
+  } from "../projects/data-source.js";
   import type { NostrEvent, NostrEventTemplate } from "../protocol/index.js";
   import { Button } from "@lapismd/design-core/shadcn/button";
   let {
@@ -67,9 +70,10 @@
     queryHttp: async () => (live ? [f.root] : f.events),
     subscribe: async (
       _filters: unknown,
-      next: (item: { event: NostrEvent }) => void,
+      next: (item: ProjectForgeSourceEvent) => void,
     ) => {
-      receive = (event) => next({ event });
+      receive = (event) => next({ type: "event", event });
+      next({ type: "eose" });
       return () => {};
     },
     publish: async (template: NostrEventTemplate) => {

@@ -1,4 +1,6 @@
 <script module lang="ts">
+  import { expectStoryVisible } from "../story-visibility.js";
+  import * as profileControls from "../community-agent-profile/profile-story-controls.js";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { expect, userEvent, within, waitFor } from "storybook/test";
   import CommunityApplication from "./CommunityApplicationRoot.svelte";
@@ -115,9 +117,7 @@
     await userEvent.click(
       await canvas.findByRole("button", { name: "View Research" }),
     );
-    await userEvent.click(
-      canvas.getByRole("button", { name: "View steve's profile" }),
-    );
+    await userEvent.click(profileControls.ownerButton(canvas, "steve"));
     await expect(
       canvas.findByRole("heading", { name: "steve" }),
     ).resolves.toBeVisible();
@@ -155,7 +155,7 @@
     await expect(
       canvas.findByRole("button", { name: "Unfollow", exact: true }),
     ).resolves.toBeVisible();
-    await userEvent.click(canvas.getByRole("button", { name: "Activity log" }));
+    await userEvent.click(profileControls.activityButton(canvas));
     await expect(
       canvas.findByText("Captured while the activity panel was closed"),
     ).resolves.toBeVisible();
@@ -209,7 +209,7 @@
       expect(profile.left).toBeGreaterThanOrEqual(shell.left - 1);
       expect(profile.right).toBeLessThanOrEqual(shell.right + 1);
     });
-    await userEvent.click(canvas.getByRole("button", { name: "Activity log" }));
+    await userEvent.click(profileControls.activityButton(canvas));
     await expect(
       canvas.getByRole("region", { name: "Agent activity history" }),
     ).toBeVisible();
@@ -284,7 +284,7 @@
     await userEvent.click(
       await profile.findByRole("button", { name: "Start", exact: true }),
     );
-    await expect(body.getByText("Disabled", { exact: true })).toBeVisible();
+    await expectStoryVisible(body.getByText("Disabled", { exact: true }));
     await userEvent.click(body.getByRole("menuitem", { name: "Start agent" }));
     await expect(
       profile.getByRole("button", { name: "Starting…" }),

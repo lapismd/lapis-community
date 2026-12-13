@@ -1,4 +1,5 @@
 <script module lang="ts">
+  import { expectStoryVisible } from "../story-visibility.js";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { expect, fn, userEvent, within } from "storybook/test";
   import CommunityMemberCommand from "./CommunityMemberCommand.svelte";
@@ -151,7 +152,7 @@
       command.queryByText("Search the current member directory."),
     ).not.toBeInTheDocument();
 
-    await expect(command.getByText("You")).toBeVisible();
+    await expectStoryVisible(command.getByText("You"));
     await expect(command.getByText("Ada Chen")).toBeVisible();
     await expect(command.queryByText("Mara Singh")).not.toBeInTheDocument();
     await expect(
@@ -183,7 +184,7 @@
     const rolesDialog = await overlay.findByRole("dialog", {
       name: "Manage roles",
     });
-    await expect(within(rolesDialog).getByText("Member")).toBeVisible();
+    await expectStoryVisible(within(rolesDialog).getByText("Member"));
     await userEvent.click(
       within(rolesDialog).getByRole("checkbox", { name: "Moderator" }),
     );
@@ -294,7 +295,7 @@
     const maintainer = within(rolesDialog).getByRole("checkbox", {
       name: "Maintainer",
     });
-    await expect(maintainer).toBeVisible();
+    await expectStoryVisible(maintainer);
     await userEvent.click(maintainer);
     await userEvent.click(
       within(rolesDialog).getByRole("button", { name: "Save roles" }),
@@ -334,7 +335,7 @@
     });
     const command = within(dialog);
 
-    await expect(command.getByText("You")).toBeVisible();
+    await expectStoryVisible(command.getByText("You"));
     await expect(command.queryByText("Noor Rahman")).not.toBeInTheDocument();
     await userEvent.type(
       command.getByRole("combobox", { name: "Search members" }),
@@ -387,7 +388,7 @@
       command.getByRole("combobox", { name: "Search members" }),
       "mara",
     );
-    await expect(await command.findByText("Mara Singh")).toBeVisible();
+    await expectStoryVisible(await command.findByText("Mara Singh"));
     await expect(
       command.queryByRole("option", { name: "Add Mara Singh to channel" }),
     ).not.toBeInTheDocument();

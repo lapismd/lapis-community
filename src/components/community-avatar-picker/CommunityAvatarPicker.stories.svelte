@@ -1,4 +1,5 @@
 <script module lang="ts">
+  import { expect } from "storybook/test";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import CommunityAvatarPicker from "./CommunityAvatarPicker.svelte";
   import Example from "../community-patterns/examples/AvatarExample.svelte";
@@ -20,7 +21,15 @@
   >{#snippet template()}<Example />{/snippet}</Story
 >
 
-<Story name="Name fallback"
+<Story
+  name="Name fallback"
+  play={async ({ canvas }) => {
+    const trigger = canvas.getByRole("button", {
+      name: "Choose agent image: NY",
+    });
+    await expect(trigger).toBeVisible();
+    await expect(trigger).toHaveTextContent("NY");
+  }}
   >{#snippet template()}<CommunityAvatarPicker
       bind:value={fallbackAvatar}
       label="Choose agent image"

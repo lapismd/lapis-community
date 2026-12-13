@@ -18,8 +18,8 @@ import { loadProjectCommitActivity } from "../../projects/index.js";
 import { readRepositoryDefaultCommitPage } from "../../projects/repository-default-history.js";
 import { repositorySupportsBrowsing } from "./repository-browsing.js";
 import { loadRepositorySource } from "./project-repository-view-source.js";
+import { loadProjectReviewComparison } from "./project-review-comparison.js";
 import {
-  loadRepositoryPullRequestDiffForView,
   projectRepositoryReadSession,
   type ProjectRepositoryReadQueryContext,
   type ProjectRepositoryReadSession,
@@ -38,6 +38,7 @@ export interface ProjectRepositoryViewInput {
     | ProjectForgeOverviewSurface
     | undefined;
   pullRequestId: string;
+  pullRequestRepositoryCoordinate?: string | undefined;
   selectedCommitSha?: string | undefined;
   filesRouteRevision?: string | undefined;
   selectedPath?: string | undefined;
@@ -116,19 +117,26 @@ export async function loadProjectRepositoryView(
           requestedRepository.address.coordinate,
       )
     : undefined;
-  if (!sourceRepository) {
-    return emptyRepositoryResult(capabilities, capabilityError, commitActivity);
-  }
-  return loadSourceRepositoryView(
+  const result = sourceRepository
+    ? await loadSourceRepositoryView(
+        input,
+        reads,
+        sourceRepository,
+        capabilities,
+        capabilityError,
+        commitActivity,
+        signal,
+      )
+    : emptyRepositoryResult(capabilities, capabilityError, commitActivity);
+  await loadProjectReviewComparison(
     input,
-    reads,
-    sourceRepository,
-    capabilities,
-    capabilityError,
-    commitActivity,
+    result,
+    repositories,
+    sourceRepository?.address.coordinate,
     signal,
     queryContext,
   );
+  return result;
 }
 
 async function loadCapabilities(
@@ -227,7 +235,6 @@ async function loadSourceRepositoryView(
   capabilityError: string,
   commitActivity: readonly ProjectForgeCommitActivity[],
   signal: AbortSignal,
-  queryContext?: ProjectRepositoryReadQueryContext | undefined,
 ): Promise<ProjectRepositoryViewResult> {
   const repository = sourceRepository.address.coordinate;
   const result = emptyRepositoryResult(
@@ -274,23 +281,6 @@ async function loadSourceRepositoryView(
     }
   }
   await loadRepositorySource(input, result, repository, signal, session);
-  if (input.pullRequestSurface === "reviews" && input.pullRequestId) {
-    try {
-      result.pullRequestDiff = await loadRepositoryPullRequestDiffForView({
-        context: queryContext,
-        session: input.session,
-        repository,
-        pullRequestId: input.pullRequestId,
-        signal,
-      });
-    } catch (cause) {
-      if (signal.aborted) throw cause;
-      result.pullRequestDiffError = failureMessage(
-        cause,
-        "The pull request diff could not be loaded",
-      );
-    }
-  }
   return result;
 }
 

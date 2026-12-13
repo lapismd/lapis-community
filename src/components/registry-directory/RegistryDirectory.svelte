@@ -217,7 +217,7 @@
         </Collapsible.Trigger>
       </h2>
       <Collapsible.Content class="registry-directory__group-content">
-        {#each statuses as status}
+        {#each statuses as status (status)}
           <button
             type="button"
             class="registry-directory__filter"
@@ -245,7 +245,7 @@
       <h2>
         <Collapsible.Trigger
           class="registry-directory__group-trigger"
-          aria-label={`${categoryOpen ? "Collapse" : "Expand"} Category filters`}
+          aria-label={`${categoryOpen ? "Collapse" : "Expand"} Categories`}
         >
           <span>Categories</span>
           <ChevronDownIcon aria-hidden="true" />
@@ -292,14 +292,14 @@
       <h2>
         <Collapsible.Trigger
           class="registry-directory__group-trigger"
-          aria-label={`${platformOpen ? "Collapse" : "Expand"} Platform filters`}
+          aria-label={`${platformOpen ? "Collapse" : "Expand"} Platforms`}
         >
           <span>Platforms</span>
           <ChevronDownIcon aria-hidden="true" />
         </Collapsible.Trigger>
       </h2>
       <Collapsible.Content class="registry-directory__group-content">
-        {#each platforms as platform}
+        {#each platforms as platform (platform)}
           <button
             type="button"
             class="registry-directory__filter"
@@ -472,7 +472,7 @@
           class="registry-directory__active-filters"
           aria-label="Active filters"
         >
-          {#each directoryState.categories as value}
+          {#each directoryState.categories as value (value)}
             <CommunityChip
               variant="muted"
               onclick={() => toggleListValue("categories", value)}
@@ -480,7 +480,7 @@
               <XIcon data-icon="inline-end" aria-hidden="true" /></CommunityChip
             >
           {/each}
-          {#each directoryState.platforms as value}
+          {#each directoryState.platforms as value (value)}
             <CommunityChip
               variant="muted"
               onclick={() => toggleListValue("platforms", value)}
@@ -488,7 +488,7 @@
               <XIcon data-icon="inline-end" aria-hidden="true" /></CommunityChip
             >
           {/each}
-          {#each directoryState.statuses as value}
+          {#each directoryState.statuses as value (value)}
             <CommunityChip
               variant="muted"
               onclick={() => toggleListValue("statuses", value)}

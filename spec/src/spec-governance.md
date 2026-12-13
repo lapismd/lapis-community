@@ -1,4 +1,32 @@
+The shared ephemeral Docker relay contract MUST run its independent test files
+serially; the concurrency assertions inside each protocol case and all original
+deadlines remain required.
+
+For LC-UI-037 and LC-SPEC-004, live relay acceptance MUST follow the lean
+NIP-29 relay’s advertised capabilities after the user-approved retirement
+alignment. Agent observability, runtime snapshots and managed-agent provisioning
+MUST NOT be inferred from legacy protocol documents. The live contract MUST
+assert unavailable capabilities and reject managed provisioning without a
+publication. The complete legacy owner-isolation and encrypted-activity
+assertions MUST remain in a separate explicit loopback-only compatibility lane;
+that lane cannot qualify the current relay.
+
+LC-SPEC-004 permits the user-authorized, source-controlled pnpm patch for exact Bits UI 2.20.2 Command selection cleanup. The patch MUST preserve accessibility assertions, use guarded after-tick scheduling during destruction, and clear or replace a removed selection from live state. Frozen installation MUST bind the exact registry package and patch hash. Changing Bits UI or the patch requires focused cold regression and complete catalog qualification; an upstream release is a possible patch-removal path, not a prerequisite for this repository's acceptance.
+
 # Specification Governance
+
+For LC-SPEC-004, dependency candidate CI MUST have one canonical `dependency-checks.yml` entry point. The legacy singular workflow MUST NOT be merged beside it with the same check identity. A source-owned specification lane checks this boundary. Upstream accessibility and relay acceptance failures remain blocking; unchanged reruns do not constitute qualification. Superseded candidates retain exact source history and explicit deferred onboarding ownership.
+
+The read-only functional workflow covers PRs and main. The frozen cohort uses
+released Core 0.16 and Mira 0.2; security refreshes retain the full dependency
+audit and all package/browser gates. Functional validation builds public
+exports before checks that self-import the package.
+
+Existing dependency version updates and lockfile refreshes MAY omit canonical
+edits for every author on PRs and main. Complete before/after content determines
+the exemption; implementation, scripts, identities and dependency scope changes
+retain mapped requirements. Functional, audit, packaging and release gates remain
+required. Manifests and lockfiles own current versions.
 
 Published UI dependency refreshes update the portable manifest and committed
 lockfile together while retaining the existing package-ownership boundary.
@@ -206,3 +234,19 @@ registry architecture and materialization; `docs/development.md` owns local
 application, authentication, Storybook and UI-pattern guidance. README guide
 links use GitHub URLs so the npm-rendered README can reach repository-only docs. The independent specification workflow builds canonical
 mdBook source without runtime dependencies or relay/application activation.
+
+LC-SPEC-004 browser process entrypoints MUST apply the pinned Vitest Chromium
+garbage-collection controls after each isolated file, with a finite threshold
+derived above the temporary filesystem’s total capacity. Focused, aggregate
+and Docker Storybook entrypoints MUST retain the same complete targets, failure
+status and diagnostics. Garbage collection is a mitigation, not proof that every
+transport failure has the same cause; retries and relaxed deadlines remain
+prohibited. LC-UI-001 readiness assertions MUST await finite dialog transitions
+and accessible dynamically loaded editors before asserting the original state.
+
+LC-SPEC-004 the registry fixture image MUST copy the reviewed patch files before
+frozen dependency installation and ignore checkout-local package hooks. Its
+manifest and lock MUST resolve released registry packages; building the image
+MUST NOT require a sibling Design Core tarball context.
+The fixture build MAY declare a build-only V8 memory budget within the Docker
+VM capacity; the runtime image MUST retain its ordinary heap defaults.

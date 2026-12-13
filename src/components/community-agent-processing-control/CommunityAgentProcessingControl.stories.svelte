@@ -1,4 +1,5 @@
 <script module lang="ts">
+  import { expectStoryVisible } from "../story-visibility.js";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { expect, fn, userEvent, waitFor, within } from "storybook/test";
   import { Toaster, toast } from "svelte-sonner";
@@ -81,7 +82,7 @@
       await canvas.findByRole("button", { name: "Start", exact: true }),
     );
     const disabledBadge = body.getByText("Disabled", { exact: true });
-    await expect(disabledBadge).toBeVisible();
+    await expectStoryVisible(disabledBadge);
     await expect(disabledBadge).toHaveAttribute("data-chip-tone", "neutral");
     await expect(getComputedStyle(disabledBadge).backgroundColor).not.toBe(
       enabledBackground,

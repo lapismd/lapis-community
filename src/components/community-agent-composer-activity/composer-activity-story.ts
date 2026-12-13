@@ -1,4 +1,5 @@
 import { expect, userEvent, within } from "storybook/test";
+import { expectStoryVisible } from "../story-visibility.js";
 import { storyAgent } from "../community-agents/story-fixtures.js";
 
 export async function playLatestComposerActivity({
@@ -10,10 +11,10 @@ export async function playLatestComposerActivity({
 }) {
   await expect(canvas.getByRole("status")).toHaveTextContent("Working");
   await expect(
-    canvas.getByRole("button", { name: "View Research activity" }),
+    canvas.getByRole("button", { name: "View Research activity: Re Working" }),
   ).toBeVisible();
   await userEvent.click(
-    canvas.getByRole("button", { name: "View Research activity" }),
+    canvas.getByRole("button", { name: "View Research activity: Re Working" }),
   );
   await expect(args.onOpen).toHaveBeenCalledWith(storyAgent.pubkey, {
     kind: "thread",
@@ -30,13 +31,13 @@ export async function playMultipleComposerActivity({
   canvasElement: HTMLElement;
 }) {
   await userEvent.click(
-    canvas.getByRole("button", { name: "View working agents" }),
+    canvas.getByRole("button", { name: "View working agents: Re Working +1" }),
   );
-  await expect(
+  await expectStoryVisible(
     within(canvasElement.ownerDocument.body).getByText("Reviewing changes", {
       exact: true,
     }),
-  ).toBeVisible();
+  );
 }
 
 export async function playPermissionComposerActivity({
@@ -47,6 +48,11 @@ export async function playPermissionComposerActivity({
   await expect(canvas.getByRole("status")).toHaveTextContent(
     "Waiting for your permission",
   );
+  await expect(
+    canvas.getByRole("button", {
+      name: "View Research activity: Re Waiting for your permission",
+    }),
+  ).toBeVisible();
 }
 
 export async function playFailureComposerActivity({

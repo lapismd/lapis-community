@@ -1,4 +1,5 @@
 <script module lang="ts">
+  import { expectStoryVisible } from "../story-visibility.js";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 
@@ -140,16 +141,16 @@
     await expect(await within(dialog).findByRole("alert")).toHaveTextContent(
       "GitHub is temporarily unavailable.",
     );
-    await expect(within(dialog).getByRole("alert")).toBeVisible();
+    await expectStoryVisible(within(dialog).getByRole("alert"));
     await userEvent.click(
       within(dialog).getByRole("button", { name: "Disconnect access" }),
     );
     await waitFor(() => expect(dialog).not.toBeInTheDocument());
-    await expect(
+    await expectStoryVisible(
       canvas.getByText(
         "GitHub access disconnected. Your linked account identity is retained.",
       ),
-    ).toBeVisible();
+    );
     await expect(args.actions!.disconnectGitHub).toHaveBeenCalledTimes(2);
   }}
 />
@@ -175,8 +176,8 @@
     },
   }}
   play={async ({ canvas, canvasElement, args }) => {
-    await expect(canvas.getByText("Browser/device signer")).toBeVisible();
-    await expect(canvas.getByText("pending")).toBeVisible();
+    await expectStoryVisible(canvas.getByText("Browser/device signer"));
+    await expectStoryVisible(canvas.getByText("pending"));
     await userEvent.click(
       canvas.getByRole("button", { name: "Reconnect GitHub" }),
     );
@@ -185,9 +186,9 @@
       canvas.getByRole("button", { name: "Use remote signer" }),
     );
     const documentCanvas = within(canvasElement.ownerDocument.body);
-    await expect(
+    await expectStoryVisible(
       documentCanvas.getByRole("heading", { name: "Connect a remote signer" }),
-    ).toBeVisible();
+    );
     await userEvent.click(
       documentCanvas.getByRole("button", { name: "Cancel" }),
     );
@@ -309,7 +310,7 @@
     },
   }}
   play={async ({ canvas, canvasElement, args }) => {
-    await expect(canvas.getByText("Migration pending")).toBeVisible();
+    await expectStoryVisible(canvas.getByText("Migration pending"));
     await userEvent.click(
       canvas.getByRole("button", { name: "Resume signing-key transfer" }),
     );
@@ -318,8 +319,8 @@
       documentCanvas.getByRole("button", { name: "Restart transfer" }),
     );
     await expect(args.actions?.beginCustodyTransfer).toHaveBeenCalledOnce();
-    await expect(
+    await expectStoryVisible(
       documentCanvas.getByLabelText("Nostr private key"),
-    ).toBeVisible();
+    );
   }}
 />

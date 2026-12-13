@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from "svelte";
+  import { formatShortDate } from "./timeline-date.js";
 
   import {
     timelineIndexFromPosition,
@@ -72,13 +73,6 @@
       handleHeight,
     );
   });
-
-  function formatShortDate(timestamp: number): string {
-    return new Intl.DateTimeFormat(undefined, {
-      month: "short",
-      day: "numeric",
-    }).format(timestamp * 1_000);
-  }
 
   function indexForPointer(clientY: number): number {
     return timelineIndexFromPosition(
@@ -204,7 +198,7 @@
 <div class:fluid class="timeline-track-shell">
   <button
     class="history-date"
-    aria-label="Go to the first post"
+    aria-label={`Go to the first post: ${formatShortDate(firstTimestamp)}`}
     disabled={busy}
     onclick={() => commit(0)}
   >
@@ -231,7 +225,7 @@
       <button
         class="history-back"
         style={`--timeline-return-position: ${timelinePosition(returnIndex, total) / 100}`}
-        aria-label="Return to your last-read position"
+        aria-label="Back to your last-read position"
         title="Return to your last-read position"
         disabled={busy}
         onpointerdown={(event) => event.stopPropagation()}
@@ -271,7 +265,7 @@
       <button
         class="history-back history-back--docked"
         style={`--timeline-position: ${timelinePosition(displayIndex, total) / 100}`}
-        aria-label="Return to your last-read position"
+        aria-label="Back to your last-read position"
         title="Return to your last-read position"
         disabled={busy}
         onpointerdown={(event) => event.stopPropagation()}
@@ -281,7 +275,7 @@
   </div>
   <button
     class="history-date"
-    aria-label="Go to the latest post"
+    aria-label={`Go to the latest post: ${formatShortDate(lastTimestamp)}`}
     disabled={busy}
     onclick={() => commit(total - 1)}
   >

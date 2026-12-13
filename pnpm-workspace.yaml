@@ -1,2 +1,4 @@
 overrides:
   aria-query: 5.3.2
+patchedDependencies:
+  bits-ui@2.20.2: patches/bits-ui@2.20.2.patch

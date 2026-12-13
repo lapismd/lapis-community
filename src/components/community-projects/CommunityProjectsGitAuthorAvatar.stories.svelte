@@ -32,7 +32,9 @@
     await expect(canvas.queryByText("Noor Patel")).toBeNull();
     await expect(canvas.queryByText("noor@example.test")).toBeNull();
     await expect(
-      canvas.queryByRole("button", { name: "View Noor Patel's profile" }),
+      canvas.queryByRole("button", {
+        name: /^View Noor Patel's profile(?:: .*)?$/u,
+      }),
     ).toBeNull();
     const author = canvas.getByRole("img", { name: "noor@example.test" });
     await expect(

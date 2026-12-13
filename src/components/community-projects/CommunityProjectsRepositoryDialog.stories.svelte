@@ -1,4 +1,5 @@
 <script module lang="ts">
+  import { expectStoryVisible } from "../story-visibility.js";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { expect, fn, userEvent, within } from "storybook/test";
 
@@ -65,14 +66,14 @@
     await expect(
       dialog.getByRole("button", { name: "Create repository" }),
     ).toBeDisabled();
-    await expect(
+    await expectStoryVisible(
       dialog.getByText(/maintainer or administrator role/iu),
-    ).toBeVisible();
+    );
     await userEvent.click(
-      dialog.getByRole("button", { name: "Repository channel" }),
+      dialog.getByRole("combobox", { name: "Repository channel" }),
     );
     const option = await document.findByRole("option", { name: /dev/u });
-    await expect(option).toBeVisible();
+    await expectStoryVisible(option);
     await expect(option).toHaveAttribute("data-disabled");
     await userEvent.keyboard("{Escape}");
     await expect(

@@ -56,7 +56,9 @@
       canvas.getByText(/First discussion message 19\./),
     ).toBeInTheDocument();
     await userEvent.click(
-      canvas.getByRole("button", { name: /^Second thread:/ }),
+      canvas.getByRole("button", {
+        name: "Open conversation: AV Avery Today Second thread Read the second discussion",
+      }),
     );
     await waitFor(() =>
       expect(
@@ -78,8 +80,12 @@
 <Story
   name="Rapid selection keeps the latest request"
   play={async ({ canvas }) => {
-    const second = canvas.getByRole("button", { name: /^Second thread:/ });
-    const third = canvas.getByRole("button", { name: /^Third thread:/ });
+    const second = canvas.getByRole("button", {
+      name: "Open conversation: AV Avery Today Second thread Read the second discussion",
+    });
+    const third = canvas.getByRole("button", {
+      name: "Open conversation: AV Avery Today Third thread Read the third discussion",
+    });
     fireEvent.click(second);
     fireEvent.click(third);
     await waitFor(() =>
@@ -99,7 +105,11 @@
 <Story
   name="Leaving cancels a pending selection"
   play={async ({ canvas }) => {
-    fireEvent.click(canvas.getByRole("button", { name: /^Second thread:/ }));
+    fireEvent.click(
+      canvas.getByRole("button", {
+        name: "Open conversation: AV Avery Today Second thread Read the second discussion",
+      }),
+    );
     fireEvent.click(canvas.getByRole("button", { name: "Hide inbox" }));
     await new Promise<void>((resolve) =>
       requestAnimationFrame(() => requestAnimationFrame(() => resolve())),

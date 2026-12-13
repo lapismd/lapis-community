@@ -22,13 +22,14 @@ export async function playChannelEntityHashes({
       expect(application).toHaveAttribute("data-community-status", "connected"),
     { timeout: 15_000 },
   );
-  const navigation = canvas.getByRole("navigation", {
-    name: "Community navigation",
-  });
+  const navigation = () =>
+    canvas.getByRole("navigation", {
+      name: "Community navigation",
+    });
   await userEvent.click(
-    await within(navigation).findByRole(
+    await within(navigation()).findByRole(
       "button",
-      { name: "support" },
+      { name: /^support(?: \d+\+?)?$/u },
       { timeout: 15_000 },
     ),
   );
@@ -38,7 +39,9 @@ export async function playChannelEntityHashes({
     ),
   );
   await userEvent.click(
-    within(navigation).getByRole("button", { name: "general" }),
+    within(navigation()).getByRole("button", {
+      name: /^general(?: \d+\+?)?$/u,
+    }),
   );
   await waitFor(() =>
     expect(canvasElement.ownerDocument.defaultView?.location.hash).toBe(

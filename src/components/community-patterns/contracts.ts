@@ -1,3 +1,4 @@
+import { identityContract } from "./identity-contract.js";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 type Context = { canvasElement: HTMLElement };
 const page = (c: Context) => within(c.canvasElement.ownerDocument.body);
@@ -17,6 +18,13 @@ export const contracts = {
       trigger = body.getByRole("button", { name: "Edit record" });
     await userEvent.click(trigger);
     const dialog = body.getByRole("dialog", { name: "Edit record" });
+    const close = within(dialog).getByRole("button", { name: "Close" });
+    await waitFor(() => {
+      expect(close.getBoundingClientRect().width).toBe(32);
+      expect(close.querySelector("svg")!.getBoundingClientRect().width).toBe(
+        16,
+      );
+    });
     const scroll = dialog.querySelector<HTMLElement>(
       '[data-ui-part="scroll-area-viewport"]',
     )!;
@@ -28,9 +36,6 @@ export const contracts = {
     scroll.scrollTop = scroll.scrollHeight;
     await waitFor(() => expect(scroll.scrollTop).toBeGreaterThan(0));
     expect(footer.getBoundingClientRect().y).toBeCloseTo(y, 0);
-    const close = within(dialog).getByRole("button", { name: "Close" });
-    expect(close.getBoundingClientRect().width).toBe(32);
-    expect(close.querySelector("svg")!.getBoundingClientRect().width).toBe(16);
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(trigger).toHaveFocus());
   },
@@ -97,83 +102,7 @@ export const contracts = {
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(trigger).toHaveFocus());
   },
-  async identity(c: Context) {
-    const body = page(c);
-    for (const [sectionName, triggerName, name] of [
-      ["Avatar identity", "View Avery's profile", "Avery"],
-      ["Avatar group identity", "View Avery's profile", "Avery"],
-      ["Avatar group identity", "View Blake's profile", "Blake"],
-      ["Avatar group identity", "View Casey's profile", "Casey"],
-      ["Inline identity", "Avery", "Avery"],
-      ["Markdown identity", "Avery", "Avery"],
-      ["Composer identity", "Avery", "Avery"],
-      ["Rounded agent identity", "View Nyra's profile", "Nyra"],
-    ] as const) {
-      const section = body.getByRole("region", { name: sectionName });
-      const trigger = within(section).getByRole("button", {
-        name: triggerName,
-      });
-      if (sectionName.startsWith("Rounded")) {
-        expect(
-          trigger.querySelector(
-            '[data-ui-component="community-member-avatar"]',
-          ),
-        ).toHaveAttribute("data-shape", "rounded");
-      }
-      if (
-        sectionName.includes("Inline") ||
-        sectionName.includes("Markdown") ||
-        sectionName.includes("Composer")
-      ) {
-        const avatar = trigger.querySelector<HTMLElement>(
-          '[data-ui-component="community-member-avatar"]',
-        )!;
-        const initials = avatar.querySelector<HTMLElement>(
-          '[data-ui-part="image"] > span',
-        )!;
-        const a = avatar.getBoundingClientRect(),
-          i = initials.getBoundingClientRect();
-        expect(i.width).toBeLessThan(a.width);
-        expect(i.height).toBeLessThan(a.height);
-        expect(Math.abs(i.x + i.width / 2 - a.x - a.width / 2)).toBeLessThan(1);
-        expect(Math.abs(i.y + i.height / 2 - a.y - a.height / 2)).toBeLessThan(
-          1,
-        );
-        expect(trigger.getBoundingClientRect().width).toBeLessThan(150);
-        expect(trigger.getBoundingClientRect().height).toBeLessThanOrEqual(
-          parseFloat(getComputedStyle(trigger).lineHeight) + 0.5,
-        );
-      }
-      await userEvent.hover(trigger);
-      const preview = await body.findByRole("group", {
-        name: `${name} contact preview`,
-      });
-      const message = within(preview).getByRole("button", {
-        name: `Message ${name}`,
-      });
-      const wave = within(preview).getByRole("button", {
-        name: `Wave to ${name}`,
-      });
-      expect(message).toBeEnabled();
-      expect(wave).toBeEnabled();
-      await userEvent.click(message);
-      expect(body.getByRole("status")).toHaveTextContent(`Message ${name}`);
-      await userEvent.click(wave);
-      expect(body.getByRole("status")).toHaveTextContent(`Waved to ${name}`);
-      await userEvent.click(trigger);
-      expect(body.getByRole("status")).toHaveTextContent(
-        `${name} profile opened`,
-      );
-      await userEvent.unhover(trigger);
-      trigger.blur();
-      await userEvent.keyboard("{Escape}");
-      await waitFor(() =>
-        expect(
-          body.queryByRole("group", { name: `${name} contact preview` }),
-        ).not.toBeInTheDocument(),
-      );
-    }
-  },
+  identity: identityContract,
   async emoji(c: Context) {
     const body = page(c),
       trigger = body.getByRole("button", { name: "Choose emoji" });
@@ -194,7 +123,7 @@ export const contracts = {
     await userEvent.click(body.getByRole("button", { name: /👍/ }));
     expect(body.getByRole("status")).toHaveTextContent("👍");
     await userEvent.click(
-      body.getByRole("button", { name: "View Avery's profile" }),
+      body.getByRole("button", { name: "View Avery's profile: AV" }),
     );
     expect(body.getByRole("status")).toHaveTextContent("Avery profile opened");
   },

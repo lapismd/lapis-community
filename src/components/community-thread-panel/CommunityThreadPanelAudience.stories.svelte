@@ -58,7 +58,7 @@
     await waitFor(() => expect(editor).toHaveTextContent(/Fizz/));
     await expect(composerMentionLockButton(canvas)).toBeVisible();
     await expect(composerMentionLockButton(canvas)).toHaveAccessibleName(
-      "Don't automatically mention Fizz in this thread",
+      "Don't automatically mention Fizz in this thread: FI",
     );
     await userEvent.click(
       canvas.getByRole("button", { name: "Mention someone" }),

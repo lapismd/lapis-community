@@ -1,5 +1,7 @@
 <script lang="ts">
   import "./CommunityNavigation.css";
+  import CommunityNavigationSearch from "./CommunityNavigationSearch.svelte";
+  import { communityNavigationItemLabel } from "./item-label.js";
   import { Button } from "@lapismd/design-core/shadcn/button";
   import * as Collapsible from "@lapismd/design-core/shadcn/collapsible";
   import * as CommandView from "@lapismd/design-core/shadcn/command-view";
@@ -479,41 +481,11 @@
 
 <AppShell.Sidebar.Header class="lc-community-navigation__header">
   {@render headerStart?.()}
-  {#if compact}
-    <Tooltip.Provider>
-      <Tooltip.Root>
-        <Tooltip.Trigger>
-          {#snippet child({ props })}
-            <Button
-              {...props}
-              variant="ghost"
-              size="icon-sm"
-              class="lc-community-navigation__compact-search"
-              aria-label="Search community"
-              onclick={requestSearch}
-            >
-              <SearchIcon aria-hidden="true" />
-            </Button>
-          {/snippet}
-        </Tooltip.Trigger>
-        <Tooltip.Content side="right" sideOffset={8}
-          >Search community</Tooltip.Content
-        >
-      </Tooltip.Root>
-    </Tooltip.Provider>
-  {:else}
-    <Button
-      type="button"
-      variant="ghost"
-      class="lc-community-navigation__search-trigger"
-      aria-label="Search community"
-      onclick={requestSearch}
-    >
-      <SearchIcon aria-hidden="true" />
-      <span>{model.searchPlaceholder ?? "Search everything"}</span>
-      <kbd aria-hidden="true">⌘K</kbd>
-    </Button>
-  {/if}
+  <CommunityNavigationSearch
+    {compact}
+    placeholder={model.searchPlaceholder}
+    onSearch={requestSearch}
+  />
   {@render headerEnd?.()}
 </AppShell.Sidebar.Header>
 
@@ -551,7 +523,7 @@
               class="lc-community-navigation__item"
               data-active={activeItemId === item.id ? "" : undefined}
               aria-current={activeItemId === item.id ? "page" : undefined}
-              aria-label={item.label}
+              aria-label={communityNavigationItemLabel(item, countsUpdating)}
               title={item.label}
               onclick={() => onSelect(item)}
             >
@@ -854,7 +826,10 @@
                             aria-current={activeItemId === item.id
                               ? "page"
                               : undefined}
-                            aria-label={item.label}
+                            aria-label={communityNavigationItemLabel(
+                              item,
+                              countsUpdating,
+                            )}
                             title={item.label}
                             onclick={() => onSelect(item)}
                           >

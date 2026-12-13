@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { avatarFallbackInitials } from "./avatar-fallback.js";
   import * as Popover from "@lapismd/design-core/shadcn/popover";
   import * as Tabs from "@lapismd/design-core/shadcn/tabs";
   import { Input } from "@lapismd/design-core/shadcn/input";
@@ -70,20 +71,8 @@
   let error = $state("");
   let uploading = $state(false);
   let reader: FileReader | undefined;
-  const fallbackInitials = $derived(initials(fallbackName));
+  const fallbackInitials = $derived(avatarFallbackInitials(fallbackName));
   onDestroy(() => reader?.abort());
-
-  function initials(value: string): string {
-    const parts = value
-      .trim()
-      .split(/[\s_-]+/u)
-      .filter(Boolean);
-    return (
-      parts.length > 1
-        ? `${parts[0]?.[0] ?? ""}${parts.at(-1)?.[0] ?? ""}`
-        : (parts[0]?.slice(0, 2) ?? "")
-    ).toUpperCase();
-  }
 
   function emojiAvatar(emoji: string) {
     selectedEmoji = emoji;
@@ -129,7 +118,9 @@
         class="community-avatar-picker__trigger"
         data-size={size}
         data-shape={shape}
-        aria-label={label}
+        aria-label={!value && fallbackInitials
+          ? `${label}: ${fallbackInitials}`
+          : label}
         disabled={disabled || uploading}
       >
         {#if value}<img
@@ -191,7 +182,7 @@
           role="group"
           aria-label="Avatar background"
         >
-          {#each colors as item}<button
+          {#each colors as item (item)}<button
               type="button"
               style={`--avatar-color: ${item}`}
               aria-label={`Use ${item} background`}
@@ -207,7 +198,7 @@
           role="group"
           aria-label="Emoji presets"
         >
-          {#each emojis as emoji}<button
+          {#each emojis as emoji (emoji)}<button
               type="button"
               aria-label={`Use ${emoji} as avatar`}
               onclick={() => emojiAvatar(emoji)}>{emoji}</button

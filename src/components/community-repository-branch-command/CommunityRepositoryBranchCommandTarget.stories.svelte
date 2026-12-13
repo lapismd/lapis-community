@@ -1,4 +1,5 @@
 <script module lang="ts">
+  import { expectStoryVisible } from "../story-visibility.js";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { expect, fn, userEvent, within } from "storybook/test";
 
@@ -50,9 +51,9 @@
     await userEvent.click(
       canvas.getByRole("combobox", { name: "Base branch" }),
     );
-    await expect(
+    await expectStoryVisible(
       page.getByRole("heading", { name: "Select base branch" }),
-    ).toBeVisible();
+    );
     await expect(page.queryByRole("tab", { name: "Sync" })).toBeNull();
     await expect(page.queryByRole("tab", { name: "Branches" })).toBeNull();
     await expect(page.getByRole("option", { name: "main" })).toBeVisible();

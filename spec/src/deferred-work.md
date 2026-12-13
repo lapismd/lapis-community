@@ -7,7 +7,7 @@ items are removed from this table in the same change that adds their normative
 requirement and verification evidence. The sibling relay's detailed native Git
 roadmap remains authoritative for relay implementation details; the Forge rows
 below track the corresponding Community product boundary. The sibling
-[controller deferred-work specification](../../../nostr-agent-controller/spec/src/deferred-work.md)
+[controller specification](https://github.com/lapismd/ai-controller/blob/main/spec/src/architecture.md)
 owns runtime exit conditions; the Agent rows below track the matching Community
 product boundary.
 
@@ -67,12 +67,14 @@ States have precise meanings:
 | DEFER-OPS-001   | Design Core release     | External dependency  | Design Core                                  | Clean installed-consumer validation of the public `@lapismd/design-core/forms/dialog` export                                                                                                                             | A published Design Core version contains the dialog export and Community's clean consumer smoke passes without local substitution                                                                              | LC-SPEC-004, LC-SPEC-005                           |
 | DEFER-OPS-002   | Release and rollout     | Manual gate          | Maintainer and operator                      | npm publication, relay image publication, production OAuth/passkey credentials, Keytr gateway related-origin allowlisting, CSP and dependency-license review, deployment, and account-auth or Keytr activation           | The maintainer explicitly approves package/image publication and the operator separately approves each production origin, CSP, dependency-license, and configured deployment gate                              | LC-SPEC-004, LC-ARCH-023, LC-ARCH-025, LC-UI-042   |
 
+| DEFER-OPS-003 | Command patch maintenance | Planned | Community | Maintain the user-approved Bits UI 2.20.2 Command patch independently of upstream release timing; provenance is huntabyte/bits-ui#2340 | Retain exact cold and complete catalog acceptance for each patch/version change; remove the patch only after the replacement dependency passes the same regression | LC-SPEC-004 |
+| DEFER-OPS-004 | Relay acceptance | Planned | Community | Qualify the user-approved lean-relay capability boundary while retaining explicit legacy observability coverage | Pass the current Docker relay and applicable relay-to-site acceptance; preserve legacy privacy assertions in the separate opt-in lane | LC-SPEC-004 |
+| DEFER-OPS-005 | Versioning onboarding | Planned | Community and dependency automation | Preserve unique PR #2 Changesets configuration, notes and versioning preparation from commit 75c348c09866ce5671a4d02e90151cd85fbefb2d for reviewed adoption | Qualify the current CLI and source recipe with scoped App authentication and normal CI before enabling version-PR writes; retain one dependency workflow | LC-SPEC-004 |
+
 <!-- deferred-work:end -->
 
-The relay's [Deferred forge work](../../../nostr-relay/spec/src/roadmap/deferred-forge-work.md)
-contains the lower-level acceptance details for automatic revisions,
-merge-queue leftover, repository retirement, and provider coverage. Live
-default-branch protection, additive `protected-ref` patterns, required-approval
-counts, admin bypass, the relay-owned protection document, and the native
-WalGit merge coordinator are implemented; DEFER-FORGE-001 is closed by removal.
-Community must update both ledgers when one of those shared boundaries changes.
+The relay's [canonical specification](https://github.com/lapismd/nostr-relay/blob/main/spec/src/index.md)
+owns current NIP-29, registry and human-auth behavior. Historical Forge and
+managed-agent protocol records do not advertise those capabilities on the lean
+relay. Community qualification must distinguish live supported behavior from
+explicit legacy compatibility coverage and deferred product boundaries.

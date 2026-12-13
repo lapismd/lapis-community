@@ -26,7 +26,9 @@
       canvas.queryByRole("button", { name: "Comment on tool input" }),
     ).not.toBeInTheDocument();
     const expand = (
-      await canvas.findAllByRole("button", { name: "Expand 2 tool calls" })
+      await canvas.findAllByRole("button", {
+        name: "Expand Write file LICENSE 2 tool calls",
+      })
     )[0]!;
     await userEvent.click(expand);
     const items = await canvas.findAllByRole("group", {

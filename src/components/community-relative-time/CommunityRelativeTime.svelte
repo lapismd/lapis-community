@@ -37,6 +37,9 @@
     ),
   );
   const dateTime = $derived(new Date(timestamp * 1_000).toISOString());
+  const controlLabel = $derived(
+    ariaLabel ? `${ariaLabel}: ${relativeDate}` : undefined,
+  );
 
   onMount(() => {
     if (now !== undefined) return;
@@ -58,7 +61,7 @@
             class={["community-relative-time", className]
               .filter(Boolean)
               .join(" ")}
-            aria-label={ariaLabel}
+            aria-label={controlLabel}
             title={fullDate}
           >
             <time datetime={dateTime}>{relativeDate}</time>
@@ -71,7 +74,7 @@
             class={["community-relative-time", className]
               .filter(Boolean)
               .join(" ")}
-            aria-label={ariaLabel}
+            aria-label={controlLabel}
             title={fullDate}>{relativeDate}</time
           >
         {/if}

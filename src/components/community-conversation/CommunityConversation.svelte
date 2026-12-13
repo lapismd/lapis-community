@@ -26,7 +26,7 @@
     communityMessageDayLabel,
     communityMessageStartsDay,
   } from "./conversation-day.js";
-  import CommunityMemberAvatar from "../community-member-avatar/CommunityMemberAvatar.svelte";
+  import ConversationProfileAvatar from "./ConversationProfileAvatar.svelte";
   import CommunityMessage from "../community-message/CommunityMessage.svelte";
   import {
     firstUnreadMessageId,
@@ -314,29 +314,10 @@
             ariaHidden>Today</CommunityChip
           >
           <section class="community-conversation__direct-intro">
-            {#if onOpenProfile}
-              <button
-                type="button"
-                class="community-conversation__direct-avatar-button"
-                data-ui-part="direct-message-profile-action"
-                aria-label={`View ${displayedMember.name}'s profile`}
-                onclick={() => onOpenProfile?.(displayedMember)}
-              >
-                <CommunityMemberAvatar
-                  member={displayedMember}
-                  size="large"
-                  showPresence
-                  decorative
-                />
-              </button>
-            {:else}
-              <CommunityMemberAvatar
-                member={displayedMember}
-                size="large"
-                showPresence
-                decorative
-              />
-            {/if}
+            <ConversationProfileAvatar
+              member={displayedMember}
+              {onOpenProfile}
+            />
             <h1>{displayedMember.name}</h1>
             <p>
               This is the beginning of your direct message with {displayedMember.name}.
@@ -601,39 +582,5 @@
 
   .community-conversation__direct-intro p {
     color: var(--muted-foreground);
-  }
-
-  .community-conversation__direct-avatar-button {
-    display: inline-grid;
-    width: 4rem;
-    height: 4rem;
-    place-items: center;
-    margin: 0;
-    padding: 0;
-    border: 0;
-    border-radius: 999px;
-    color: inherit;
-    background: transparent;
-    cursor: pointer;
-  }
-
-  .community-conversation__direct-avatar-button:focus-visible {
-    outline: 2px solid var(--ring);
-    outline-offset: 3px;
-  }
-
-  .community-conversation__direct-avatar-button
-    :global(.community-member-avatar) {
-    transition:
-      transform 120ms ease,
-      filter 120ms ease;
-  }
-
-  .community-conversation__direct-avatar-button:hover
-    :global(.community-member-avatar),
-  .community-conversation__direct-avatar-button:focus-visible
-    :global(.community-member-avatar) {
-    transform: translateY(-1px);
-    filter: drop-shadow(0 0.35rem 0.6rem rgb(15 23 42 / 0.12));
   }
 </style>

@@ -34,7 +34,7 @@
       canvas.getByRole("heading", { name: "Make Lapis Notes yours." }),
     ).toBeVisible();
     await userEvent.click(
-      canvas.getAllByRole("link", { name: "Open AI Assistant" })[0]!,
+      canvas.getAllByRole("link", { name: /^AI Assistant(?:\s|$)/u })[0]!,
     );
     await expect(args.onOpenPlugin).toHaveBeenCalledWith(
       registryStoryEntries[0],

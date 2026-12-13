@@ -34,7 +34,7 @@
   play={async ({ canvas, args }) => {
     const mention = canvas.getByRole("button", { name: "Mention someone" });
     const lock = canvas.getByRole("button", {
-      name: "Don't automatically mention Fizz in this thread",
+      name: "Don't automatically mention Fizz in this thread: FI",
     });
     const host = mention.closest(
       "[data-ui-component='community-composer-mention-button']",

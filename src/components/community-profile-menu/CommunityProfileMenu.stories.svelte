@@ -1,4 +1,5 @@
 <script module lang="ts">
+  import { expectStoryVisible } from "../story-visibility.js";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import {
     expect,
@@ -56,17 +57,17 @@
   }}
   play={async ({ canvas, canvasElement, args }) => {
     const profile = canvas.getByRole("button", {
-      name: "Open profile menu for steve",
+      name: /^Open profile menu for steve(?:: .*)?$/u,
     });
     await expect(profile).toHaveTextContent("Sign in");
     await userEvent.click(profile);
     const overlay = within(canvasElement.ownerDocument.body);
-    await expect(
+    await expectStoryVisible(
       overlay.getByRole("menuitem", { name: /^Settings/u }),
-    ).toBeVisible();
-    await expect(
+    );
+    await expectStoryVisible(
       overlay.getByRole("menuitem", { name: "Sign out" }),
-    ).toBeVisible();
+    );
     await expect(
       overlay.queryByRole("menuitem", { name: /^Presence:/u }),
     ).not.toBeInTheDocument();
@@ -92,7 +93,9 @@
   }}
   play={async ({ canvas, canvasElement }) => {
     await userEvent.click(
-      canvas.getByRole("button", { name: "Open profile menu for steve" }),
+      canvas.getByRole("button", {
+        name: /^Open profile menu for steve(?:: .*)?$/u,
+      }),
     );
     const overlay = within(canvasElement.ownerDocument.body);
     await expect(
@@ -119,7 +122,9 @@
   }}
   play={async ({ canvas, canvasElement }) => {
     await userEvent.click(
-      canvas.getByRole("button", { name: "Open profile menu for steve" }),
+      canvas.getByRole("button", {
+        name: /^Open profile menu for steve(?:: .*)?$/u,
+      }),
     );
     const overlay = within(canvasElement.ownerDocument.body);
     await userEvent.click(
@@ -135,14 +140,16 @@
       ),
     );
     await userEvent.click(
-      canvas.getByRole("button", { name: "Open profile menu for steve" }),
+      canvas.getByRole("button", {
+        name: /^Open profile menu for steve(?:: .*)?$/u,
+      }),
     );
     await expect(await overlay.findByRole("alert")).toHaveTextContent(
       "Presence update rejected",
     );
-    await expect(
+    await expectStoryVisible(
       overlay.getByRole("menuitem", { name: "Presence: Online" }),
-    ).toBeVisible();
+    );
     await userEvent.keyboard("{Escape}");
     await waitFor(() =>
       expect(canvasElement.ownerDocument.body.style.pointerEvents).not.toBe(
@@ -165,17 +172,19 @@
   }}
   play={async ({ args, canvas, canvasElement }) => {
     await userEvent.click(
-      canvas.getByRole("button", { name: "Open profile menu for steve" }),
+      canvas.getByRole("button", {
+        name: /^Open profile menu for steve(?:: .*)?$/u,
+      }),
     );
     const overlay = within(canvasElement.ownerDocument.body);
-    await expect(
+    await expectStoryVisible(
       overlay.getByRole("menuitem", { name: "🏠 Working remotely" }),
-    ).toBeVisible();
+    );
     const profileMenu = overlay.getByRole("menu", { name: "Profile menu" });
     const communityTrigger = overlay.getByRole("menuitem", {
       name: "buzz community actions",
     });
-    await expect(communityTrigger).toBeVisible();
+    await expectStoryVisible(communityTrigger);
     await userEvent.click(communityTrigger);
     const communityMenu = await overlay.findByRole("menu", {
       name: "Community actions",
@@ -183,7 +192,7 @@
     const copyCommunityUrl = within(communityMenu).getByRole("menuitem", {
       name: "Copy community URL",
     });
-    await expect(copyCommunityUrl).toBeVisible();
+    await expectStoryVisible(copyCommunityUrl);
     await waitFor(() =>
       expect(getComputedStyle(copyCommunityUrl).pointerEvents).not.toBe("none"),
     );
@@ -208,7 +217,9 @@
       ),
     );
     await userEvent.click(
-      canvas.getByRole("button", { name: "Open profile menu for steve" }),
+      canvas.getByRole("button", {
+        name: /^Open profile menu for steve(?:: .*)?$/u,
+      }),
     );
     await userEvent.click(
       overlay.getByRole("menuitem", { name: "Presence: Online" }),
@@ -238,14 +249,16 @@
       ),
     );
     await userEvent.click(
-      canvas.getByRole("button", { name: "Open profile menu for steve" }),
+      canvas.getByRole("button", {
+        name: /^Open profile menu for steve(?:: .*)?$/u,
+      }),
     );
-    await expect(
+    await expectStoryVisible(
       overlay.getByRole("menuitem", { name: "Send feedback" }),
-    ).toBeVisible();
-    await expect(
+    );
+    await expectStoryVisible(
       overlay.getByRole("menuitem", { name: "Sign out" }),
-    ).toBeVisible();
+    );
     await userEvent.click(overlay.getByRole("menuitem", { name: /Settings/ }));
     await expect(args.onAction).toHaveBeenCalledWith("settings");
   }}
@@ -274,7 +287,9 @@
   }}
   play={async ({ args, canvas, canvasElement }) => {
     await userEvent.click(
-      canvas.getByRole("button", { name: "Open profile menu for Guest" }),
+      canvas.getByRole("button", {
+        name: /^Open profile menu for Guest(?:: .*)?$/u,
+      }),
     );
     const overlay = within(canvasElement.ownerDocument.body);
     const menu = overlay.getByRole("menu", { name: "Profile menu" });

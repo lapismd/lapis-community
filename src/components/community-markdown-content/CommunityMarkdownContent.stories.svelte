@@ -1,4 +1,6 @@
 <script module lang="ts">
+  import { expectStoryVisible } from "../story-visibility.js";
+
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { expect, fn, userEvent, within } from "storybook/test";
 
@@ -53,7 +55,9 @@
   }}
   play={async ({ canvas, canvasElement, args }) => {
     const page = within(canvasElement.ownerDocument.body);
-    const mention = canvas.getByRole("button", { name: "Ben Stone" });
+    const mention = canvas.getByRole("button", {
+      name: "View profile: BS Ben Stone",
+    });
     await expect(
       mention.querySelector('[data-ui-component="community-member-avatar"]'),
     ).not.toBeNull();
@@ -79,11 +83,11 @@
       ),
     ).toBeLessThan(1);
     await userEvent.hover(mention);
-    await expect(
+    await expectStoryVisible(
       await page.findByRole("group", {
         name: "Ben Stone contact preview",
       }),
-    ).toBeVisible();
+    );
     await userEvent.click(
       page.getByRole("button", { name: "Message Ben Stone" }),
     );

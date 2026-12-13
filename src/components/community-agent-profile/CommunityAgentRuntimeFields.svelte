@@ -56,7 +56,7 @@
     variant="ghost"
     class="agent-profile__runtime-field"
     {disabled}
-    aria-label="Edit agent harness"
+    aria-label={`Edit agent harness: ${harness}`}
     onclick={onEdit}
   >
     <span>
@@ -70,7 +70,7 @@
     variant="ghost"
     class="agent-profile__runtime-field"
     {disabled}
-    aria-label="Edit model"
+    aria-label={`Edit model: ${model}`}
     onclick={onEdit}
   >
     <span>
@@ -85,7 +85,7 @@
       variant="ghost"
       class="agent-profile__runtime-field"
       {disabled}
-      aria-label="Edit thinking"
+      aria-label={`Edit thinking: ${thinking}`}
       onclick={onEdit}
     >
       <span>
@@ -100,7 +100,7 @@
     variant="ghost"
     class="agent-profile__runtime-field"
     {disabled}
-    aria-label="Edit permissions"
+    aria-label={`Edit permissions: ${permission}`}
     onclick={onEdit}
   >
     <span>

@@ -1,4 +1,5 @@
 <script module lang="ts">
+  import { expectStoryVisible } from "../story-visibility.js";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import {
     expect,
@@ -119,10 +120,14 @@
     const item = items[0]!;
     await userEvent.click(
       within(item).getByRole("button", {
-        name: "Show details for Edited file",
+        name: "Show details for Edited file fixture.ts +1 −1",
       }),
     );
-    await expect(within(item).getByText("fixture.ts")).toBeVisible();
+    await expect(
+      within(
+        within(item).getByRole("region", { name: "Diff for fixture.ts" }),
+      ).getByText("fixture.ts"),
+    ).toBeVisible();
     await userEvent.hover(item);
     await waitFor(() =>
       expect(
@@ -137,9 +142,9 @@
     await userEvent.click(
       within(item).getByRole("button", { name: "More message actions" }),
     );
-    await expect(
+    await expectStoryVisible(
       body.getByRole("menuitem", { name: "Copy message" }),
-    ).toBeVisible();
+    );
     await userEvent.click(
       body.getByRole("menuitem", { name: "Show raw output" }),
     );
@@ -148,9 +153,9 @@
     await userEvent.click(
       within(item).getByRole("button", { name: "More message actions" }),
     );
-    await expect(
+    await expectStoryVisible(
       body.getByRole("menuitem", { name: "Show rich output" }),
-    ).toBeVisible();
+    );
   }}
 >
   {#snippet template(args)}<Harness

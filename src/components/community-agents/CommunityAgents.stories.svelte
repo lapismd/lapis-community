@@ -1,4 +1,6 @@
 <script module lang="ts">
+  import { playCreateManagedAgent } from "./agent-create-story.js";
+  import { expectStoryVisible } from "../story-visibility.js";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { expect, userEvent, waitFor, within } from "storybook/test";
   import CommunityAgents from "./CommunityAgents.svelte";
@@ -96,60 +98,7 @@
   }}
   >{#snippet template()}<Harness appShell variant="gallery" />{/snippet}</Story
 >
-<Story
-  name="Add agent"
-  play={async ({ canvas, canvasElement }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "Add agent" }));
-    const body = within(canvasElement.ownerDocument.body);
-    let dialog = body.getByRole("dialog", { name: "Create managed agent" });
-    await expect(
-      within(dialog).queryByLabelText("Agent public key"),
-    ).not.toBeInTheDocument();
-    await expect(
-      within(dialog).getByText(/agent secret stays encrypted/i),
-    ).toBeVisible();
-    await userEvent.type(within(dialog).getByLabelText("Agent name"), "Fizz");
-    const channelPicker = within(dialog).getByRole("combobox", {
-      name: "Search channels",
-    });
-    await expect(
-      dialog.querySelector(
-        '[data-ui-component="command-view"][data-ui-part="root"]',
-      ),
-    ).toBeVisible();
-    await expect(
-      within(dialog)
-        .getByRole("option", { name: "support" })
-        .querySelector('[data-ui-part="project-channel-icon"]'),
-    ).toBeVisible();
-    await expect(
-      within(dialog)
-        .getByRole("option", { name: "general" })
-        .querySelector('[data-ui-part="project-channel-icon"]'),
-    ).toBeNull();
-    await userEvent.type(channelPicker, "general");
-    await userEvent.keyboard("{ArrowDown}{Enter}");
-    await expect(
-      within(dialog).getByText(/1 channel selected: #general/i),
-    ).toBeVisible();
-    const createButtons = within(dialog).getAllByRole("button", {
-      name: "Create managed agent",
-    });
-    await userEvent.click(createButtons.at(-1)!);
-    dialog = await body.findByRole("dialog", { name: "Controller setup" });
-    await expect(within(dialog).getByText(/held by this relay/i)).toBeVisible();
-    await expect(
-      within(dialog).getByRole("button", { name: "Copy" }),
-    ).toBeVisible();
-    await expect(
-      within(dialog).getByRole("button", { name: "Download" }),
-    ).toBeVisible();
-    await expect(
-      within(dialog).getByText(/"lapis.agent-controller-bootstrap\/1"/),
-    ).toBeVisible();
-    await expect(within(dialog).getByText(/"group-general"/)).toBeVisible();
-    await userEvent.click(within(dialog).getByRole("button", { name: "Done" }));
-  }}
+<Story name="Add agent" play={playCreateManagedAgent}
   >{#snippet template()}<Harness
       appShell
       variant="gallery"
@@ -270,32 +219,32 @@
     );
     const body = within(canvasElement.ownerDocument.body);
     const edit = body.getByRole("menuitem", { name: "Edit agent" });
-    await expect(edit.querySelector("svg")).toBeVisible();
+    await expectStoryVisible(edit.querySelector("svg"));
     await userEvent.click(edit);
     const dialog = body.getByRole("dialog", { name: "Edit agent" });
-    await expect(
+    await expectStoryVisible(
       within(dialog).getByText("Agent instructions", { exact: true }),
-    ).toBeVisible();
-    await expect(
+    );
+    await expectStoryVisible(
       within(dialog).getByText("AI configuration", { exact: true }),
-    ).toBeVisible();
-    await expect(
+    );
+    await expectStoryVisible(
       within(dialog).getByRole("tab", { name: "Use harness defaults" }),
-    ).toBeVisible();
-    await expect(within(dialog).getByText("Harness")).toBeVisible();
-    await expect(within(dialog).getByText("Codex")).toBeVisible();
+    );
+    await expectStoryVisible(within(dialog).getByText("Harness"));
+    await expectStoryVisible(within(dialog).getByText("Codex"));
     await userEvent.click(
       within(dialog).getByRole("tab", { name: "Customize for this agent" }),
     );
-    await expect(
+    await expectStoryVisible(
       within(dialog).getByRole("combobox", { name: "Search models" }),
-    ).toBeVisible();
+    );
     await userEvent.clear(within(dialog).getByLabelText("Agent name"));
     await userEvent.type(within(dialog).getByLabelText("Agent name"), "Scout");
     await userEvent.click(
       within(dialog).getByRole("button", { name: "Save changes" }),
     );
-    await expect(canvas.getByText("Runtime defaults saved")).toBeVisible();
+    await expectStoryVisible(canvas.getByText("Runtime defaults saved"));
   }}
   >{#snippet template()}<Harness appShell variant="gallery" />{/snippet}</Story
 >
@@ -312,7 +261,7 @@
     const dialog = await body.findByRole("dialog", {
       name: "Controller setup",
     });
-    await expect(within(dialog).getByText(/held by this relay/i)).toBeVisible();
+    await expectStoryVisible(within(dialog).getByText(/held by this relay/i));
     await userEvent.click(within(dialog).getByRole("button", { name: "Done" }));
   }}
   >{#snippet template()}<Harness appShell variant="gallery" />{/snippet}</Story
@@ -327,7 +276,7 @@
     const revoke = body.getByRole("menuitem", {
       name: "Revoke controller access",
     });
-    await expect(revoke.querySelector("svg")).toBeVisible();
+    await expectStoryVisible(revoke.querySelector("svg"));
     await userEvent.click(revoke);
     const dialog = body.getByRole("alertdialog", {
       name: "Revoke controller access?",
@@ -335,7 +284,7 @@
     await userEvent.click(
       within(dialog).getByRole("button", { name: "Revoke access" }),
     );
-    await expect(canvas.getByText("Controller access revoked.")).toBeVisible();
+    await expectStoryVisible(canvas.getByText("Controller access revoked."));
   }}
   >{#snippet template()}<Harness appShell variant="gallery" />{/snippet}</Story
 >
@@ -464,9 +413,9 @@
     await expect(within(dialog).getByLabelText("Agent name")).toHaveValue(
       "Research",
     );
-    await expect(
+    await expectStoryVisible(
       within(dialog).getByRole("combobox", { name: "Search community users" }),
-    ).toBeVisible();
+    );
     await expect(
       within(dialog).queryByText("Unlink persona"),
     ).not.toBeInTheDocument();

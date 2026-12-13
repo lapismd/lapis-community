@@ -5,6 +5,7 @@
   import UsersIcon from "@lucide/svelte/icons/users";
 
   import type { RegistryReleaseReviewEntry } from "../../registry/index.js";
+  import { communityAvatarControlLabel } from "../community-member-avatar/control-label.js";
   import CommunityMemberAvatar from "../community-member-avatar/CommunityMemberAvatar.svelte";
   import type { CommunityMemberModel } from "../community-workspace/model.js";
   import { communityReleaseMemberActivity } from "./model.js";
@@ -76,7 +77,11 @@
           <button
             type="button"
             class="community-release-people__identity"
-            aria-label={`Open ${member.name}'s profile`}
+            aria-label={communityAvatarControlLabel(
+              member,
+              `Open ${member.name}'s profile`,
+              `${member.name} ${member.role ?? member.handle ?? ""}${member.role && member.handle ? ` · ${member.handle}` : ""}`,
+            )}
             disabled={onOpenProfile === undefined}
             onclick={() => onOpenProfile?.(member)}
           >

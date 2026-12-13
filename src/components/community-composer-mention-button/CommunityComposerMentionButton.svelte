@@ -3,6 +3,7 @@
   import AtSignIcon from "@lucide/svelte/icons/at-sign";
   import XIcon from "@lucide/svelte/icons/x";
 
+  import { communityAvatarControlLabel } from "../community-member-avatar/control-label.js";
   import CommunityMemberAvatar from "../community-member-avatar/CommunityMemberAvatar.svelte";
   import { communityMemberAvatarShape } from "../community-member-avatar/model.js";
   import type { CommunityMemberModel } from "../community-workspace/model.js";
@@ -48,7 +49,10 @@
       class="community-composer-mention-button__lock"
       data-ui-part="composer-mention-lock"
       data-shape={lockShape}
-      aria-label={`Don't automatically mention ${member.name} in this thread`}
+      aria-label={communityAvatarControlLabel(
+        member,
+        `Don't automatically mention ${member.name} in this thread`,
+      )}
       {disabled}
       onmousedown={(event) => {
         event.preventDefault();

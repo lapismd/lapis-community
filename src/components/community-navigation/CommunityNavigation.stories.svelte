@@ -1,4 +1,5 @@
 <script module lang="ts">
+  import { expectStoryVisible } from "../story-visibility.js";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import {
     expect,
@@ -71,9 +72,13 @@
       expect(sidebar).toHaveAttribute("data-state", "collapsed");
     });
     await waitFor(() =>
-      expect(canvas.queryByRole("button", { name: "general" })).toBeNull(),
+      expect(
+        canvas.queryByRole("button", { name: /^general(?: \d+\+?)?$/u }),
+      ).toBeNull(),
     );
-    await expect(canvas.queryByRole("button", { name: "support" })).toBeNull();
+    await expect(
+      canvas.queryByRole("button", { name: /^support(?: \d+\+?)?$/u }),
+    ).toBeNull();
 
     const registry = canvas.getByRole("button", { name: "Registry" });
     const starred = canvas.getByRole("button", { name: "Starred" });
@@ -122,9 +127,9 @@
       "option",
       { name: /general/u },
     );
-    await expect(
+    await expectStoryVisible(
       channelOption.querySelector('[data-ui-part="project-channel-icon"]'),
-    ).toBeVisible();
+    );
     await userEvent.keyboard("{Escape}");
     await expect(channels).toHaveFocus();
     await expect(channels).toHaveAttribute("aria-expanded", "false");
@@ -145,7 +150,9 @@
   name="Supported community destinations"
   parameters={{ layout: "fullscreen", communityAppShell: true }}
   play={async ({ canvas, canvasElement }) => {
-    const search = canvas.getByRole("button", { name: "Search community" });
+    const search = canvas.getByRole("button", {
+      name: /^(?:Search everything ⌘K|Search community(?: ⌘K)?)$/u,
+    });
     const runtime = canvas.getByTestId("community-navigation-runtime");
 
     await waitFor(() => {
@@ -154,13 +161,12 @@
     if (runtime.dataset.communityBackend === "live") return;
 
     const channel = canvas.getByRole("button", {
-      name: "general",
-      exact: true,
+      name: /^general(?: \d+\+?)?$/u,
     });
     const channelIcon = channel.querySelector(
       '[data-ui-part="project-channel-icon"]',
     );
-    await expect(channelIcon).toBeVisible();
+    await expectStoryVisible(channelIcon);
     await expect(channelIcon).toHaveAttribute("aria-hidden", "true");
     const iconBounds = channelIcon!.getBoundingClientRect();
     // Nested SVG client rects measure the drawn outline; its viewport must
@@ -190,19 +196,17 @@
     );
     await userEvent.click(channel);
     await expect(channel).toHaveAttribute("aria-current", "page");
-    await expect(channelIcon).toBeVisible();
+    await expectStoryVisible(channelIcon);
 
-    await expect(
-      canvas.getByRole("button", { name: "Registry" }),
-    ).toBeVisible();
-    await expect(
-      canvas.getByRole("heading", { name: "Channels" }),
-    ).toBeVisible();
-    await expect(canvas.getByRole("heading", { name: "Forums" })).toBeVisible();
-    await expect(
+    await expectStoryVisible(canvas.getByRole("button", { name: "Registry" }));
+    await expectStoryVisible(canvas.getByRole("heading", { name: "Channels" }));
+    await expectStoryVisible(canvas.getByRole("heading", { name: "Forums" }));
+    await expectStoryVisible(
       canvas.getByRole("heading", { name: "Direct messages" }),
-    ).toBeVisible();
-    const directMessage = canvas.getByRole("button", { name: "Member" });
+    );
+    const directMessage = canvas.getByRole("button", {
+      name: "Open conversation: ME Member",
+    });
     await expect(
       directMessage.querySelector(
         '[data-ui-component="community-member-avatar"]',
@@ -211,12 +215,12 @@
     await expect(
       directMessage.querySelector('[data-ui-part="presence"]'),
     ).toHaveAttribute("data-presence", "offline");
-    await expect(
+    await expectStoryVisible(
       canvas.getByRole("button", { name: "Open Channels menu" }),
-    ).toBeVisible();
-    await expect(
+    );
+    await expectStoryVisible(
       canvas.getByRole("button", { name: "Create channel" }),
-    ).toBeVisible();
+    );
     await expect(canvas.queryByRole("button", { name: "Agents" })).toBeNull();
     await expect(
       canvas.queryByRole("button", { name: "Workflows" }),
@@ -246,8 +250,8 @@
       name: "Sort",
     });
 
-    await expect(browseChannels).toBeVisible();
-    await expect(sortChannels).toBeVisible();
+    await expectStoryVisible(browseChannels);
+    await expectStoryVisible(sortChannels);
     await expect(
       menu.querySelector('[data-ui-part$="-separator"]:last-child'),
     ).toBeNull();
@@ -276,7 +280,7 @@
     });
 
     const supportDestinations = canvas.getAllByRole("button", {
-      name: "support",
+      name: /^support(?: \d+\+?)?$/u,
     });
     const supportDestination = supportDestinations.at(-1);
     if (!supportDestination) throw new Error("Expected a support destination");

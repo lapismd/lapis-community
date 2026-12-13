@@ -101,7 +101,10 @@
       canvas.getByText("Updated the README and verified the diff."),
     ).toBeVisible();
     await expect(
-      canvas.getByText("apply_patch", { exact: true }),
+      canvas.getByText("apply_patch", {
+        exact: true,
+        selector: '[data-ui-part="call-name"]',
+      }),
     ).toBeVisible();
     await userEvent.click(
       canvas.getByRole("button", { name: "Show details for apply_patch" }),

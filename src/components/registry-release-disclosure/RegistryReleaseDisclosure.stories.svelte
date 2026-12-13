@@ -1,4 +1,9 @@
 <script module lang="ts">
+  import { expectStoryVisible } from "../story-visibility.js";
+  import {
+    expectFullCanvasWidth,
+    expand,
+  } from "./release-disclosure-story-contracts.js";
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 
@@ -86,37 +91,6 @@
     performReleaseAction,
   };
   const curatorSigner = new SecretKeyRegistrySigner(new Uint8Array(32).fill(7));
-  async function expectFullCanvasWidth(canvasElement: HTMLElement) {
-    const disclosure = canvasElement.querySelector<HTMLElement>(
-      '[data-ui-part="registry-release-disclosure"]',
-    );
-    if (disclosure === null) {
-      throw new Error("Expected the release disclosure");
-    }
-    const rootStyle = getComputedStyle(canvasElement);
-    const availableWidth =
-      canvasElement.clientWidth -
-      Number.parseFloat(rootStyle.paddingLeft) -
-      Number.parseFloat(rootStyle.paddingRight);
-    await expect(disclosure.getBoundingClientRect().width).toBeCloseTo(
-      availableWidth,
-      0,
-    );
-  }
-
-  async function expand({
-    canvas,
-    canvasElement,
-  }: {
-    canvas: ReturnType<typeof within>;
-    canvasElement: HTMLElement;
-  }) {
-    await expectFullCanvasWidth(canvasElement);
-    await userEvent.click(
-      await canvas.findByRole("button", { name: /1\.4\.0/u }),
-    );
-    await expectFullCanvasWidth(canvasElement);
-  }
   const { Story } = defineMeta({
     title: "Community/Registry/Release Disclosure",
     component: RegistryReleaseDisclosure,
@@ -211,9 +185,9 @@
     });
     await expect(overview).toBeVisible();
     await userEvent.click(banner);
-    await expect(
-      await page.findByRole("heading", { name: "AI Assistant media viewer" }),
-    ).toBeVisible();
+    await expectStoryVisible(
+      page.findByRole("heading", { name: "AI Assistant media viewer" }),
+    );
     await expect(page.getByRole("dialog")).toHaveAttribute(
       "data-media-mode",
       "dark",

@@ -69,7 +69,7 @@ export async function expectReleaseDateTimeControls(
   );
   await expect(row.querySelector("textarea")).toBeNull();
   await expect(
-    within(row).getByRole("button", { name: "Released at date" }),
+    within(row).getByRole("button", { name: "Released at date: Aug 30, 2026" }),
   ).toBeVisible();
   await expect(within(row).getByLabelText("Released at time")).toHaveAttribute(
     "type",
@@ -86,20 +86,22 @@ export async function expectEvidenceTab(
     canvas.getByRole("img", { name: "npub1publisherexample avatar" }),
   ).toBeVisible();
   const releaseEventCopy = canvas.getByRole("button", {
-    name: `Copy full Release event ID: ${releaseEventId}`,
+    name: `Copy full Release event ID: 1111111111…111111; ${releaseEventId}`,
   });
   const manifestHashCopy = canvas.getByRole("button", {
-    name: `Copy full Manifest SHA-256: ${manifestSha256}`,
+    name: `Copy full Manifest SHA-256: 2222222222…222222; ${manifestSha256}`,
   });
   const artifactHashCopy = canvas.getByRole("button", {
-    name: `Copy full Artifact SHA-256: ${"0".repeat(64)}`,
+    name: `Copy full Artifact SHA-256: 0000000000…000000; ${"0".repeat(64)}`,
   });
   await expectCopyIdButton(releaseEventCopy, "1111111111…111111");
   await expectCopyIdButton(manifestHashCopy, "2222222222…222222");
   await expectCopyIdButton(artifactHashCopy, "0000000000…000000");
   await userEvent.hover(manifestHashCopy);
   await expect(
-    await within(document.body).findByText(manifestSha256),
+    await within(manifestHashCopy.ownerDocument.body).findByText(
+      manifestSha256,
+    ),
   ).toBeVisible();
   await userEvent.unhover(manifestHashCopy);
   const artifactHash = (

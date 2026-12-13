@@ -43,7 +43,7 @@
     class="agent-transcript-permission"
     title={label}
     aria-expanded={open}
-    aria-label={`${open ? "Hide" : "Show"} permission command for ${item.tool}`}
+    aria-label={`${open ? "Hide" : "Show"} command: ${label}`}
     data-ui-part="agent-transcript-permission"
     onclick={() => {
       open = !open;

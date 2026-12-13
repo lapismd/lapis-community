@@ -64,7 +64,7 @@
     await expect(longStyle.overflow).toBe("hidden");
     await expect(longStyle.textOverflow).toBe("ellipsis");
     const ids = longLink
-      .closest("li")
+      .closest('[role="listitem"]')
       ?.querySelector(".community-revision-graph-ids");
     if (!(ids instanceof HTMLElement))
       throw new Error("Expected copy controls");

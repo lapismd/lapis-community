@@ -29,6 +29,7 @@
   import CommunityRelativeTime from "../community-relative-time/CommunityRelativeTime.svelte";
   import CommunityMemberHoverCard from "../community-member-hover-card/CommunityMemberHoverCard.svelte";
   import type { CommunityPulseProps } from "./model.js";
+  import { tabLabel, pulseLikeLabel } from "./pulse-labels.js";
 
   let {
     model,
@@ -70,23 +71,6 @@
     ...model.members.filter((member) => member.id !== currentMember?.id),
   ]);
   const busy = $derived(publishOperation?.status === "pending");
-
-  function tabLabel(tab: CommunityPulseTab): string {
-    switch (tab) {
-      case "search":
-        return "Search";
-      case "everyone":
-        return "Everyone";
-      case "following":
-        return "Following";
-      case "liked":
-        return "Liked";
-      case "agents":
-        return "Agents";
-      case "mine":
-        return "Mine";
-    }
-  }
 
   function emptyCopy(tab: CommunityPulseTab): {
     title: string;
@@ -225,7 +209,7 @@
       size={note.likeCount > 0 ? "sm" : "icon-sm"}
       data-selected={note.likedByCurrentUser || undefined}
       aria-pressed={note.likedByCurrentUser}
-      aria-label={`${note.likedByCurrentUser ? "Unlike" : "Like"} ${note.author.name}'s note`}
+      aria-label={pulseLikeLabel(note)}
       title={note.likedByCurrentUser ? "Unlike" : "Like"}
       onclick={() => void toggleLike(note)}
     >

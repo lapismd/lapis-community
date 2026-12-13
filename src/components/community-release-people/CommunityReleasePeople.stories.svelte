@@ -95,7 +95,9 @@
       canvas.getByLabelText("Steve Juma signed 1 curator decisions"),
     ).toBeVisible();
     await userEvent.click(
-      canvas.getByRole("button", { name: "Open Steve Juma's profile" }),
+      canvas.getByRole("button", {
+        name: "Open Steve Juma's profile: SJ Steve Juma Registry curator · steve@ju.ma",
+      }),
     );
     await expect(args.onOpenProfile).toHaveBeenCalledWith(
       expect.objectContaining({ id: "curator" }),

@@ -292,7 +292,7 @@
                 type="button"
                 variant="outline"
                 size="sm"
-                aria-label={`View ${activeRoom.kind === "forum" ? "forum" : "channel"} members (${activeRoom.memberCount})`}
+                aria-label={`View ${activeRoom.kind === "forum" ? "forum" : "channel"} members: ${activeRoom.memberCount}`}
               >
                 <UsersIcon data-icon="inline-start" aria-hidden="true" />
                 {activeRoom.memberCount}
