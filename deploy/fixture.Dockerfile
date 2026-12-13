@@ -3,13 +3,13 @@ FROM node:24-alpine@sha256:e67514e5d0f6c46656005e1b693b2ec9d52e80b641307de684d4a
 
 RUN corepack enable && corepack prepare pnpm@10.32.1 --activate
 WORKDIR /app
-COPY --chown=node:node --from=design-core-packages / /design-core/.local/packages/
-COPY --chown=node:node package.json pnpm-lock.yaml pnpm-workspace.yaml .pnpmfile.cjs ./
+COPY --chown=node:node package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY --chown=node:node patches/ ./patches/
 RUN chown node:node /app
 USER node
-RUN pnpm install --frozen-lockfile
+RUN pnpm install --frozen-lockfile --ignore-pnpmfile
 COPY --chown=node:node . .
-RUN pnpm build
+RUN NODE_OPTIONS=--max-old-space-size=2048 pnpm build
 
 FROM node:24-alpine@sha256:e67514e5d0f6c46656005e1b693b2ec9d52e80b641307de684d4a015ba7a4eaf AS runtime
 

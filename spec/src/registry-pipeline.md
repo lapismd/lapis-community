@@ -1,3 +1,5 @@
+LC-SPEC-004 the fixture image dependency layer MUST contain all frozen pnpm patch inputs and install the registry graph without sibling-source substitutions. Docker Compose MUST not require an unrelated local package archive context.
+
 LC-SPEC-004 Docker Storybook commands MUST use the same governed browser invocation as focused and full-suite runs, retaining all explicit scenario targets and first-failure status.
 
 LC-SPEC-004 current relay qualification MUST assert retired capabilities are unavailable; opt-in legacy observability collection cannot substitute for current Docker acceptance. Legacy URL admission rejects missing, remote, non-WebSocket and credential-bearing targets before collection.

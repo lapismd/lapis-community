@@ -243,3 +243,10 @@ status and diagnostics. Garbage collection is a mitigation, not proof that every
 transport failure has the same cause; retries and relaxed deadlines remain
 prohibited. LC-UI-001 readiness assertions MUST await finite dialog transitions
 and accessible dynamically loaded editors before asserting the original state.
+
+LC-SPEC-004 the registry fixture image MUST copy the reviewed patch files before
+frozen dependency installation and ignore checkout-local package hooks. Its
+manifest and lock MUST resolve released registry packages; building the image
+MUST NOT require a sibling Design Core tarball context.
+The fixture build MAY declare a build-only V8 memory budget within the Docker
+VM capacity; the runtime image MUST retain its ordinary heap defaults.

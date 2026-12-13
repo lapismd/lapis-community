@@ -329,3 +329,6 @@ Vite/Storybook builds verify the installed `./build/vite` entry.
 
 LC-SPEC-004 browser process cleanup and LC-UI-001 readiness attempts are recorded
 in [browser qualification](../records/2026-12-13-browser-readiness.md).
+
+The clean fixture image installation boundary is recorded in
+[fixture patch qualification](../records/2026-12-13-fixture-patch-install.md).
