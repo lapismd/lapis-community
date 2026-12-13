@@ -1,3 +1,5 @@
+LC-SPEC-004 Docker Storybook commands MUST use the same governed browser invocation as focused and full-suite runs, retaining all explicit scenario targets and first-failure status.
+
 LC-SPEC-004 current relay qualification MUST assert retired capabilities are unavailable; opt-in legacy observability collection cannot substitute for current Docker acceptance. Legacy URL admission rejects missing, remote, non-WebSocket and credential-bearing targets before collection.
 
 LC-SPEC-004 dependency workflow identity regression cases MUST run in the repository Vitest unit lane alongside registry tooling tests; standalone Node test execution does not establish that lane's acceptance.

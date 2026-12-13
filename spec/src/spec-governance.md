@@ -234,3 +234,12 @@ registry architecture and materialization; `docs/development.md` owns local
 application, authentication, Storybook and UI-pattern guidance. README guide
 links use GitHub URLs so the npm-rendered README can reach repository-only docs. The independent specification workflow builds canonical
 mdBook source without runtime dependencies or relay/application activation.
+
+LC-SPEC-004 browser process entrypoints MUST apply the pinned Vitest Chromium
+garbage-collection controls after each isolated file, with a finite threshold
+derived above the temporary filesystem’s total capacity. Focused, aggregate
+and Docker Storybook entrypoints MUST retain the same complete targets, failure
+status and diagnostics. Garbage collection is a mitigation, not proof that every
+transport failure has the same cause; retries and relaxed deadlines remain
+prohibited. LC-UI-001 readiness assertions MUST await finite dialog transitions
+and accessible dynamically loaded editors before asserting the original state.

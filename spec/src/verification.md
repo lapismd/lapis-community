@@ -326,3 +326,6 @@ build with publint.
 Public build integration: `scripts/vite-turso-bundle.test.mjs` verifies the
 unchanged transform, `pnpm build:tools` emits its public export, and consumer
 Vite/Storybook builds verify the installed `./build/vite` entry.
+
+LC-SPEC-004 browser process cleanup and LC-UI-001 readiness attempts are recorded
+in [browser qualification](../records/2026-12-13-browser-readiness.md).

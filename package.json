@@ -104,7 +104,7 @@
     "test:relay:legacy-observability": "vitest run --config vitest.legacy-agent.config.ts",
     "test:relay:docker": "scripts/community-relay.sh test",
     "test:auth:docker": "scripts/community-relay.sh auth-test",
-    "test:storybook": "vitest run --project storybook",
+    "test:storybook": "node scripts/test-storybook.mjs",
     "test:storybook:all": "node scripts/test-storybook-all.mjs",
     "test:storybook:docker": "scripts/community-relay.sh storybook-test",
     "test:storybook:projects-docker": "scripts/community-relay.sh project-storybook-test",

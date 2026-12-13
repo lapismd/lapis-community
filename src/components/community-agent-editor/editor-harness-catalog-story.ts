@@ -85,7 +85,7 @@ export async function playHarnessModelCatalog({
   const picker = dialog.querySelector<HTMLElement>(
     '[data-ui-part="agent-editor-model-picker"]',
   )!;
-  await expect(search).toBeVisible();
+  await expectStoryVisible(search);
   await expect(scoped.getByRole("tablist", { name: "Harness" })).toBeVisible();
   await expect(scoped.getByRole("tab", { name: "Codex" })).toBeVisible();
   await expect(scoped.getByRole("tab", { name: "Cursor" })).toBeVisible();

@@ -226,8 +226,7 @@ case "${command}" in
     seed_relay
     VITE_COMMUNITY_RELAY_BACKEND=docker \
       VITE_COMMUNITY_RELAY_URL=${COMMUNITY_RELAY_URL} \
-      pnpm --dir "${repo_root}" exec vitest run \
-      --project storybook \
+      pnpm --dir "${repo_root}" test:storybook \
       --maxWorkers=1 \
       src/components/community-application/CommunityApplication.stories.svelte \
       src/components/community-workspace/CommunityWorkspace.stories.svelte \
@@ -249,8 +248,7 @@ case "${command}" in
     VITE_COMMUNITY_RELAY_BACKEND=docker \
       VITE_COMMUNITY_RELAY_URL=${COMMUNITY_RELAY_URL} \
       VITE_COMMUNITY_PROJECT_FORGE=true \
-      pnpm --dir "${repo_root}" exec vitest run \
-      --project storybook \
+      pnpm --dir "${repo_root}" test:storybook \
       --maxWorkers=1 \
       --testNamePattern ProjectWorkspaceWithOverviewRail \
       src/components/community-application/CommunityApplication.stories.svelte

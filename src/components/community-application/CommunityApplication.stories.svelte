@@ -4740,7 +4740,7 @@
     await expect(rightLane).not.toHaveAttribute("aria-hidden", "true");
     await expect(mainLane).toHaveAttribute("aria-hidden", "true");
     await expect(
-      within(threadSidebar).getByRole("textbox", {
+      await within(threadSidebar).findByRole("textbox", {
         name: "Markdown editor",
       }),
     ).toBeVisible();

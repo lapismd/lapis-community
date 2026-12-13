@@ -248,8 +248,8 @@
       "justification": "Existing file above the new-file counted-line limit; do not grow"
     },
     "scripts/test-storybook-all.mjs": {
-      "countedLines": 44,
-      "physicalLines": 48,
+      "countedLines": 29,
+      "physicalLines": 32,
       "forbiddenImportCount": 0
     },
     "scripts/test-storybook-all.test.mjs": {
