@@ -3700,8 +3700,8 @@
       "forbiddenImportCount": 0
     },
     "src/components/community-group-invite-dialog/CommunityGroupInviteDialog.stories.svelte": {
-      "countedLines": 88,
-      "physicalLines": 93,
+      "countedLines": 69,
+      "physicalLines": 74,
       "forbiddenImportCount": 0
     },
     "src/components/community-group-invite-dialog/CommunityGroupInviteDialog.svelte": {

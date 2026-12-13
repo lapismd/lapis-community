@@ -1,3 +1,5 @@
+LC-ARCH-028 invite creation acceptance MUST use a bounded play owner; its story budget shrinks after extracting the exact link/copy contract. Existing limits remain unchanged.
+
 LC-ARCH-028 browser process environment and invocation MUST have one bounded script owner shared by focused and aggregate Storybook entrypoints; the aggregate runner budget MUST shrink after extraction.
 
 LC-ARCH-028 current and legacy agent relay contracts MUST have separate bounded testing owners. The current helper budget shrinks after preserving the complete legacy body; the explicit compatibility config remains outside default unit collection.

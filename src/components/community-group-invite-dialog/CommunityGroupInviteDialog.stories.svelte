@@ -2,6 +2,7 @@
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import { expect, fn, userEvent, within } from "storybook/test";
 
+  import { playCreateGroupInvite } from "./group-invite-create-story.js";
   import CommunityGroupInviteDialog from "./CommunityGroupInviteDialog.svelte";
 
   const invite = {
@@ -29,27 +30,7 @@
     onJoin: fn(async () => {}),
     onCopy: fn(async () => {}),
   }}
-  play={async ({ canvasElement, args }) => {
-    const overlay = within(canvasElement.ownerDocument.body);
-    const dialog = await overlay.findByRole("dialog", {
-      name: "Create invite link",
-    });
-    await userEvent.click(
-      within(dialog).getByRole("button", { name: "Create invite" }),
-    );
-    await expect(args.onCreate).toHaveBeenCalledOnce();
-    await expect(within(dialog).getByLabelText("Invite link")).toHaveValue(
-      invite.uri,
-    );
-    await expect(
-      within(dialog).getByText(/Invite created\. Copy it/),
-    ).toBeVisible();
-    await userEvent.click(within(dialog).getByRole("button", { name: "Copy" }));
-    await expect(args.onCopy).toHaveBeenCalledWith(invite.uri);
-    await expect(
-      within(dialog).getByText("Invite created and copied to the clipboard."),
-    ).toBeVisible();
-  }}
+  play={(context) => playCreateGroupInvite(context, invite)}
 >
   {#snippet template(args)}
     <CommunityGroupInviteDialog {...args} />

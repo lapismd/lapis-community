@@ -1,3 +1,5 @@
+LC-UI-001 invite-dialog acceptance MUST retain exact generated-link, callback and clipboard-status assertions while awaiting status visibility after the finite public dialog entry transition. The creation and denied-join scenarios remain collected.
+
 LC-UI-001 message-grouping acceptance MUST construct its local-midnight fixture from local calendar components, so the same two-minute day boundary is exercised in UTC, London and other browser timezones. Day and unread identity boundaries and continuation assertions remain exact.
 
 LC-UI-001 HarnessModelCatalog MUST assert exact model-picker visibility after its finite tab transition. ResponsiveAppShell MUST await the accessible thread editor before testing its mobile-lane focus and dismissal contract. Neither wait may disable assertions or extend story deadlines.
